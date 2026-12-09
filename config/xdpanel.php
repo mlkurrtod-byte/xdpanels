@@ -31,15 +31,13 @@ return [
     // XD_DEFAULT_AVATAR=/xdpanel/brand/no-profile.png
     'default_avatar' => env('XD_DEFAULT_AVATAR'),
 
-    // Nest yang egg-nya ditampilkan sebagai "runtime" di landing & plans,
-    // dikelompokkan per judul. 'author' opsional (null = cocokkan nama saja).
-    // Egg-nya dibuat oleh database/Seeders/XDPanelEggSeeder.php.
-    'eggs_nest' => [
-        'name' => 'XD Panel Apps',
-        'author' => 'eggs@xdpanel.local',
-    ],
+    // Nest yang egg-nya ditampilkan sebagai "runtime" di landing & plans, dikelompokkan per judul.
+    // 'nests' = nama nest (urutan = urutan tampil), 'author' opsional (null = cocokkan nama saja).
+    // Nest & egg dibuat oleh database/Seeders/XDPanelEggSeeder.php.
     'runtime_groups' => [
-        'Bot & Aplikasi' => ['name' => 'XD Panel Apps', 'author' => 'eggs@xdpanel.local'],
+        'Bot & Aplikasi' => ['nests' => ['NodeJS', 'Python', 'Bun', 'Golang', 'Lavalink'], 'author' => 'eggs@xdpanel.local'],
+        'Minecraft' => ['nests' => ['Minecraft'], 'author' => 'eggs@xdpanel.local'],
+        'Web Hosting' => ['nests' => ['Web Hosting'], 'author' => 'eggs@xdpanel.local'],
     ],
 
     'currency' => 'IDR',

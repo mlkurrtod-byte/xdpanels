@@ -20,10 +20,10 @@
         <span class="xs-kicker">Paket &amp; Harga</span>
         <h1>Pilih paket sesuai kebutuhan</h1>
         <p class="xs-lead">Semua harga dalam Rupiah per bulan. Setiap paket bisa menjalankan runtime apa pun yang tersedia.</p>
-        @if ($runtimes->isNotEmpty())
+        @if ($runtimeNests->isNotEmpty())
             <div class="xs-chips">
-                @foreach ($runtimes as $egg)
-                    <span class="xs-chip">@include('xdpanel.site.partials.runtime-mark', ['name' => $egg->name]) {{ $egg->name }}</span>
+                @foreach ($runtimeNests as $nestName)
+                    <span class="xs-chip">@include('xdpanel.site.partials.runtime-mark', ['name' => $nestName]) {{ $nestName }}</span>
                 @endforeach
             </div>
         @endif
@@ -80,7 +80,7 @@
         <div class="xs-included">
             <h3>Termasuk di semua paket</h3>
             <ul>
-                @foreach (['Console real-time & kontrol power', 'File manager di browser & akses SFTP', 'Jadwal otomatis (cron)', 'Subuser dengan izin terpisah', 'Akses API client', 'Pilih runtime: ' . ($runtimes->pluck('name')->implode(', ') ?: '-')] as $item)
+                @foreach (['Console real-time & kontrol power', 'File manager di browser & akses SFTP', 'Jadwal otomatis (cron)', 'Subuser dengan izin terpisah', 'Akses API client', 'Pilih runtime: ' . ($runtimeNests->implode(', ') ?: '-')] as $item)
                     <li>@include('xdpanel.site.partials.icon', ['name' => 'check']) {{ $item }}</li>
                 @endforeach
             </ul>

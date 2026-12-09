@@ -2,24 +2,24 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faServer } from '@fortawesome/free-solid-svg-icons';
 
-// XDPANEL: logo runtime (Node.js, Bun, Python, Go, Lavalink) berdasarkan nama egg server.
-// File logo sama dengan website publik: public/xdpanel/runtimes/*.svg (Simple Icons CC0, Lavalink = Font Awesome).
+import runtimes from '../../../xdpanel/runtimes.json';
+
+// XDPANEL: logo runtime berdasarkan nama egg server (Node.js, Python, Minecraft, PHP, ...).
+// Pemetaan ada di resources/xdpanel/runtimes.json (sama dengan website publik).
+// File logo: public/xdpanel/runtimes/*.svg (Simple Icons CC0, Lavalink = Font Awesome).
 // Logo diwarnai lewat CSS mask supaya bisa pakai warna kontras di atas tile berwarna brand.
-// Pemetaan ini harus sama dengan resources/views/xdpanel/site/partials/runtime-mark.blade.php.
 
 type Mark = { file: string; bg: string; ink: string; scale: number };
 
-const MARKS: Record<string, Mark> = {
-    nodejs: { file: 'nodedotjs', bg: '#417e38', ink: '#ffffff', scale: 58 },
-    bun: { file: 'bun', bg: '#fbf0df', ink: '#14151a', scale: 58 },
-    python: { file: 'python', bg: '#3776ab', ink: '#ffd43b', scale: 58 },
-    golang: { file: 'go', bg: '#00add8', ink: '#ffffff', scale: 80 },
-    go: { file: 'go', bg: '#00add8', ink: '#ffffff', scale: 80 },
-    lavalink: { file: 'lavalink', bg: '#dc2626', ink: '#ffffff', scale: 52 },
-};
+const MARKS = runtimes.marks as Record<string, Mark>;
+const ALIASES = runtimes.aliases as Record<string, string>;
 
-export const runtimeMark = (eggName?: string | null): Mark | undefined =>
-    eggName ? MARKS[eggName.toLowerCase().replace(/[^a-z]/g, '')] : undefined;
+export const runtimeMark = (eggName?: string | null): Mark | undefined => {
+    if (!eggName) return undefined;
+    const key = eggName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    return MARKS[ALIASES[key] || key];
+};
 
 interface Props {
     eggName?: string | null;

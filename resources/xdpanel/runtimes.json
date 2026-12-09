@@ -1,0 +1,32 @@
+{
+    "_comment": "XD Panel: logo runtime per egg. Satu sumber untuk website (runtime-mark.blade.php) dan panel (RuntimeIcon.tsx). Kunci = nama egg huruf kecil tanpa simbol (mis. 'PocketMine-MP' -> 'pocketminemp'). file = public/xdpanel/runtimes/{file}.svg, bg = warna tile, ink = warna logo, scale = ukuran logo (% tile).",
+    "marks": {
+        "nodejs": { "file": "nodedotjs", "bg": "#417e38", "ink": "#ffffff", "scale": 58 },
+        "bun": { "file": "bun", "bg": "#fbf0df", "ink": "#14151a", "scale": 58 },
+        "python": { "file": "python", "bg": "#3776ab", "ink": "#ffd43b", "scale": 58 },
+        "golang": { "file": "go", "bg": "#00add8", "ink": "#ffffff", "scale": 80 },
+        "lavalink": { "file": "lavalink", "bg": "#dc2626", "ink": "#ffffff", "scale": 52 },
+        "minecraft": { "file": "minecraft", "bg": "#3c8527", "ink": "#ffffff", "scale": 64 },
+        "php": { "file": "php", "bg": "#777bb4", "ink": "#ffffff", "scale": 72 },
+        "html5": { "file": "html5", "bg": "#e34f26", "ink": "#ffffff", "scale": 56 }
+    },
+    "aliases": {
+        "go": "golang",
+        "paper": "minecraft",
+        "purpur": "minecraft",
+        "folia": "minecraft",
+        "vanilla": "minecraft",
+        "fabric": "minecraft",
+        "quilt": "minecraft",
+        "forge": "minecraft",
+        "neoforge": "minecraft",
+        "velocity": "minecraft",
+        "bungeecord": "minecraft",
+        "bedrockofficial": "minecraft",
+        "pocketminemp": "minecraft",
+        "powernukkitx": "minecraft",
+        "phpwebsite": "php",
+        "staticwebsite": "html5",
+        "webhosting": "html5"
+    }
+}

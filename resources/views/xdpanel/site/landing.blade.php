@@ -1,11 +1,13 @@
 @extends('xdpanel.site.layout')
 
-@section('title', 'Panel Server untuk Bot & Aplikasi')
+@section('title', 'Panel Server untuk Bot, Web & Minecraft')
 
 @php
     $fmt = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
     $appNames = optional($runtimeGroups->get('Bot & Aplikasi'))->pluck('name');
     $runtimeNames = collect($appNames)
+        ->when($runtimeGroups->has('Minecraft'), fn ($c) => $c->push('server Minecraft Java & Bedrock'))
+        ->when($runtimeGroups->has('Web Hosting'), fn ($c) => $c->push('website PHP/statis'))
         ->implode(', ');
 @endphp
 
@@ -15,7 +17,7 @@
     <div class="xs-container xs-hero-grid">
         <div class="xs-hero-copy">
             <span class="xs-eyebrow"><span class="xs-pulse"></span> Panel Server</span>
-            <h1>Jalankan bot &amp; aplikasi <span class="xs-gradient-text">tanpa ribet urus server.</span></h1>
+            <h1>Jalankan bot, web &amp; Minecraft <span class="xs-gradient-text">tanpa ribet urus server.</span></h1>
             <p class="xs-lead">
                 Deploy {{ $runtimeNames ?: 'aplikasi kamu' }} di server terisolasi.
                 Kelola semuanya dari satu panel: console real-time, file manager, backup, dan jadwal otomatis.
@@ -123,7 +125,7 @@
     <div class="xs-container">
         <div class="xs-section-head">
             <span class="xs-kicker">Runtime</span>
-            <h2>Bot, API, atau web app</h2>
+            <h2>Bot, web app, atau Minecraft</h2>
             <p>Setiap paket bisa memakai runtime mana saja di bawah ini.</p>
         </div>
         @foreach ($runtimeGroups as $groupName => $eggs)

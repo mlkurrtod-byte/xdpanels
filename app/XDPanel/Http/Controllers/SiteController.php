@@ -34,7 +34,7 @@ class SiteController extends Controller
     {
         return view('xdpanel.site.plans', [
             'plans' => Plan::query()->active()->get(),
-            'runtimes' => $this->runtimeGroups()->flatten(1),
+            'runtimeNests' => $this->runtimeNests($this->runtimeGroups()),
         ]);
     }
 
@@ -61,16 +61,35 @@ class SiteController extends Controller
     private function runtimeGroups(): Collection
     {
         return collect(config('xdpanel.runtime_groups', []))
-            ->map(fn (array $nest) => Egg::query()
-                ->whereHas('nest', function ($q) use ($nest) {
-                    $q->where('name', $nest['name']);
-                    if (!empty($nest['author'])) {
-                        $q->where('author', $nest['author']);
-                    }
-                })
-                ->orderBy('name')
-                ->get(['id', 'name', 'description']))
+            ->map(function (array $group) {
+                // Bentuk lama ['name' => 'Nest'] tetap didukung.
+                $names = $group['nests'] ?? [$group['name'] ?? ''];
+
+                return Egg::query()
+                    ->with('nest:id,name')
+                    ->whereHas('nest', function ($q) use ($names, $group) {
+                        $q->whereIn('name', $names);
+                        if (!empty($group['author'])) {
+                            $q->where('author', $group['author']);
+                        }
+                    })
+                    ->get(['id', 'nest_id', 'name', 'description'])
+                    // Urut sesuai urutan nest di config, lalu nama egg.
+                    ->sortBy([
+                        fn (Egg $a, Egg $b) => array_search($a->nest->name, $names) <=> array_search($b->nest->name, $names),
+                        fn (Egg $a, Egg $b) => strcasecmp($a->name, $b->name),
+                    ])
+                    ->values();
+            })
             ->filter(fn (Collection $eggs) => $eggs->isNotEmpty());
+    }
+
+    /**
+     * Nama nest yang punya egg, urut sesuai config (untuk chip di halaman paket).
+     */
+    private function runtimeNests(Collection $groups): Collection
+    {
+        return $groups->flatten(1)->map(fn (Egg $egg) => $egg->nest->name)->unique()->values();
     }
 
     /**

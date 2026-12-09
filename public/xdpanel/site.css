@@ -215,8 +215,6 @@ p { margin: 0; }
 .xs-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--xd-card); border: 1px solid var(--xd-border); font-size: 13.5px; color: var(--xd-gray-200); }
 .xs-chip .xs-runtime-mark { min-width: 32px; width: 32px; height: 32px; padding: 0; font-size: 11px; border-radius: 999px; box-shadow: none; }
 .xs-chip .xs-runtime-mark svg { width: 60%; height: 60%; }
-/* Logo Go berupa wordmark lebar: perbesar supaya tingginya sebanding. */
-.xs-runtime-mark.xs-rt-go svg { width: 80%; height: 80%; }
 
 .xs-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--xd-border); background: rgba(14,12,21,0.7); }
 .xs-compare { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14px; }
