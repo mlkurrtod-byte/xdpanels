@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>{{ config('xdpanel.name', config('app.name', 'Pterodactyl')) }}</title>
+        <title>{{ config('xdpanel.name', config('app.name', 'XD Panel')) }}</title>
 
         @section('meta')
             <meta charset="utf-8">

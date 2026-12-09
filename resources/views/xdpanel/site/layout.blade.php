@@ -55,7 +55,7 @@
         </div>
         <div class="xs-container xs-footer-bottom">
             <span>&copy; {{ date('Y') }} {{ config('xdpanel.name') }}</span>
-            <span>Powered by <a href="https://pterodactyl.io" target="_blank" rel="noopener nofollow noreferrer">Pterodactyl&reg;</a></span>
+            <span>{{ config('xdpanel.tagline') }}</span>
         </div>
     </footer>
 </body>

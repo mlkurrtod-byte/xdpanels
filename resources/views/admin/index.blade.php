@@ -39,9 +39,9 @@
                 <strong style="color:#fff;">System Information</strong>
                 <span>
                 @if ($version->isLatestPanel())
-                    You are running Pterodactyl Panel version <code>{{ config('app.version') }}</code>. Your panel is up-to-date!
+                    You are running {{ config('xdpanel.name') }} (core <code>{{ config('app.version') }}</code>). Your panel is up-to-date!
                 @else
-                    Your panel is <strong>not up-to-date!</strong> The latest version is <a href="https://github.com/Pterodactyl/Panel/releases/v{{ $version->getPanel() }}" target="_blank"><code>{{ $version->getPanel() }}</code></a> and you are currently running version <code>{{ config('app.version') }}</code>. You can find instructions on how to update your panel <a href="https://pterodactyl.io/panel/1.0/updating.html">here</a>.
+                    A newer core version is available: <code>{{ $version->getPanel() }}</code> (current: <code>{{ config('app.version') }}</code>). See the upgrade procedure in <code>CUSTOMIZATION.md</code>.
                 @endif
                 </span>
             </div>
@@ -49,10 +49,10 @@
     </div>
 </div>
 <div class="row xd-quicklinks">
-    <div class="col-xs-6 col-sm-3"><a href="{{ $version->getDiscord() }}" class="btn btn-primary"><i class="fa fa-fw fa-support"></i> Get Help <small>(via Discord)</small></a></div>
-    <div class="col-xs-6 col-sm-3"><a href="https://pterodactyl.io" class="btn btn-default"><i class="fa fa-fw fa-book"></i> Documentation</a></div>
-    <div class="col-xs-6 col-sm-3"><a href="https://github.com/pterodactyl/panel" class="btn btn-default"><i class="fa fa-fw fa-github"></i> GitHub</a></div>
-    <div class="col-xs-6 col-sm-3"><a href="{{ $version->getDonations() }}" class="btn btn-default"><i class="fa fa-fw fa-heart-o"></i> Support the Project</a></div>
+    <div class="col-xs-6 col-sm-3"><a href="{{ route('admin.servers.new') }}" class="btn btn-primary"><i class="fa fa-fw fa-plus"></i> Create Server</a></div>
+    <div class="col-xs-6 col-sm-3"><a href="{{ route('admin.users') }}" class="btn btn-default"><i class="fa fa-fw fa-users"></i> Users</a></div>
+    <div class="col-xs-6 col-sm-3"><a href="{{ route('admin.nodes') }}" class="btn btn-default"><i class="fa fa-fw fa-sitemap"></i> Nodes</a></div>
+    <div class="col-xs-6 col-sm-3"><a href="{{ route('xd.plans') }}" class="btn btn-default"><i class="fa fa-fw fa-tags"></i> Plans (public)</a></div>
 </div>
 
 {{-- Stat cards --}}

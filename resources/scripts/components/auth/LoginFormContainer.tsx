@@ -68,15 +68,7 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
                     </Form>
                 </Card>
                 <p css={tw`text-center text-neutral-500 text-xs mt-6`}>
-                    &copy; {new Date().getFullYear()} {brand?.name} &middot; Powered by{' '}
-                    <a
-                        rel={'noopener nofollow noreferrer'}
-                        href={'https://pterodactyl.io'}
-                        target={'_blank'}
-                        css={tw`no-underline text-neutral-500 hover:text-neutral-300`}
-                    >
-                        Pterodactyl&reg;
-                    </a>
+                    &copy; {new Date().getFullYear()} {brand?.name}
                 </p>
             </Container>
         </div>

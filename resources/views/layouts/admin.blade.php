@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title>{{ config('xdpanel.name', config('app.name', 'Pterodactyl')) }} - @yield('title')</title>
+        <title>{{ config('xdpanel.name', config('app.name', 'XD Panel')) }} - @yield('title')</title>
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
         <meta name="_token" content="{{ csrf_token() }}">
 
@@ -36,7 +36,7 @@
                 <a href="{{ route('index') }}" class="logo">
                     <img src="{{ config('xdpanel.logo_mark') }}" alt="" class="xd-logo-mark">
                     <span class="xd-logo-text">
-                        {{ config('xdpanel.name', config('app.name', 'Pterodactyl')) }}
+                        {{ config('xdpanel.name', config('app.name', 'XD Panel')) }}
                         <small>Admin Console</small>
                     </span>
                 </a>
@@ -158,8 +158,7 @@
                     <strong><i class="fa fa-fw {{ $appIsGit ? 'fa-git-square' : 'fa-code-fork' }}"></i></strong> {{ $appVersion }}<br />
                     <strong><i class="fa fa-fw fa-clock-o"></i></strong> {{ round(microtime(true) - LARAVEL_START, 3) }}s
                 </div>
-                <strong>{{ config('xdpanel.name') }}</strong> &middot; Powered by Pterodactyl Panel &mdash;
-                Copyright &copy; 2015 - {{ date('Y') }} <a href="https://pterodactyl.io/">Pterodactyl Software</a>.
+                <strong>{{ config('xdpanel.name') }}</strong> &copy; {{ date('Y') }}
             </footer>
         </div>
         @section('footer-scripts')
