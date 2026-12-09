@@ -40,7 +40,6 @@ return [
     ],
     'runtime_groups' => [
         'Bot & Aplikasi' => ['name' => 'XD Panel Apps', 'author' => 'eggs@xdpanel.local'],
-        'Minecraft Server' => ['name' => 'Minecraft', 'author' => null],
     ],
 
     'currency' => 'IDR',
