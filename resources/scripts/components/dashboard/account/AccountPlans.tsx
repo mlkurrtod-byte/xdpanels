@@ -45,7 +45,7 @@ const Specs = ({ limits }: { limits: ServerLimits }) => (
 );
 
 const barColor: Record<Subscription['status'], string> = {
-    active: 'linear-gradient(90deg, var(--xd-accent-600, #7c3aed), var(--xd-accent-400, #a78bfa))',
+    active: 'var(--xd-accent-500, #8b5cf6)',
     expiring: '#f59e0b',
     expired: '#ef4444',
     suspended: '#ef4444',
@@ -71,7 +71,11 @@ const Period = ({ sub }: { sub: Subscription }) => {
                 <span
                     css={[
                         tw`text-sm font-medium`,
-                        danger ? tw`text-red-300` : sub.status === 'expiring' ? tw`text-yellow-300` : tw`text-neutral-100`,
+                        danger
+                            ? tw`text-red-300`
+                            : sub.status === 'expiring'
+                            ? tw`text-yellow-300`
+                            : tw`text-neutral-100`,
                     ]}
                     style={sub.status === 'reactivating' ? { color: '#bae6fd' } : undefined}
                 >

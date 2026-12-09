@@ -18,7 +18,9 @@ export default () => {
 
     const danger = ended > 0;
     const text = danger
-        ? `${ended} paket sudah habis masa berlakunya${expiring ? ` dan ${expiring} segera habis` : ''}. Server terkait disuspend sampai diperpanjang.`
+        ? `${ended} paket sudah habis masa berlakunya${
+              expiring ? ` dan ${expiring} segera habis` : ''
+          }. Server terkait disuspend sampai diperpanjang.`
         : `${expiring} paket akan habis dalam ${data!.expiringDays} hari. Perpanjang agar server tidak disuspend.`;
 
     return (
@@ -31,7 +33,10 @@ export default () => {
         >
             <FontAwesomeIcon icon={faExclamationTriangle} css={danger ? tw`text-red-300` : tw`text-yellow-300`} />
             <p css={[tw`text-sm flex-1`, danger ? tw`text-red-100` : tw`text-yellow-100`]}>{text}</p>
-            <Link to={'/account'} css={tw`text-sm font-medium text-white no-underline whitespace-nowrap hover:underline`}>
+            <Link
+                to={'/account'}
+                css={tw`text-sm font-medium text-white no-underline whitespace-nowrap hover:underline`}
+            >
                 Lihat paket saya →
             </Link>
         </div>

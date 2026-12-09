@@ -3,8 +3,8 @@
 }
 
 .panel {
-    @apply relative bg-gray-600 rounded max-w-xl w-full mx-auto shadow-lg text-left;
-    @apply ring-4 ring-gray-800 ring-opacity-80;
+    @apply relative bg-gray-800 rounded-xl max-w-xl w-full mx-auto shadow-lg text-left overflow-hidden;
+    @apply border border-gray-600;
 }
 
 .title {

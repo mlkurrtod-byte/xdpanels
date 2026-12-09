@@ -19,13 +19,9 @@ interface Values {
 const schema = Yup.object().shape({
     current: Yup.string().min(1).required('Masukkan password saat ini.'),
     password: Yup.string().min(8, 'Password baru minimal 8 karakter.').required('Masukkan password baru.'),
-    confirmPassword: Yup.string().test(
-        'password',
-        'Konfirmasi password tidak sama.',
-        function (value) {
-            return value === this.parent.password;
-        }
-    ),
+    confirmPassword: Yup.string().test('password', 'Konfirmasi password tidak sama.', function (value) {
+        return value === this.parent.password;
+    }),
 });
 
 export default () => {

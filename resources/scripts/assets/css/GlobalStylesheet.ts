@@ -5,23 +5,18 @@ import { createGlobalStyle } from 'styled-components/macro';
 export default createGlobalStyle`
     body {
         ${tw`font-sans text-neutral-200`};
-        background-color: var(--xd-base, #0b0a11);
-        background-image:
-            radial-gradient(1200px 600px at 85% -10%, rgba(124, 58, 237, 0.14), transparent 60%),
-            radial-gradient(900px 500px at -10% 110%, rgba(139, 92, 246, 0.08), transparent 60%);
-        background-attachment: fixed;
+        /* XDPANEL: latar solid, tanpa gradien/ilustrasi */
+        background-color: var(--xd-base, #09090f);
         letter-spacing: 0.005em;
         -webkit-font-smoothing: antialiased;
     }
 
-    /* Kartu "glass" XD Panel — dipakai ContentBox, TitledGreyBox, dll. */
+    /* Kartu XDPANEL (nama class lama dipertahankan karena dipakai banyak komponen) */
     .xd-glass {
-        background: var(--xd-card, rgba(255, 255, 255, 0.035));
-        border: 1px solid var(--xd-border, rgba(255, 255, 255, 0.07));
+        background: var(--xd-card, #151520);
+        border: 1px solid var(--xd-border, #292938);
         box-shadow: var(--xd-shadow-card);
-        backdrop-filter: blur(8px);
     }
-
     ::selection {
         background: rgba(139, 92, 246, 0.45);
         color: #fff;
@@ -65,7 +60,7 @@ export default createGlobalStyle`
         border-right-width: 4px;
         border-left-width: 4px;
         -webkit-border-radius: 9px 4px;
-        -webkit-box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.35), inset 0 0 0 4px #2a2540;
+        -webkit-box-shadow: inset 0 0 0 4px #292938;
     }
 
     ::-webkit-scrollbar-track-piece {

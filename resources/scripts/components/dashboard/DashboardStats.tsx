@@ -14,7 +14,17 @@ interface Props {
     showingOthers: boolean;
 }
 
-const StatCard = ({ icon, label, value, hint }: { icon: IconDefinition; label: string; value: string; hint?: string }) => (
+const StatCard = ({
+    icon,
+    label,
+    value,
+    hint,
+}: {
+    icon: IconDefinition;
+    label: string;
+    value: string;
+    hint?: string;
+}) => (
     <div className={'xd-glass'} css={tw`rounded-xl p-4 flex items-center gap-4`}>
         <div
             css={tw`w-11 h-11 rounded-xl flex items-center justify-center text-primary-300 flex-shrink-0`}

@@ -23,7 +23,6 @@ export interface ModalProps extends RequiredModalProps {
 export const ModalMask = styled.div`
     ${tw`fixed z-50 overflow-auto flex w-full inset-0`};
     background: rgba(5, 4, 10, 0.75);
-    backdrop-filter: blur(3px);
 `;
 
 const ModalContainer = styled.div<{ alignTop?: boolean }>`
@@ -132,7 +131,7 @@ const Modal: React.FC<ModalProps> = ({
                     )}
                     <div
                         css={tw`p-4 sm:p-5 md:p-6 rounded-xl overflow-y-auto transition-all duration-150 border border-neutral-600`}
-                        style={{ background: '#1a1726', boxShadow: '0 24px 70px rgba(0, 0, 0, 0.65)' }}
+                        style={{ background: 'var(--xd-card, #151520)', boxShadow: '0 24px 70px rgba(0, 0, 0, 0.6)' }}
                     >
                         {children}
                     </div>

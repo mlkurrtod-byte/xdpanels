@@ -20,17 +20,11 @@ const Container = styled.div`
 `;
 
 const Card = styled.div`
-    ${tw`w-full rounded-2xl p-8 relative overflow-hidden`};
-    background: linear-gradient(180deg, rgba(25, 21, 38, 0.85), rgba(15, 13, 22, 0.9));
-    border: 1px solid var(--xd-border, rgba(255, 255, 255, 0.07));
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.08);
-    backdrop-filter: blur(10px);
-
-    &::before {
-        content: '';
-        ${tw`absolute inset-x-0 top-0 h-px`};
-        background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.8), transparent);
-    }
+    ${tw`w-full rounded-xl p-8 relative overflow-hidden`};
+    /* XDPANEL: kartu solid, tanpa gradien/blur */
+    background: var(--xd-card, #151520);
+    border: 1px solid var(--xd-border, #292938);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 `;
 
 export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => {
@@ -46,21 +40,12 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
                     >
                         &larr; Kembali ke beranda
                     </a>
-                    {brand?.logo && (
-                        <img
-                            src={brand.logo}
-                            alt={brand.name}
-                            css={tw`w-40 rounded-2xl`}
-                            style={{ boxShadow: '0 0 60px rgba(124, 58, 237, 0.35)' }}
-                        />
-                    )}
+                    {brand?.logo && <img src={brand.logo} alt={brand.name} css={tw`w-36 rounded-xl`} />}
                 </div>
                 <Card>
                     {title && <h2 css={tw`text-2xl text-center text-white font-semibold mb-1`}>{title}</h2>}
                     {brand?.name && (
-                        <p css={tw`text-center text-sm text-neutral-400 mb-6`}>
-                            Sign in to your {brand.name} account
-                        </p>
+                        <p css={tw`text-center text-sm text-neutral-400 mb-6`}>Sign in to your {brand.name} account</p>
                     )}
                     <FlashMessageRender css={tw`mb-4`} />
                     <Form {...props} ref={ref}>

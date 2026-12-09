@@ -13,16 +13,17 @@ interface Props {
 }
 
 const primaryFill = css`
-    background: linear-gradient(135deg, var(--xd-accent-600, #7c3aed), var(--xd-accent-500, #8b5cf6));
+    background: var(--xd-accent-600, #7c3aed);
     border-color: transparent;
     color: #fff;
-    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.28);
+    box-shadow: none;
 `;
 
 const ButtonStyle = styled.button<Omit<Props, 'isLoading'>>`
     ${tw`relative inline-flex items-center justify-center rounded-lg font-medium text-sm transition-all duration-150 border`};
 
-    ${(props) => ((!props.isSecondary && !props.color) || props.color === 'primary') && !props.isSecondary && primaryFill};
+    ${(props) =>
+        ((!props.isSecondary && !props.color) || props.color === 'primary') && !props.isSecondary && primaryFill};
     ${(props) =>
         ((!props.isSecondary && !props.color) || props.color === 'primary') &&
         css`
