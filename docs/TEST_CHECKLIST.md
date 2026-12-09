@@ -29,6 +29,21 @@ Tanggal tes terakhir: 2026-12-09.
 | Urutan naik/turun | ✅ | Urutan di admin = urutan di website; arah tak valid → 404 |
 | Hapus (dengan konfirmasi SweetAlert) | ✅ | |
 
+## B2. Langganan & suspend otomatis
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Kedaluwarsa + Wings offline → server tidak berubah, dicoba lagi | ✅ | `enforce`: gagal 1, server tetap jalan |
+| Kedaluwarsa + Wings ok → suspend otomatis | ✅ | Simulasi Wings palsu: `disuspend: 1`; dijalankan ulang tidak dobel |
+| Perpanjang → server aktif kembali | ✅ | `renew` → status aktif, server jalan |
+| Suspend manual admin tidak dibuka otomatis | ✅ | Setelah renew server tetap SUSPENDED |
+| Admin: validasi (tanggal habis < mulai, paket tidak ada) | ✅ | Pesan error, data tidak tersimpan |
+| Admin: simpan, tanpa batas waktu, tanggal lewat saat Wings offline | ✅ | Peringatan "Wings tidak bisa dihubungi…" |
+| Admin: perpanjang dari UI saat Wings offline | ✅ | Masa berlaku bertambah, status "Menunggu aktif kembali" |
+| Admin: filter status & jumlah | ✅ | |
+| API Akun Saya hanya server milik sendiri | ✅ | admin melihat 2 server miliknya, bukan milik `budi` |
+| Akun Saya & peringatan dashboard (desktop + 390px) | ✅ | Tanpa overflow; screenshot di `docs/ui-review/after/` |
+| Suspend nyata lewat Wings + cron | 🚫 | Dites di VPS |
+
 ## C. Admin
 | Item | Status | Bukti / catatan |
 |---|---|---|

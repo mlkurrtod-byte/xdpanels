@@ -163,6 +163,29 @@ Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `ru
   karena sistem order otomatis belum dibuat.
 - Statistik di landing hanya dari database; item bernilai 0 disembunyikan.
 
+## 5c. Langganan (paket per server) & suspend otomatis
+
+- **1 server = 1 langganan**, tabel `platform_subscriptions` (tabel bawaan Pterodactyl tidak diubah).
+  Nama, harga & periode paket disalin saat dipasang, jadi ubah harga/hapus paket di katalog tidak mengubah langganan berjalan.
+- **Admin → Langganan (`/admin/subscriptions`)**: pasang/ubah paket, tanggal mulai & habis (atau tanpa batas),
+  perpanjang 1–12 periode, lepas paket, filter Aktif / Segera habis / Kedaluwarsa / Tanpa paket.
+  Spesifikasi server **tidak** diubah otomatis saat paket dipasang — atur di tab Build Configuration server.
+- **Status**: Aktif · Segera habis (≤ 7 hari, `Subscription::EXPIRING_DAYS`) · Kedaluwarsa · Disuspend (kedaluwarsa) ·
+  Menunggu aktif kembali (sudah diperpanjang tapi Wings belum bisa dihubungi).
+- **Suspend otomatis**: command `php artisan xd:subscriptions:enforce`, dijadwalkan tiap 10 menit di `app/Console/Kernel.php`.
+  Wajib cron di VPS: `* * * * * php /var/www/pterodactyl/artisan schedule:run`. Kalau Wings offline, server tidak berubah
+  dan dicoba lagi di jadwal berikutnya. Suspend **manual oleh admin tidak pernah dibuka otomatis** (hanya yang disuspend sistem, ditandai `suspended_at`).
+- **Untuk payment gateway nanti**: setelah pembayaran sukses cukup panggil
+  `app(\Pterodactyl\XDPanel\Services\SubscriptionService::class)->renew($subscription, $jumlahPeriode)` —
+  masa berlaku bertambah dan server yang disuspend sistem langsung diaktifkan kembali.
+- **User**: halaman Akun Saya (`/account`) menampilkan profil, kartu paket per server (status, sisa hari, progress masa berlaku,
+  spesifikasi) dan keamanan akun; dashboard menampilkan peringatan bila ada paket segera habis/kedaluwarsa.
+  Data dari `GET /api/client/xd/subscriptions` — hanya server **milik** user (subuser tidak melihat info tagihan).
+- File: `app/XDPanel/{Models/Subscription.php, Services/SubscriptionService.php, Console/EnforceSubscriptionsCommand.php}`,
+  `app/XDPanel/Http/Controllers/{Admin/SubscriptionController.php, Client/AccountPlanController.php}`,
+  `routes/xdpanel-client.php`, `resources/views/admin/xdpanel/subscriptions/`,
+  `resources/scripts/components/dashboard/account/`, `resources/scripts/api/account/getSubscriptions.ts`.
+
 ## 6. Build
 
 ```powershell
