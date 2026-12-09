@@ -217,6 +217,14 @@ teks `#F8FAFC`/`#9494A8`. Semua solid (tanpa gradien/blur/glow) — ubah di `res
 - **Ganti gambar default resmi:** taruh file di `public/xdpanel/` lalu set `XD_DEFAULT_AVATAR=/xdpanel/nama-file.png`
   di `.env` (React & admin ikut). Atau timpa langsung `public/xdpanel/no-profile.svg`.
 - Backup: ikutkan folder `storage/app/xdpanel/avatars` saat backup server.
+**Bahasa.** Panel user (dashboard, akun, console, server) dan panel admin memakai **bahasa Inggris**. Bahasa
+Indonesia hanya dipakai di website publik: landing page (`/`) dan Paket & Harga (`/plans`). Teks tagline/fitur paket
+ditulis admin dan tampil di website, jadi boleh Indonesia. `Plan::periodLabel()` = Indonesia (website),
+`Plan::periodLabel(true)` = Inggris (admin). `Subscription` (status, periode, tanggal) selalu Inggris.
+
+**Lebar konten.** `elements/ContentContainer.tsx` tidak lagi punya `max-width: 1200px`; konten mengisi penuh area
+di samping sidebar dengan padding 16px (HP) / 24px (tablet) / 32px (desktop lebar).
+
 ## 6. Build
 
 ```powershell

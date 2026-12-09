@@ -87,6 +87,15 @@ Tanggal tes terakhir: 2026-12-09.
 | `/avatars/{uuid}` tanpa login | ✅ | 302 ke `/auth/login` |
 | Hapus foto (dialog konfirmasi) | ✅ | File terhapus dari disk, UI kembali NO PROFILE |
 | Subuser dengan permission terbatas: menu sidebar ikut tersaring | ⏳ | Logika sama dengan `<Can matchAny>`; belum dites login sebagai subuser |
+## D3. Bahasa Inggris & layout full-width
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Dashboard, Account, Console tanpa teks Indonesia | ✅ | `get_page_text` di /dashboard & /account |
+| Admin Plans / Subscriptions / form langganan & paket berbahasa Inggris | ✅ | Semua 200; header & isi diperiksa |
+| `/plans` (website publik) tetap Indonesia | ✅ | "Pilih paket sesuai kebutuhan" |
+| Konten mengisi lebar (1600px) | ✅ | Kartu console 288–1552px di area main 256–1584px (padding 32px) |
+| Tanpa overflow 390px | ✅ | `scrollWidth == 390` di console |
+
 ## E. Teknis
 | Item | Status | Bukti / catatan |
 |---|---|---|
