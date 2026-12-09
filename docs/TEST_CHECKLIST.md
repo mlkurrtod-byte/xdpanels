@@ -10,9 +10,11 @@ Tanggal tes terakhir: 2026-12-09.
 |---|---|---|
 | Login (tanpa reCAPTCHA) | ✅ | `POST /auth/login` → 200 `complete:true`, redirect `/dashboard` |
 | Registrasi | — | Tidak ada di Pterodactyl (user dibuat admin). Belum dibuat. |
-| Logout | ❌ | 500 — **data**, bukan kode: username demo `1` tidak lolos validasi model saat remember-token disimpan |
-| 2FA setup | ❌ / ✅ | Akun `1`: 500 (sebab sama). Service yang sama untuk user `budi`: OK (otpauth URL & secret tersimpan) |
-| Ganti email / password | ❌ | Akun `1` terblokir sebab sama; perlu dites ulang setelah username demo diganti |
+| Logout | ✅ | 204, lalu `/api/client/account` → 401. (Dulu 500 karena username demo `1` tidak valid; sudah diganti ke `admin`.) |
+| Login dengan username `admin` | ✅ | 200 `complete=true` |
+| 2FA setup (QR) | ✅ | 200, otpauth URL dibuat |
+| Ganti email | ✅ | 204, email berubah, lalu dikembalikan; password salah → 400 |
+| Ganti password (validasi) | ✅ | Password lama salah → 400; password baru < 8 karakter → 422. Penggantian sungguhan tidak dijalankan agar password demo tetap |
 | Lupa password | ⏳ | `MAIL_MAILER=log` — cek isi email di `storage/logs` |
 | API key akun (buat/hapus) | ✅ | 200 / 204 |
 
