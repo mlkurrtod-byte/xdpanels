@@ -52,6 +52,12 @@ build_frontend() {
     (cd "$DIR" && yarn install --frozen-lockfile --network-timeout 600000 --silent && yarn build:production)
 }
 
+if [ -f "$DIR/artisan" ] && [ ! -f "$DIR/storage/.xd-installed" ]; then
+    # Instalasi sebelumnya gagal di tengah jalan: hapus folder lalu pasang ulang dari awal.
+    c_info "Ditemukan instalasi yang belum selesai di $DIR, dihapus lalu dipasang ulang"
+    rm -rf "$DIR"
+fi
+
 if [ -f "$DIR/artisan" ]; then
     MODE=""
     ask MODE "Panel sudah terpasang di $DIR. Update sekarang? (y/n)" "y"
@@ -131,11 +137,14 @@ git clone --depth 1 -b "$BRANCH" "$REPO" "$DIR"
 cd "$DIR"
 cp .env.example .env
 chmod 640 .env
-COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
 
 set_env() { # set_env KEY VALUE (nilai aman untuk sed: tanpa '|')
     if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >>.env; fi
 }
+# APP_KEY harus ada SEBELUM composer: hook post-install composer menjalankan artisan.
+set_env APP_KEY "base64:$(openssl rand -base64 32)"
+COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
+
 set_env APP_URL "${SCHEME}://${XD_FQDN}"
 set_env APP_TIMEZONE "$XD_TIMEZONE"
 set_env APP_ENVIRONMENT_ONLY false
@@ -148,7 +157,6 @@ set_env HASHIDS_SALT "$(openssl rand -hex 10)"
 set_env MAIL_FROM_NAME '"XD Panel"'
 set_env SESSION_SECURE_COOKIE "$([ "$SCHEME" = https ] && echo true || echo false)"
 unset DB_PASS
-php artisan key:generate --force
 
 c_info "Migrasi database + egg + paket awal"
 php artisan migrate --seed --force
@@ -222,6 +230,7 @@ EOF
 ln -sf /etc/nginx/sites-available/xdpanel.conf /etc/nginx/sites-enabled/xdpanel.conf
 nginx -t
 systemctl reload nginx
+touch "$DIR/storage/.xd-installed" # penanda: instalasi inti selesai (dipakai mode update)
 
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
     ufw allow 80/tcp >/dev/null
