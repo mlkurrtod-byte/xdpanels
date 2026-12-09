@@ -39,7 +39,7 @@
         @if (!$hasPayment)
             <h2 style="font-size:1rem;margin:1.25rem 0 0.5rem">Pilih pembayaran</h2>
             @if (empty($methods))
-                <p class="xsh-hint bad">Metode pembayaran tidak tersedia. Cek pengaturan CekPay di admin.</p>
+                <p class="xsh-hint bad">Metode pembayaran belum tersedia. Silakan hubungi admin panel.</p>
             @else
                 <form method="POST" action="{{ route('xd.shop.invoice.pay', $order) }}">
                     @csrf
@@ -59,7 +59,9 @@
                             @endif
                         @endforeach
                     </div>
-                    <button type="submit" class="xs-btn xs-btn-primary xs-btn-block">Create &amp; tampilkan QR / rekening</button>
+                    <div class="xsh-actions">
+                        <button type="submit" class="xs-btn xs-btn-primary xsh-btn-main">Tampilkan QR / rekening</button>
+                    </div>
                 </form>
             @endif
         @else
@@ -73,10 +75,10 @@
                 @if(!empty($disp['account_name'])) · a/n {{ $disp['account_name'] }} @endif
                 </p>
             @endif
-            @if ($order->checkout_url)
-                <p><a href="{{ $order->checkout_url }}" target="_blank" rel="noopener" class="xs-btn xs-btn-outline xs-btn-sm">Buka halaman bayar CekPay</a></p>
-            @endif
-            <p class="xsh-hint">Setelah bayar, halaman ini memperbarui status otomatis (±1–2 menit).</p>
+            <div class="xsh-actions">
+                <button type="button" class="xs-btn xs-btn-primary xsh-btn-main" id="xdRefreshPay">Refresh pembayaran</button>
+                <p class="xsh-hint xsh-actions-hint" id="xdRefreshHint">Setelah transfer, klik refresh untuk cek status (otomatis setiap beberapa detik).</p>
+            </div>
         @endif
     </div>
 </section>
@@ -104,7 +106,12 @@
     var statusUrl = @json(route('xd.shop.invoice.status', $order));
     var completeUrl = @json(route('xd.shop.complete', $order));
     var poll;
-    function tick() {
+  var refreshing = false;
+    function tick(manual) {
+        if (refreshing) return;
+        refreshing = true;
+        var hint = document.getElementById('xdRefreshHint');
+        if (manual && hint) hint.textContent = 'Memeriksa status pembayaran…';
         fetch(statusUrl, {headers: {'Accept': 'application/json'}})
             .then(function (r) { return r.json(); })
             .then(function (d) {
@@ -112,15 +119,25 @@
                     document.getElementById('xdProcessing').style.display = 'flex';
                     document.getElementById('xdProcTitle').textContent = 'Pembayaran diterima';
                     document.getElementById('xdProcSub').textContent = 'Membuat server panel…';
+                } else if (manual && hint) {
+                    hint.textContent = 'Belum terdeteksi. Pastikan nominal tepat, lalu refresh lagi.';
                 }
                 if (d.status === 'completed') {
                     window.location.href = completeUrl;
                 }
-            });
+            })
+            .catch(function () {
+                if (manual && hint) hint.textContent = 'Gagal cek status. Coba refresh lagi.';
+            })
+            .finally(function () { refreshing = false; });
+    }
+    var refreshBtn = document.getElementById('xdRefreshPay');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () { tick(true); });
     }
     @if($hasPayment && !in_array($order->status, [OrderStatus::COMPLETED, OrderStatus::FAILED, OrderStatus::EXPIRED]))
-    tick();
-    poll = setInterval(tick, 4000);
+    tick(false);
+    poll = setInterval(function () { tick(false); }, 5000);
     @endif
 })();
 </script>

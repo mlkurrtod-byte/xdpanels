@@ -69,7 +69,7 @@ class OrderService
         }
 
         if (!ShopSettings::instance()->isReady()) {
-            throw new DisplayException('Pembayaran belum siap. Admin harus mengisi API key CekPay di Shop settings.');
+            throw new DisplayException('Pembayaran belum tersedia. Silakan hubungi admin panel.');
         }
 
         $client = CekPayClient::make();

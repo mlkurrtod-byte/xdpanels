@@ -17,7 +17,7 @@ class CekPayClient
         $base = rtrim($settings->cekpay_base_url ?: config('xdpanel.shop.cekpay_base_url'), '/');
         $key = $settings->getDecrypted('cekpay_api_key');
         if (empty($key)) {
-            throw new DisplayException('CekPay API key belum dikonfigurasi di Admin → Shop.');
+            throw new DisplayException('Gateway pembayaran belum dikonfigurasi. Hubungi admin.');
         }
 
         $this->http = new Client([
@@ -76,10 +76,10 @@ class CekPayClient
             $response = $this->http->request($method, $uri, $options);
             $decoded = json_decode($response->getBody()->__toString(), true);
             if (!is_array($decoded)) {
-                throw new DisplayException('Respons CekPay tidak valid.');
+                throw new DisplayException('Respons pembayaran tidak valid. Coba lagi.');
             }
             if (isset($decoded['success']) && $decoded['success'] === false) {
-                $msg = $decoded['error']['message'] ?? $decoded['message'] ?? 'CekPay error';
+                $msg = $decoded['error']['message'] ?? $decoded['message'] ?? 'Pembayaran gagal';
 
                 throw new DisplayException($msg);
             }
@@ -88,7 +88,7 @@ class CekPayClient
         } catch (DisplayException $e) {
             throw $e;
         } catch (GuzzleException $e) {
-            throw new DisplayException('Tidak bisa menghubungi CekPay: ' . Str::limit($e->getMessage(), 120));
+            throw new DisplayException('Tidak bisa menghubungi gateway pembayaran. Coba lagi nanti.');
         }
     }
 
