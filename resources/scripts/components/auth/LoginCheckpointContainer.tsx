@@ -78,7 +78,7 @@ const EnhancedForm = withFormik<Props, Values>({
             .then((response) => {
                 if (response.complete) {
                     // @ts-expect-error this is valid
-                    window.location = response.intended || '/';
+                    window.location = response.intended || '/dashboard';
                     return;
                 }
 

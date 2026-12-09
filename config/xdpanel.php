@@ -25,4 +25,17 @@ return [
     ],
 
     'theme_color' => '#0b0a11',
+
+    // Nest yang egg-nya ditampilkan sebagai "runtime" di landing & plans
+    // (dibuat oleh database/Seeders/XDPanelEggSeeder.php)
+    'eggs_nest' => [
+        'name' => 'XD Panel Apps',
+        'author' => 'eggs@xdpanel.local',
+    ],
+
+    'currency' => 'IDR',
+
+    // Link tujuan tombol "Pesan" di halaman paket (mis. link WhatsApp/Telegram admin).
+    // Kosong = tombol tampil "Segera hadir" (sistem order otomatis belum dibuat).
+    'order_url' => env('XD_ORDER_URL'),
 ];

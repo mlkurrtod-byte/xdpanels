@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCogs, faLayerGroup, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
+import { faCogs, faLayerGroup, faSignOutAlt, faTags } from '@fortawesome/free-solid-svg-icons';
 import { useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
 import SearchContainer from '@/components/dashboard/search/SearchContainer';
@@ -58,7 +58,7 @@ export default () => {
             <SpinnerOverlay visible={isLoggingOut} />
             <div className={'mx-auto w-full flex items-center h-16 max-w-[1200px] px-2'}>
                 <div id={'logo'} className={'flex-1'}>
-                    <Link to={'/'} className={'inline-flex items-center gap-3 px-2 no-underline group'}>
+                    <Link to={'/dashboard'} className={'inline-flex items-center gap-3 px-2 no-underline group'}>
                         {brand?.logoMark && (
                             <img
                                 src={brand.logoMark}
@@ -86,9 +86,14 @@ export default () => {
                 <RightNavigation className={'flex h-full items-center justify-center'}>
                     <SearchContainer />
                     <Tooltip placement={'bottom'} content={'Dashboard'}>
-                        <NavLink to={'/'} exact>
+                        <NavLink to={'/dashboard'} exact>
                             <FontAwesomeIcon icon={faLayerGroup} />
                         </NavLink>
+                    </Tooltip>
+                    <Tooltip placement={'bottom'} content={'Paket & Harga'}>
+                        <a href={'/plans'}>
+                            <FontAwesomeIcon icon={faTags} />
+                        </a>
                     </Tooltip>
                     {rootAdmin && (
                         <Tooltip placement={'bottom'} content={'Admin'}>

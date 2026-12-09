@@ -33,7 +33,7 @@ export default ({ match, location }: RouteComponentProps<{ token: string }>) => 
         performPasswordReset(email, { token: match.params.token, password, passwordConfirmation })
             .then(() => {
                 // @ts-expect-error this is valid
-                window.location = '/';
+                window.location = '/dashboard';
             })
             .catch((error) => {
                 console.error(error);

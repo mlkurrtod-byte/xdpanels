@@ -34,7 +34,7 @@ abstract class AbstractLoginController extends Controller
     /**
      * Where to redirect users after login / registration.
      */
-    protected string $redirectTo = '/';
+    protected string $redirectTo = '/dashboard'; // XD Panel: "/" is the public landing page
 
     /**
      * LoginController constructor.

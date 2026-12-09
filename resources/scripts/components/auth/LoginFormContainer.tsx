@@ -40,6 +40,12 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
         <div css={tw`min-h-screen flex items-center`}>
             <Container>
                 <div css={tw`flex flex-col items-center mb-6 select-none`}>
+                    <a
+                        href={'/'}
+                        css={tw`self-start mb-4 text-sm text-neutral-400 hover:text-white no-underline transition-colors`}
+                    >
+                        &larr; Kembali ke beranda
+                    </a>
                     {brand?.logo && (
                         <img
                             src={brand.logo}
