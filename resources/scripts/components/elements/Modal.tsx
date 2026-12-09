@@ -22,7 +22,8 @@ export interface ModalProps extends RequiredModalProps {
 
 export const ModalMask = styled.div`
     ${tw`fixed z-50 overflow-auto flex w-full inset-0`};
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(5, 4, 10, 0.75);
+    backdrop-filter: blur(3px);
 `;
 
 const ModalContainer = styled.div<{ alignTop?: boolean }>`
@@ -123,14 +124,15 @@ const Modal: React.FC<ModalProps> = ({
                         <Fade timeout={150} appear in>
                             <div
                                 css={tw`absolute w-full h-full rounded flex items-center justify-center`}
-                                style={{ background: 'hsla(211, 10%, 53%, 0.35)', zIndex: 9999 }}
+                                style={{ background: 'rgba(11, 10, 17, 0.6)', zIndex: 9999 }}
                             >
                                 <Spinner />
                             </div>
                         </Fade>
                     )}
                     <div
-                        css={tw`bg-neutral-800 p-3 sm:p-4 md:p-6 rounded shadow-md overflow-y-scroll transition-all duration-150`}
+                        css={tw`p-4 sm:p-5 md:p-6 rounded-xl overflow-y-auto transition-all duration-150 border border-neutral-600`}
+                        style={{ background: '#1a1726', boxShadow: '0 24px 70px rgba(0, 0, 0, 0.65)' }}
                     >
                         {children}
                     </div>

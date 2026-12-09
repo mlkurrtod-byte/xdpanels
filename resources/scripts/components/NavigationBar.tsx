@@ -67,7 +67,7 @@ export default () => {
                                 style={{ boxShadow: '0 0 18px rgba(139, 92, 246, 0.35)' }}
                             />
                         )}
-                        <span className={'flex flex-col leading-tight'}>
+                        <span className={'hidden sm:flex flex-col leading-tight'}>
                             <span
                                 className={
                                     'text-lg font-semibold text-neutral-100 group-hover:text-white transition-colors'
