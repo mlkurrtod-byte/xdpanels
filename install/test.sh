@@ -45,7 +45,13 @@ DISK_MB=$(df -Pm / | awk 'NR==2 {print int($4*0.9)}')
 XD_ADMIN_PASS="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20)"
 export XD_ADMIN_PASS XD_PUBLIC_IP="$PUBLIC_IP" XD_LOCAL_IP="$LOCAL_IP" XD_MEM="$MEM_MB" XD_DISK="$DISK_MB"
 
-PHP_CODE='
+PHP_CODE='<?php
+// Boot Laravel tanpa tinker (psysh butuh folder config yang tidak bisa ditulis www-data).
+chdir(getenv("XD_DIR"));
+require "vendor/autoload.php";
+$app = require "bootstrap/app.php";
+$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (!getenv("XD_PUBLIC_IP") || !getenv("XD_ADMIN_PASS")) { fwrite(STDERR, "Env XD_* tidak terbaca.\n"); exit(1); }
 $ip = getenv("XD_PUBLIC_IP"); $lip = getenv("XD_LOCAL_IP");
 if (!\Pterodactyl\Models\User::query()->where("username", "admin")->exists()) {
     app(\Pterodactyl\Services\Users\UserCreationService::class)->handle([
@@ -72,7 +78,11 @@ if (!$node) {
 }
 echo "XDNODE=" . $node->id . PHP_EOL;
 '
-OUT="$(cd "$DIR" && runuser -u www-data -- php artisan tinker --execute="$PHP_CODE" 2>&1)" || true
+SETUP_PHP="$(mktemp /tmp/xd-setup-XXXXXX.php)"
+printf '%s' "$PHP_CODE" >"$SETUP_PHP"
+chmod 644 "$SETUP_PHP"
+OUT="$(cd "$DIR" && XD_DIR="$DIR" runuser -u www-data -- php "$SETUP_PHP" 2>&1)" || true
+rm -f "$SETUP_PHP"
 NODE_ID="$(grep -o 'XDNODE=[0-9]*' <<<"$OUT" | cut -d= -f2 || true)"
 if [ -z "$NODE_ID" ]; then
     c_err "Gagal membuat node. Output:"; echo "$OUT" | grep -v "$XD_ADMIN_PASS" >&2; exit 1
