@@ -35,3 +35,6 @@ resources/lang/locales.js
 /public/build
 /public/hot
 result
+
+# local demo credentials
+DEMO_LOGIN.local.txt
