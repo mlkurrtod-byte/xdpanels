@@ -11,7 +11,8 @@ use Pterodactyl\Services\Eggs\Sharing\EggImporterService;
 use Pterodactyl\Services\Eggs\Sharing\EggUpdateImporterService;
 
 /**
- * XD Panel: membuat nest "XD Panel Apps" berisi egg NodeJS, Bun, Python, Golang, Lavalink.
+ * XD Panel: membuat nest "XD Panel Apps" berisi egg NodeJS, Bun, Python, Golang, Lavalink,
+ * dan menambahkan egg Minecraft Purpur & Fabric ke nest "Minecraft".
  *
  * Terpisah dari NestSeeder/EggSeeder bawaan Pterodactyl agar upgrade upstream tidak konflik.
  * Aman dijalankan berulang: egg yang sudah ada akan di-update, bukan diduplikasi.
@@ -44,7 +45,21 @@ class XDPanelEggSeeder extends Seeder
             ], self::NEST_AUTHOR);
         }
 
-        foreach (glob(database_path('Seeders/xdpanel-eggs/*.json')) as $path) {
+        $this->importDirectory($nest, database_path('Seeders/xdpanel-eggs'));
+
+        // Egg Minecraft tambahan (Purpur, Fabric) masuk ke nest "Minecraft" bawaan.
+        $minecraft = Nest::query()->where('name', 'Minecraft')->orderBy('id')->first()
+            ?? $this->nestCreationService->handle([
+                'name' => 'Minecraft',
+                'description' => 'Minecraft - the classic game from Mojang.',
+            ], self::NEST_AUTHOR);
+
+        $this->importDirectory($minecraft, database_path('Seeders/xdpanel-eggs/minecraft'));
+    }
+
+    private function importDirectory(Nest $nest, string $directory): void
+    {
+        foreach (glob($directory . '/*.json') as $path) {
             $decoded = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
             $file = new UploadedFile($path, basename($path), 'application/json', null, true);
 
