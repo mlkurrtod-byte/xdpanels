@@ -1,92 +1,120 @@
-<p align="center">
-  <a href="https://pterodactyl.io">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
-      <img alt="Pterodactyl" src=".github/assets/logo-light.svg" height="72">
-    </picture>
-  </a>
-</p>
+# XD Panel
 
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/pterodactyl/panel/ci.yaml?label=Tests&style=for-the-badge&branch=1.0-develop)
-![Discord](https://img.shields.io/discord/122900397965705216?label=Discord&logo=Discord&logoColor=white&style=for-the-badge)
-![GitHub Releases](https://img.shields.io/github/downloads/pterodactyl/panel/latest/total?style=for-the-badge)
-![GitHub contributors](https://img.shields.io/github/contributors/pterodactyl/panel?style=for-the-badge)
+Panel hosting bot, web app & Minecraft berbasis **[Pterodactyl Panel](https://github.com/pterodactyl/panel) v1.15.3**
+(lisensi MIT). Tampilan baru (gelap/ungu), website publik + katalog paket Rupiah, langganan per server,
+custom domain dengan SSL otomatis, dan egg siap pakai.
 
-# Pterodactyl Panel
+> Panel memakai **Wings resmi Pterodactyl** apa adanya. API, Wings & sistem izin bawaan tidak diubah.
 
-Pterodactyl® is a free, open-source game server management panel built with PHP, React, and Go. Designed with security
-in mind, Pterodactyl runs all game servers in isolated Docker containers while exposing a beautiful and intuitive
-UI to end users.
+## Fitur
 
-Stop settling for less. Make game servers a first class citizen on your platform.
+- **Website publik** (`/`, `/plans`) - paket & harga diambil dari database, dikelola di Admin â†’ Plans.
+- **Langganan per server** - masa aktif, perpanjang, suspend otomatis saat habis (Admin â†’ Subscriptions).
+- **Egg per runtime** (satu nest per runtime):
+  | Nest | Egg |
+  |---|---|
+  | NodeJS, Python, Bun, Golang | App/bot dengan `START_COMMAND` bebas, otomatis dapat `PORT` & `HOST=0.0.0.0` |
+  | Lavalink | Lavalink (Java 21) |
+  | Minecraft | Paper, Purpur, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Velocity, BungeeCord, Bedrock (resmi), PocketMine-MP, PowerNukkitX |
+  | Web Hosting | Static Website (Caddy), PHP Website (FrankenPHP) - cukup upload file ke `public_html` |
+- **Web app gaya Heroku** - app yang `listen(process.env.PORT)` langsung bisa dibuka di `http://IP-node:port`.
+- **Custom domain per server** - saklar ON/OFF (default OFF), verifikasi DNS (A + TXT), SSL Let's Encrypt otomatis
+  lewat Caddy di node, jatah domain per paket (default 1) dan bisa di-override admin per server.
+- Foto profil, logo runtime, layout responsif (aman di layar 390px).
 
-## Pterodactyl v2 Beta is Out!
+## Kebutuhan
 
-Pterodactyl v2.0.0-beta.1 is now available! The next major version introduces a modernized tech stack, a redesigned admin area, and an extension SDK built into the panel. It remains 100% free and open source under the MIT license.
+| | Panel | Node (Wings) |
+|---|---|---|
+| OS | Ubuntu 22.04 / 24.04 atau Debian 12 | Ubuntu 22.04 / 24.04 atau Debian 12 |
+| Virtualisasi | bebas | **KVM / dedicated** (bukan OpenVZ/LXC, karena butuh Docker) |
+| RAM | min. 2 GB (build tampilan; < 2.5 GB otomatis dibuat swap 2 GB) | sesuai server yang mau dijalankan |
+| Akses | root | root |
 
-[![Watch: Introducing Pterodactyl v2](.github/assets/v2-video.jpg)](https://www.youtube.com/watch?v=1ER4kv0jVEU)
+Panel dan Wings **boleh** satu VPS. Tapi **custom domain** butuh port 80/443 di node, jadi kalau mau fitur itu,
+taruh panel di VPS lain (atau node tanpa nginx panel).
 
-- [Get started with v2](https://docs.pterodactyl.io/v2/panel/getting-started)
-- [Upgrade from v1](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1)
-- [Release notes](https://github.com/pterodactyl/panel/releases/tag/v2.0.0-beta.1)
+## Instal panel (1 baris)
 
-Development happens on the [`2.0-develop`](https://github.com/pterodactyl/panel/tree/2.0-develop) branch. The v2 branch is currently in beta, while `1.0-develop` remains the current stable release line.
+Login sebagai root di VPS panel, lalu:
 
-![Image](https://cdn.pterodactyl.io/site-assets/pterodactyl_v1_demo.gif)
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/panel.sh)
+```
 
-## Documentation
+Skrip akan bertanya domain/IP panel, SSL (Let's Encrypt), zona waktu, lalu data akun admin. **Password admin
+diketik di prompt tersembunyi** dan tidak disimpan di file/log mana pun. Password database dibuat acak dan
+hanya ditulis ke `/var/www/xdpanel/.env`.
 
-* [Panel Documentation](https://docs.pterodactyl.io/v1/panel/getting-started)
-* [Wings Documentation](https://docs.pterodactyl.io/v1/wings/installing)
-* Or, get additional help [via Discord](https://discord.gg/pterodactyl)
+Yang dipasang: PHP 8.3, Nginx, MariaDB, Redis, Composer, Node.js 22 (untuk build), queue worker
+`xdpanel-queue.service`, cron `schedule:run`, egg & paket awal.
 
-## Sponsors
+**Update panel** - jalankan perintah yang sama; skrip mendeteksi instalasi lama dan menawarkan update
+(git pull, composer, migrate, build ulang).
 
-I would like to extend my sincere thanks to the following sponsors for helping fund Pterodactyl's development.
-[Interested in becoming a sponsor?](https://github.com/sponsors/pterodactyl)
+## Instal Wings / node (terpisah)
 
-| Company                                                                           | About                                                                                                                                                                                                                                           |
-|-----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [**Buildurly**](https://buildurly.com/)                                           | Buildurly is a hardware procurement company. They deliver tailored, enterprise-grade hardware solutions designed around your unique needs. From sourcing to delivery, Buildurly's white-glove service ensures a seamless, worry-free, professional experience.                                                                                                                                          |
-| [**Hosturly**](https://hosturly.com/)                                             | Hosturly is an enterprise hosting provider. They provide cost-effective, high-performance, and reliable services, including VPS, Web, Dedicated, and Colocation.                                                                                |
-| [**indifferent broccoli**](https://indifferentbroccoli.com/)                      | indifferent broccoli is a game server hosting and rental company. With them, you get top-notch computer power for your gaming sessions. They destroy lag, latency, and complexity--letting you focus on the fun stuff.                         |
-| [**Infraly, LLC**](https://infraly.co/)                                           | Infraly is an infrastructure company powering the next generation of online services. Through their brands, Infraly delivers cutting-edge solutions across multiple markets. Their vertically integrated approach provides unmatched performance, scalability, and reliability, giving our customers full control.                                                                                     |
-| [**MineStrator**](https://minestrator.com/)                                       | MineStrator is a game server hosting provider. Looking for the most high-end French hosting company for your Minecraft server? More than 24,000 members on our Discord trust us. Give us a try!                                                |
-| [**Physgun**](https://physgun.com/)                                               | Physgun is a game server hosting provider. Most providers rent rack space and rebrand a panel. At Physgun, they engineer the performance, write the features, and staff the support. Physgun truly is game hosting perfected!                   |
-| [**WISP**](https://wisp.gg/)                                                      | WISP is an industry-leading SaaS platform for game server management, designed for hosting companies, gaming organizations, and enthusiasts. WISP combines modern, intuitive interfaces with powerful tools, making server deployment and administration seamless, scalable, and efficient.                                                                                                                 |
+1. Di panel: **Admin â†’ Locations** buat lokasi, lalu **Admin â†’ Nodes â†’ Create New**.
+   Isi FQDN node, centang *Use SSL* kalau node punya domain.
+2. Di VPS node (root):
 
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/wings.sh)
+```
 
-### Supported Games
+3. Saat diminta, tempel perintah **Auto Deploy** dari *Admin â†’ Nodes â†’ (node) â†’ Configuration â†’ Generate Token*.
+   (Input disembunyikan; hanya argumen `wings configure` yang dijalankan.) Bisa juga dilewati lalu salin
+   `config.yml` manual ke `/etc/pterodactyl/config.yml`, kemudian `systemctl restart wings`.
+4. Buat allocation (IP + port) di tab *Allocation* node.
 
-Pterodactyl supports a wide variety of games by utilizing Docker containers to isolate each instance. This gives
-you the power to run game servers without bloating machines with a host of additional dependencies.
+Skrip Wings memasang Docker, Wings rilis terbaru, SSL node (certbot, opsional) dan **agen custom domain**
+(Caddy + timer sinkron tiap menit, opsional).
 
-Some of our core supported games include:
+**Port yang perlu dibuka di node:** `8080` (Wings), `2022` (SFTP), port allocation server, dan `80`/`443`
+untuk custom domain.
 
-* Minecraft — including Paper, Sponge, Bungeecord, Waterfall, and more
-* Rust
-* Terraria
-* Teamspeak
-* Mumble
-* Team Fortress 2
-* Counter Strike: Global Offensive
-* Garry's Mod
-* ARK: Survival Evolved
+## Pengaturan `.env` (opsional)
 
-In addition to our standard nest of supported games, our community is constantly pushing the limits of this software
-and there are plenty more games available provided by the community. Some of these games include:
+| Variabel | Fungsi |
+|---|---|
+| `XD_BRAND_NAME`, `XD_BRAND_TAGLINE`, `XD_BRAND_LOGO`, `XD_BRAND_LOGO_MARK` | Nama & logo brand |
+| `XD_DEFAULT_AVATAR` | Gambar profil default |
+| `XD_ORDER_URL` | Link tombol "Pesan" di website (mis. WhatsApp). Kosong = "Segera hadir" |
+| `XD_DOMAIN_PROXY_IP` | IP yang ditampilkan untuk record A custom domain (kosong = IP dari FQDN node) |
+| `XD_DOMAIN_DEFAULT_LIMIT` | Jatah domain untuk server tanpa paket (default 1) |
+| `XD_DOMAIN_BLOCKED` | Domain yang tidak boleh dipakai, pisah koma |
 
-* Factorio
-* San Andreas: MP
-* Pocketmine MP
-* Squad
-* Xonotic
-* Starmade
-* Discord ATLBot, and most other Node.js/Python discord bots
-* [and many more...](https://eggs.pterodactyl.io)
+Setelah mengubah `.env`: `cd /var/www/xdpanel && php artisan config:clear`.
 
-## License
+## Custom domain - cara pakai (user)
 
-Pterodactyl® Copyright © 2015 - 2022 Dane Everitt and contributors.
+1. Buka server â†’ **Domains** â†’ nyalakan saklar â†’ **Add Domain**, pilih port tujuan.
+2. Di DNS provider, tambah record **A** ke IP node dan **TXT** `_xdpanel.<domain>` sesuai yang ditampilkan.
+   Kalau pakai Cloudflare: **DNS only** (awan abu-abu).
+3. Klik **Check DNS**. Setelah terverifikasi, SSL terbit otomatis dalam Â±1-2 menit â†’ status **Active**.
 
-Code released under the [MIT License](./LICENSE.md).
+## Perintah berguna
+
+```bash
+systemctl status xdpanel-queue         # queue worker panel
+journalctl -u wings -n 50              # log Wings
+journalctl -u xdpanel-domain-sync -n 20 # log agen custom domain
+cd /var/www/xdpanel && php artisan p:user:make   # tambah user/admin
+```
+
+## Status pengujian
+
+Sudah dites di lokal: API & izin custom domain, admin, build tampilan, tes otomatis (lihat
+[`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md)). **Belum dites di VPS sungguhan:** skrip installer,
+instal/jalan egg (butuh Wings + Docker), dan penerbitan SSL custom domain. Laporkan masalah lewat Issues.
+
+## Dokumentasi pengembang
+
+- [`CUSTOMIZATION.md`](CUSTOMIZATION.md) - peta file, warna/brand, egg, custom domain, cara build.
+- [`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md) - checklist tes & buktinya.
+
+## Lisensi
+
+XD Panel adalah modifikasi PterodactylÂ® Panel dan tetap memakai **lisensi MIT** - lihat [`LICENSE.md`](LICENSE.md).
+PterodactylÂ® adalah merek dagang Dane Everitt dan kontributornya; proyek ini tidak berafiliasi dengan
+Pterodactyl. Logo runtime dari [Simple Icons](https://simpleicons.org) (CC0) dan Font Awesome Free (CC BY 4.0).

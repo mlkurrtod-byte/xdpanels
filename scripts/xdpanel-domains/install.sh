@@ -12,6 +12,11 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+if ss -ltnp 2>/dev/null | grep -E ':(80|443)\s' | grep -vq caddy; then
+    echo "Port 80/443 is already used by another program (e.g. nginx). Caddy needs them for custom domains."
+    exit 1
+fi
+
 echo "==> Installing Caddy (official repository) and jq"
 apt-get update -qq
 apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https curl gnupg jq
@@ -27,7 +32,10 @@ mkdir -p /etc/caddy/xdpanel
 touch /etc/caddy/xdpanel/domains.caddy
 if ! grep -q 'import /etc/caddy/xdpanel/\*.caddy' /etc/caddy/Caddyfile 2>/dev/null; then
     [ -f /etc/caddy/Caddyfile ] && cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-xdpanel
-    read -r -p "Email for Let's Encrypt notices (optional, press Enter to skip): " ACME_EMAIL || true
+    ACME_EMAIL="${XD_ACME_EMAIL:-}"
+    if [ -z "$ACME_EMAIL" ]; then
+        read -r -p "Email for Let's Encrypt notices (optional, press Enter to skip): " ACME_EMAIL </dev/tty || true
+    fi
     {
         echo "# Managed by XD Panel custom domains."
         echo "{"
