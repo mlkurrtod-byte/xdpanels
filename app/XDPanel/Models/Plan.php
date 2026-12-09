@@ -59,8 +59,18 @@ class Plan extends Model
         return 'Rp' . number_format($this->price, 0, ',', '.');
     }
 
-    public function periodLabel(): string
+    /** Label periode. Website publik memakai Indonesia; panel & admin memakai Inggris ($english = true). */
+    public function periodLabel(bool $english = false): string
     {
+        if ($english) {
+            return match ($this->billing_period) {
+                'monthly' => '/month',
+                'quarterly' => '/3 months',
+                'yearly' => '/year',
+                default => '/' . $this->billing_period,
+            };
+        }
+
         return match ($this->billing_period) {
             'monthly' => '/bulan',
             'quarterly' => '/3 bulan',

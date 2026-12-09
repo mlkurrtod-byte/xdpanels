@@ -46,7 +46,7 @@ class PlanController extends Controller
     public function store(PlanFormRequest $request): RedirectResponse
     {
         $plan = Plan::query()->create($request->planData());
-        $this->alert->success("Paket {$plan->name} berhasil dibuat.")->flash();
+        $this->alert->success("Plan {$plan->name} created.")->flash();
 
         return redirect()->route('admin.xd.plans');
     }
@@ -59,7 +59,7 @@ class PlanController extends Controller
     public function update(PlanFormRequest $request, Plan $plan): RedirectResponse
     {
         $plan->update($request->planData());
-        $this->alert->success("Paket {$plan->name} berhasil diperbarui.")->flash();
+        $this->alert->success("Plan {$plan->name} updated.")->flash();
 
         return redirect()->route('admin.xd.plans');
     }
@@ -67,7 +67,7 @@ class PlanController extends Controller
     public function toggle(Plan $plan): RedirectResponse
     {
         $plan->update(['is_active' => !$plan->is_active]);
-        $this->alert->success("Paket {$plan->name} sekarang " . ($plan->is_active ? 'aktif (tampil di website).' : 'nonaktif (disembunyikan).'))->flash();
+        $this->alert->success("Plan {$plan->name} is now " . ($plan->is_active ? 'active (shown on the website).' : 'inactive (hidden).'))->flash();
 
         return redirect()->route('admin.xd.plans');
     }
@@ -102,7 +102,7 @@ class PlanController extends Controller
     {
         $name = $plan->name;
         $plan->delete();
-        $this->alert->success("Paket {$name} dihapus.")->flash();
+        $this->alert->success("Plan {$name} deleted.")->flash();
 
         return redirect()->route('admin.xd.plans');
     }

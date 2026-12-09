@@ -7,14 +7,14 @@
 @endphp
 
 @section('title')
-    Langganan · {{ $server->name }}
+    Subscription · {{ $server->name }}
 @endsection
 
 @section('content-header')
-    <h1>{{ $server->name }}<small>Atur paket &amp; masa berlaku server ini.</small></h1>
+    <h1>{{ $server->name }}<small>Manage this server's plan &amp; expiry date.</small></h1>
     <ol class="breadcrumb">
         <li><a href="{{ route('admin.index') }}">Admin</a></li>
-        <li><a href="{{ route('admin.xd.subscriptions') }}">Langganan</a></li>
+        <li><a href="{{ route('admin.xd.subscriptions') }}">Subscriptions</a></li>
         <li class="active">{{ $server->name }}</li>
     </ol>
 @endsection
@@ -27,40 +27,40 @@
             @method('PUT')
             <div class="box box-primary">
                 <div class="box-header with-border">
-                    <h3 class="box-title">{{ $subscription ? 'Ubah paket' : 'Pasang paket' }}</h3>
+                    <h3 class="box-title">{{ $subscription ? 'Change plan' : 'Assign plan' }}</h3>
                 </div>
                 <div class="box-body">
                     @if ($plans->isEmpty())
-                        <div class="alert alert-warning">Belum ada paket. <a href="{{ route('admin.xd.plans.new') }}">Buat paket dulu</a>.</div>
+                        <div class="alert alert-warning">No plans yet. <a href="{{ route('admin.xd.plans.new') }}">Create a plan first</a>.</div>
                     @endif
                     <div class="form-group">
-                        <label for="plan_id" class="control-label">Paket <span class="field-required"></span></label>
+                        <label for="plan_id" class="control-label">Plan <span class="field-required"></span></label>
                         <select name="plan_id" id="plan_id" class="form-control">
                             @foreach ($plans as $plan)
                                 <option value="{{ $plan->id }}" data-period="{{ $plan->billing_period }}" @selected((int) $selectedPlanId === $plan->id)>
-                                    {{ $plan->name }} — {{ $plan->formattedPrice() }}{{ $plan->periodLabel() }} · {{ Plan::formatSize($plan->memory) }} / {{ $plan->cpuLabel() }} / {{ Plan::formatSize($plan->disk) }}{{ $plan->is_active ? '' : ' (nonaktif)' }}
+                                    {{ $plan->name }} — {{ $plan->formattedPrice() }}{{ $plan->periodLabel(true) }} · {{ Plan::formatSize($plan->memory) }} / {{ $plan->cpuLabel() }} / {{ Plan::formatSize($plan->disk) }}{{ $plan->is_active ? '' : ' (inactive)' }}
                                 </option>
                             @endforeach
                         </select>
-                        <p class="text-muted small">Nama, harga &amp; periode disalin saat disimpan, jadi perubahan harga di katalog tidak memengaruhi langganan ini. Spesifikasi server (RAM/CPU/disk) tidak diubah otomatis — atur di tab <a href="{{ route('admin.servers.view.build', $server->id) }}">Build Configuration</a>.</p>
+                        <p class="text-muted small">The name, price &amp; period are copied when saved, so later catalog price changes do not affect this subscription. Server resources (RAM/CPU/disk) are not changed automatically — adjust them in the <a href="{{ route('admin.servers.view.build', $server->id) }}">Build Configuration</a> tab.</p>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="starts_at" class="control-label">Mulai <span class="field-required"></span></label>
+                            <label for="starts_at" class="control-label">Starts <span class="field-required"></span></label>
                             <input type="date" name="starts_at" id="starts_at" class="form-control" value="{{ $startsAt }}">
                         </div>
                         <div class="form-group col-sm-6">
-                            <label for="expires_at" class="control-label">Berlaku sampai <span class="field-required"></span></label>
+                            <label for="expires_at" class="control-label">Expires <span class="field-required"></span></label>
                             <input type="date" name="expires_at" id="expires_at" class="form-control" value="{{ $expiresAt }}" @disabled($noExpiry)>
-                            <p class="text-muted small">Server disuspend otomatis setelah tanggal ini (akhir hari).</p>
+                            <p class="text-muted small">The server is suspended automatically after this date (end of day).</p>
                         </div>
                     </div>
                     <input type="hidden" name="no_expiry" value="0">
-                    <label class="xd-check"><input type="checkbox" name="no_expiry" id="no_expiry" value="1" @checked($noExpiry)> Tanpa batas waktu (tidak pernah disuspend otomatis)</label>
+                    <label class="xd-check"><input type="checkbox" name="no_expiry" id="no_expiry" value="1" @checked($noExpiry)> No expiry (never suspended automatically)</label>
                 </div>
                 <div class="box-footer">
-                    <button type="button" class="btn btn-sm btn-default" id="xdFillPeriod"><i class="fa fa-magic"></i> Isi 1 periode dari tanggal mulai</button>
-                    <button type="submit" class="btn btn-sm btn-primary pull-right" @disabled($plans->isEmpty())>Simpan</button>
+                    <button type="button" class="btn btn-sm btn-default" id="xdFillPeriod"><i class="fa fa-magic"></i> Fill 1 period from start date</button>
+                    <button type="submit" class="btn btn-sm btn-primary pull-right" @disabled($plans->isEmpty())>Save</button>
                 </div>
             </div>
         </form>
@@ -68,33 +68,33 @@
     <div class="col-md-5">
         <div class="box">
             <div class="box-header with-border">
-                <h3 class="box-title">Status saat ini</h3>
+                <h3 class="box-title">Current status</h3>
             </div>
             <div class="box-body">
                 <dl class="xd-dl">
-                    <dt>Pemilik</dt>
+                    <dt>Owner</dt>
                     <dd><a href="{{ route('admin.users.view', $server->owner_id) }}">{{ $server->user->username }}</a> <span class="text-muted">({{ $server->user->email }})</span></dd>
                     <dt>Server</dt>
                     <dd>
                         <a href="{{ route('admin.servers.view', $server->id) }}">{{ $server->name }}</a>
-                        @if ($server->isSuspended())<span class="label label-danger">Disuspend</span>@else<span class="label label-success">Tidak disuspend</span>@endif
+                        @if ($server->isSuspended())<span class="label label-danger">Suspended</span>@else<span class="label label-success">Not suspended</span>@endif
                     </dd>
-                    <dt>Paket</dt>
+                    <dt>Plan</dt>
                     <dd>
                         @if ($subscription)
                             <strong>{{ $subscription->plan_name }}</strong> · {{ $subscription->formattedPrice() }}{{ $subscription->periodLabel() }}
                         @else
-                            <span class="text-muted">Belum ada paket</span>
+                            <span class="text-muted">No plan yet</span>
                         @endif
                     </dd>
                     @if ($subscription)
                         <dt>Status</dt>
                         <dd><span class="label {{ in_array($status, ['expired', 'suspended']) ? 'label-danger' : (in_array($status, ['expiring', 'reactivating']) ? 'label-warning' : 'label-success') }}">{{ Subscription::statusLabel($status) }}</span></dd>
-                        <dt>Masa berlaku</dt>
-                        <dd>{{ Subscription::formatDate($subscription->starts_at) }} – {{ $subscription->expires_at ? Subscription::formatDate($subscription->expires_at) : 'tanpa batas' }}</dd>
+                        <dt>Period</dt>
+                        <dd>{{ Subscription::formatDate($subscription->starts_at) }} – {{ $subscription->expires_at ? Subscription::formatDate($subscription->expires_at) : 'no expiry' }}</dd>
                         @if ($subscription->last_renewed_at)
-                            <dt>Terakhir diperpanjang</dt>
-                            <dd>{{ Subscription::formatDate($subscription->last_renewed_at, 'j F Y H:i') }}</dd>
+                            <dt>Last renewed</dt>
+                            <dd>{{ Subscription::formatDate($subscription->last_renewed_at, 'M j, Y H:i') }}</dd>
                         @endif
                     @endif
                 </dl>
@@ -106,16 +106,16 @@
                             @csrf
                             <select name="periods" class="form-control input-sm">
                                 @foreach ([1, 2, 3, 6, 12] as $n)
-                                    <option value="{{ $n }}">{{ $n }} periode</option>
+                                    <option value="{{ $n }}">{{ $n }} {{ $n === 1 ? 'period' : 'periods' }}</option>
                                 @endforeach
                             </select>
-                            <button class="btn btn-sm btn-success"><i class="fa fa-refresh"></i> Perpanjang</button>
+                            <button class="btn btn-sm btn-success"><i class="fa fa-refresh"></i> Renew</button>
                         </form>
                     @endif
-                    <form action="{{ route('admin.xd.subscriptions.delete', $server->id) }}" method="POST" class="xd-inline pull-right" data-xd-confirm="Lepas paket dari {{ $server->name }}? Server tidak lagi punya masa berlaku.">
+                    <form action="{{ route('admin.xd.subscriptions.delete', $server->id) }}" method="POST" class="xd-inline pull-right" data-xd-confirm="Remove the plan from {{ $server->name }}? The server will no longer have an expiry date.">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-sm btn-danger"><i class="fa fa-trash-o"></i> Lepas paket</button>
+                        <button class="btn btn-sm btn-danger"><i class="fa fa-trash-o"></i> Remove plan</button>
                     </form>
                 </div>
             @endif

@@ -31,11 +31,11 @@ class AvatarController extends Controller
                 'dimensions:min_width=64,min_height=64,max_width=6000,max_height=6000',
             ],
         ], [
-            'avatar.required' => 'Pilih gambar terlebih dahulu.',
-            'avatar.max' => 'Ukuran gambar maksimal 2 MB.',
-            'avatar.mimes' => 'Format harus JPG, PNG, atau WebP.',
-            'avatar.dimensions' => 'Ukuran gambar minimal 64×64 dan maksimal 6000×6000 piksel.',
-            'avatar.file' => 'Upload gagal, coba lagi.',
+            'avatar.required' => 'Please choose an image first.',
+            'avatar.max' => 'The image may not be larger than 2 MB.',
+            'avatar.mimes' => 'The image must be a JPG, PNG or WebP file.',
+            'avatar.dimensions' => 'The image must be between 64×64 and 6000×6000 pixels.',
+            'avatar.file' => 'Upload failed, please try again.',
         ]);
 
         $url = $this->avatars->store($request->user(), $request->file('avatar'));

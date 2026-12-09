@@ -20,20 +20,20 @@ class SubscriptionFormRequest extends AdminFormRequest
     public function messages(): array
     {
         return [
-            'plan_id.required' => 'Pilih paket.',
-            'plan_id.exists' => 'Paket tidak ditemukan.',
-            'starts_at.required' => 'Isi tanggal mulai.',
-            'expires_at.required' => 'Isi tanggal habis, atau centang "Tanpa batas waktu".',
-            'expires_at.after' => 'Tanggal habis harus setelah tanggal mulai.',
+            'plan_id.required' => 'Please choose a plan.',
+            'plan_id.exists' => 'The selected plan does not exist.',
+            'starts_at.required' => 'Enter a start date.',
+            'expires_at.required' => 'Enter an expiry date, or tick "No expiry".',
+            'expires_at.after' => 'The expiry date must be after the start date.',
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'plan_id' => 'paket',
-            'starts_at' => 'tanggal mulai',
-            'expires_at' => 'tanggal habis',
+            'plan_id' => 'plan',
+            'starts_at' => 'start date',
+            'expires_at' => 'expiry date',
         ];
     }
 

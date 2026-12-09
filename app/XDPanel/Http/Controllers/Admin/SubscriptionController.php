@@ -21,11 +21,11 @@ use Pterodactyl\XDPanel\Http\Requests\SubscriptionFormRequest;
 class SubscriptionController extends Controller
 {
     public const FILTERS = [
-        'all' => 'Semua',
-        'active' => 'Aktif',
-        'expiring' => 'Segera habis',
-        'expired' => 'Kedaluwarsa',
-        'none' => 'Tanpa paket',
+        'all' => 'All',
+        'active' => 'Active',
+        'expiring' => 'Expiring soon',
+        'expired' => 'Expired',
+        'none' => 'No plan',
     ];
 
     public function __construct(private AlertsMessageBag $alert, private SubscriptionService $service)
@@ -86,7 +86,7 @@ class SubscriptionController extends Controller
         $plan = Plan::query()->findOrFail($request->integer('plan_id'));
         $subscription = $this->service->assign($server, $plan, $request->startsAt(), $request->expiresAt());
 
-        $this->alert->success("Paket {$plan->name} tersimpan untuk server {$server->name}.")->flash();
+        $this->alert->success("Plan {$plan->name} saved for server {$server->name}.")->flash();
         $this->syncServer($subscription);
 
         return redirect()->route('admin.xd.subscriptions.edit', $server->id);
@@ -99,10 +99,10 @@ class SubscriptionController extends Controller
 
         try {
             $this->service->renew($subscription, $periods);
-            $this->alert->success("Langganan {$server->name} diperpanjang sampai " . Subscription::formatDate($subscription->expires_at) . '.')->flash();
+            $this->alert->success("Subscription for {$server->name} renewed until " . Subscription::formatDate($subscription->expires_at) . '.')->flash();
         } catch (\Throwable $exception) {
             $this->alert->warning(
-                "Masa berlaku {$server->name} sudah diperpanjang, tetapi server belum bisa diaktifkan kembali ({$this->reason($exception)}). Sistem akan mencoba lagi otomatis."
+                "Subscription for {$server->name} was renewed, but the server could not be reactivated yet ({$this->reason($exception)}). The system will retry automatically."
             )->flash();
         }
 
@@ -115,10 +115,10 @@ class SubscriptionController extends Controller
 
         if ($subscription) {
             if ($subscription->suspended_at) {
-                $this->alert->info('Server masih disuspend. Aktifkan manual dari halaman server bila perlu.')->flash();
+                $this->alert->info('The server is still suspended. Unsuspend it manually from the server page if needed.')->flash();
             }
             $subscription->delete();
-            $this->alert->success("Paket dilepas dari server {$server->name}.")->flash();
+            $this->alert->success("Plan removed from server {$server->name}.")->flash();
         }
 
         return redirect()->route('admin.xd.subscriptions');
@@ -130,13 +130,13 @@ class SubscriptionController extends Controller
             $result = $this->service->reconcile($subscription);
 
             if ($result === SubscriptionService::RESULT_SUSPENDED) {
-                $this->alert->warning('Tanggal habis sudah lewat, server langsung disuspend.')->flash();
+                $this->alert->warning('The expiry date has already passed, so the server was suspended immediately.')->flash();
             } elseif ($result === SubscriptionService::RESULT_UNSUSPENDED) {
                 $this->alert->success('Server diaktifkan kembali.')->flash();
             }
         } catch (\Throwable $exception) {
             $this->alert->warning(
-                "Status server belum bisa disesuaikan ({$this->reason($exception)}). Sistem akan mencoba lagi otomatis."
+                "The server status could not be updated yet ({$this->reason($exception)}). The system will retry automatically."
             )->flash();
         }
     }
@@ -144,7 +144,7 @@ class SubscriptionController extends Controller
     private function reason(\Throwable $exception): string
     {
         return str_contains(strtolower($exception->getMessage()), 'connect') || str_contains(class_basename($exception), 'Daemon')
-            ? 'Wings tidak bisa dihubungi'
+            ? 'Wings is unreachable'
             : $exception->getMessage();
     }
 

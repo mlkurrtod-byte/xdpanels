@@ -82,11 +82,11 @@ class Subscription extends Model
     public static function statusLabel(string $status): string
     {
         return match ($status) {
-            self::STATUS_ACTIVE => 'Aktif',
-            self::STATUS_EXPIRING => 'Segera habis',
-            self::STATUS_EXPIRED => 'Kedaluwarsa',
-            self::STATUS_SUSPENDED => 'Disuspend (kedaluwarsa)',
-            self::STATUS_REACTIVATING => 'Menunggu aktif kembali',
+            self::STATUS_ACTIVE => 'Active',
+            self::STATUS_EXPIRING => 'Expiring soon',
+            self::STATUS_EXPIRED => 'Expired',
+            self::STATUS_SUSPENDED => 'Suspended (expired)',
+            self::STATUS_REACTIVATING => 'Reactivating',
             default => $status,
         };
     }
@@ -111,10 +111,10 @@ class Subscription extends Model
         };
     }
 
-    /** Tanggal dalam bahasa Indonesia, mis. "9 Desember 2026". */
-    public static function formatDate(?CarbonImmutable $date, string $format = 'j F Y'): string
+    /** Tanggal untuk panel/admin (Inggris), mis. "Dec 9, 2026". */
+    public static function formatDate(?CarbonImmutable $date, string $format = 'M j, Y'): string
     {
-        return $date ? $date->locale('id')->translatedFormat($format) : '—';
+        return $date ? $date->locale('en')->translatedFormat($format) : '—';
     }
 
     public function formattedPrice(): string
@@ -125,9 +125,9 @@ class Subscription extends Model
     public function periodLabel(): string
     {
         return match ($this->billing_period) {
-            'monthly' => '/bulan',
-            'quarterly' => '/3 bulan',
-            'yearly' => '/tahun',
+            'monthly' => '/month',
+            'quarterly' => '/3 months',
+            'yearly' => '/year',
             default => '/' . $this->billing_period,
         };
     }

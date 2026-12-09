@@ -55,7 +55,7 @@ class AvatarService
     {
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if ($source === false) {
-            throw new DisplayException('File tidak bisa dibaca sebagai gambar.');
+            throw new DisplayException('The file could not be read as an image.');
         }
 
         $width = imagesx($source);
@@ -86,7 +86,7 @@ class AvatarService
         imagedestroy($target);
 
         if ($contents === '') {
-            throw new DisplayException('Gagal memproses gambar.');
+            throw new DisplayException('The image could not be processed.');
         }
 
         $this->disk()->put($this->path($user), $contents);

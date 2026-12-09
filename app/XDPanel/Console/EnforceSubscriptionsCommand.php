@@ -16,7 +16,7 @@ class EnforceSubscriptionsCommand extends Command
 {
     protected $signature = 'xd:subscriptions:enforce';
 
-    protected $description = 'Suspend server yang langganannya kedaluwarsa dan aktifkan kembali yang sudah diperpanjang.';
+    protected $description = 'Suspend servers whose subscription has expired and reactivate renewed ones.';
 
     public function handle(SubscriptionService $service): int
     {
@@ -43,7 +43,7 @@ class EnforceSubscriptionsCommand extends Command
             } catch (\Throwable $exception) {
                 // Biasanya Wings offline. Dicoba lagi pada jadwal berikutnya.
                 ++$counts['failed'];
-                Log::warning('XD Panel: gagal menyinkronkan langganan.', [
+                Log::warning('XD Panel: failed to sync subscription.', [
                     'subscription' => $subscription->id,
                     'error' => $exception->getMessage(),
                 ]);
@@ -51,7 +51,7 @@ class EnforceSubscriptionsCommand extends Command
         }
 
         $this->info(sprintf(
-            'Diperiksa: %d · disuspend: %d · diaktifkan kembali: %d · gagal: %d',
+            'Checked: %d · suspended: %d · reactivated: %d · failed: %d',
             $candidates->count(),
             $counts[SubscriptionService::RESULT_SUSPENDED],
             $counts[SubscriptionService::RESULT_UNSUSPENDED],

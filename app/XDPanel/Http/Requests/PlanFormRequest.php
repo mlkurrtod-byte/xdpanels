@@ -37,13 +37,13 @@ class PlanFormRequest extends AdminFormRequest
     public function attributes(): array
     {
         return [
-            'price' => 'Harga',
+            'price' => 'Price',
             'memory' => 'RAM',
             'cpu' => 'CPU',
             'disk' => 'Disk',
             'io' => 'Block IO weight',
-            'allocations' => 'Port',
-            'billing_period' => 'Periode',
+            'allocations' => 'Ports',
+            'billing_period' => 'Billing period',
         ];
     }
 

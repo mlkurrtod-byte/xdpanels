@@ -92,7 +92,7 @@
                         </li>
                         <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.xd.subscriptions') ?: 'active' }}">
                             <a href="{{ route('admin.xd.subscriptions') }}">
-                                <i class="fa fa-calendar-check-o"></i> <span>Langganan</span>
+                                <i class="fa fa-calendar-check-o"></i> <span>Subscriptions</span>
                             </a>
                         </li>
                         <li class="header">MANAGEMENT</li>

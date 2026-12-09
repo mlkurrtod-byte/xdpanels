@@ -84,7 +84,7 @@ class SubscriptionService
 
             $this->suspensionService->toggle($server, SuspensionService::ACTION_SUSPEND);
             $subscription->update(['suspended_at' => CarbonImmutable::now()]);
-            Log::info('XD Panel: server disuspend karena langganan kedaluwarsa.', ['server' => $server->uuid]);
+            Log::info('XD Panel: server suspended because its subscription expired.', ['server' => $server->uuid]);
 
             return self::RESULT_SUSPENDED;
         }
@@ -95,7 +95,7 @@ class SubscriptionService
                 $this->suspensionService->toggle($server, SuspensionService::ACTION_UNSUSPEND);
             }
             $subscription->update(['suspended_at' => null]);
-            Log::info('XD Panel: server diaktifkan kembali setelah langganan diperpanjang.', ['server' => $server->uuid]);
+            Log::info('XD Panel: server reactivated after its subscription was renewed.', ['server' => $server->uuid]);
 
             return self::RESULT_UNSUSPENDED;
         }
