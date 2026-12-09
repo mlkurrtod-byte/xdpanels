@@ -1,0 +1,141 @@
+# XD Panel — Panduan Kustomisasi
+
+XD Panel adalah fork dari [Pterodactyl Panel](https://github.com/pterodactyl/panel) v1.15.3 (lisensi MIT).
+Backend & fitur inti tetap Pterodactyl; yang diubah adalah identitas, tampilan, dan tambahan egg.
+Rencana besar platform (landing, plans, order, provisioning, monitoring) ada di
+[`docs/platform-plan/AUDIT_AND_PLAN.md`](docs/platform-plan/AUDIT_AND_PLAN.md).
+
+---
+
+## 1. Ganti identitas (nama, logo, favicon)
+
+| Mau ganti | Edit di |
+|---|---|
+| Nama panel & tagline | `.env` → `XD_BRAND_NAME`, `XD_BRAND_TAGLINE` (default di `config/xdpanel.php`) |
+| Logo login (besar) | `public/xdpanel/brand/logo-lockup.png` atau `.env` `XD_BRAND_LOGO` |
+| Logo navbar / sidebar admin | `public/xdpanel/brand/logo-mark.png` atau `.env` `XD_BRAND_LOGO_MARK` |
+| Favicon | `public/xdpanel/brand/favicon-*.png` (path di `config/xdpanel.php`) |
+
+Setelah ubah `.env` / config: `php artisan config:clear`.
+
+## 2. Ganti warna & font (satu tempat)
+
+Semua token ada di **`resources/xdpanel/tokens.json`**:
+
+- `color.gray` → skala abu-abu (background, teks, border). Dipetakan ke `gray` & `neutral` Tailwind.
+- `color.accent` → warna utama (sekarang ungu). Dipetakan ke `blue`, `primary`, `cyan`, `accent` Tailwind.
+- `surface`, `radius`, `shadow`, `font` → kartu glass, sudut, bayangan, font.
+
+Token dipakai di dua tempat secara otomatis:
+
+1. **Frontend React** — `tailwind.config.js` membaca file ini saat build → perlu `build` ulang.
+2. **Admin & Blade** — `resources/views/xdpanel/head.blade.php` mengubahnya jadi CSS variables `--xd-*` → cukup refresh.
+
+Font Inter disajikan dari `public/xdpanel/fonts/`. Ganti font: taruh file `.woff2` baru di sana,
+ubah `@font-face` di `head.blade.php`, dan nama font di `tokens.json`.
+
+## 3. Peta file UI
+
+### Frontend user (React + TypeScript) — `resources/scripts/`
+| File | Fungsi |
+|---|---|
+| `components/App.tsx` | Router utama (`/auth`, `/server/:id`, dashboard) |
+| `routers/routes.ts` | Daftar menu akun & menu server (Console, Files, dst.) |
+| `components/NavigationBar.tsx` | Navbar atas (logo XD, ikon menu) |
+| `components/auth/LoginFormContainer.tsx` | Kartu login/lupa password/reset |
+| `components/dashboard/DashboardContainer.tsx` | Halaman dashboard (daftar server) |
+| `components/dashboard/ServerRow.tsx` | Baris server di dashboard |
+| `components/server/**` | Halaman console, files, databases, schedules, backups, network, startup, settings |
+| `components/elements/**` | Komponen dasar: Button, Input, Label, Dialog, GreyRowBox (kartu), TitledGreyBox, SubNavigation, PageContentBlock |
+| `assets/css/GlobalStylesheet.ts` | Style global (background gradien, `.xd-glass`, scrollbar) |
+| `state/settings.ts` | Tipe `SiteConfiguration` (termasuk `brand`) |
+
+### Blade
+| File | Fungsi |
+|---|---|
+| `resources/views/templates/wrapper.blade.php` | `<head>` untuk halaman React (title, favicon) |
+| `resources/views/templates/{auth,base}/core.blade.php` | Wadah `#app` React |
+| `resources/views/xdpanel/head.blade.php` | **XD**: favicon, font, CSS variables |
+| `resources/views/layouts/admin.blade.php` | Layout admin (sidebar, navbar, footer) |
+| `resources/views/admin/**` | 40 halaman admin |
+| `resources/views/admin/index.blade.php` | **XD**: Admin Overview (statistik live) |
+
+### Admin assets
+| File | Fungsi |
+|---|---|
+| `public/themes/pterodactyl/**` | AdminLTE, Bootstrap 3, jQuery bawaan (**jangan diedit**) |
+| `public/xdpanel/admin.css` | **XD**: tema admin ungu glass (override, dimuat terakhir) |
+
+### Backend kecil milik XD
+| File | Fungsi |
+|---|---|
+| `config/xdpanel.php` | Branding |
+| `app/Http/ViewComposers/AssetComposer.php` | Mengirim `brand` ke React (`window.SiteConfiguration.brand`) |
+| `app/XDPanel/Admin/OverviewStats.php` | Query read-only untuk Admin Overview |
+| `database/Seeders/XDPanelEggSeeder.php` + `database/Seeders/xdpanel-eggs/` | Nest "XD Panel Apps" |
+
+## 4. Alur render
+
+```
+Browser → routes/base.php (/{react}) → Base\IndexController → templates/base/core.blade.php
+       → wrapper.blade.php (+ xdpanel/head) → public/assets/main.js (React)
+       → React memanggil /api/client/* (data server) dan websocket Wings (console)
+
+Browser → routes/admin.php (/admin/*) → Admin\*Controller → resources/views/admin/*.blade.php
+       → layouts/admin.blade.php (+ xdpanel/head + xdpanel/admin.css)
+```
+
+- Ubah tampilan halaman user → edit `resources/scripts/**` lalu build.
+- Ubah tampilan admin → edit `public/xdpanel/admin.css` / `resources/views/admin/**`, cukup refresh.
+
+## 5. Egg "XD Panel Apps"
+
+Nest berisi **NodeJS, Bun, Python, Golang, Lavalink**.
+
+```powershell
+php database/Seeders/xdpanel-eggs/build.php
+php artisan db:seed --class="Database\Seeders\XDPanelEggSeeder" --force
+```
+
+- Edit egg: ubah `database/Seeders/xdpanel-eggs/build.php` → jalankan dua perintah di atas (egg lama di-update, tidak dobel).
+- Image runtime: `ghcr.io/parkervcp/yolks` (sama seperti egg bawaan Pterodactyl); installer `ghcr.io/pterodactyl/installers:debian`.
+- Semua egg mendukung git clone opsional (`GIT_ADDRESS`, `BRANCH`, `AUTO_UPDATE`) dan membuat app contoh yang listen di `SERVER_PORT`.
+- Install & start egg baru bisa dites setelah ada node Wings (Linux + Docker).
+
+## 6. Build
+
+```powershell
+yarn install
+$env:NODE_ENV='production'; .\node_modules\.bin\webpack.cmd --mode production
+```
+
+`yarn build:production` bawaan memakai perintah `find` (Linux) sehingga gagal di Windows; di Linux/CI
+perintah itu jalan normal.
+
+Jalankan lokal (Windows): `powershell -ExecutionPolicy Bypass -File .\start-local.ps1`
+
+## 7. Upgrade saat Pterodactyl rilis versi baru
+
+```powershell
+git fetch upstream --tags
+git checkout -b upgrade/v1.x.y
+git merge v1.x.y          # tag rilis baru
+```
+
+File inti yang diubah XD (titik rawan konflik):
+
+- `tailwind.config.js`
+- `resources/views/templates/wrapper.blade.php`, `templates/auth/core.blade.php`, `templates/base/core.blade.php`
+- `resources/views/layouts/admin.blade.php`, `resources/views/admin/index.blade.php`
+- `app/Http/ViewComposers/AssetComposer.php`, `resources/scripts/state/settings.ts`
+- `resources/scripts/assets/css/GlobalStylesheet.ts`
+- `resources/scripts/components/NavigationBar.tsx`, `auth/LoginFormContainer.tsx`, `dashboard/DashboardContainer.tsx`
+- `resources/scripts/components/elements/{Input,Label,GreyRowBox,ContentBox,TitledGreyBox,SubNavigation,PageContentBlock}.tsx`
+
+Semua file lain milik XD ada di folder terpisah (`xdpanel/`, `XDPanel/`, `xdpanel-eggs/`) sehingga tidak bentrok.
+Setelah merge: `composer install`, `yarn install`, `php artisan migrate --force`, build ulang, tes manual.
+
+## 8. Lisensi
+
+`LICENSE.md` dan copyright Pterodactyl Software **tidak boleh dihapus** (syarat MIT). Footer admin & halaman user
+tetap menyebut "Powered by Pterodactyl".

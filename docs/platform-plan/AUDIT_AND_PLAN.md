@@ -4,6 +4,15 @@
 > Basis: Pterodactyl Panel **v1.15.3** (commit `8fd1225`), di `C:\Users\Administrator\PteroPanel`.
 > Tanda: ✅ = sudah dicek langsung di kode · ⚠️ = perlu diverifikasi (mis. butuh Wings yang jalan).
 
+## Keputusan yang sudah diambil (2026-12-09)
+
+- **Fokus Container saja.** VPS KVM tidak dikerjakan; kategori produk = runtime dari Egg.
+- **Brand:** XD Panel, logo ungu futuristik (lihat `config/xdpanel.php`).
+- **Referensi visual:** gambar Yupra (order form, pricing card) untuk public site/order; dashboard ungu glass untuk admin & customer dashboard.
+- **Egg wajib:** NodeJS, Bun, Python, Golang, Lavalink → sudah dibuat (nest "XD Panel Apps").
+- Milestone 1 (foundation & design system) **selesai**: lihat `CUSTOMIZATION.md`.
+- Belum diputuskan: rewrite admin ke React vs restyle (sementara: restyle), URL `/` untuk landing, provisioning internal vs HTTP API, field username di order.
+
 ---
 
 ## A. Analisis Sistem Saat Ini
