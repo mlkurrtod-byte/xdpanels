@@ -17,7 +17,7 @@ class OrderService
     public function assertShopOpen(): ShopSettings
     {
         $settings = ShopSettings::instance();
-        if (!$settings->isReady()) {
+        if (!$settings->isOpen()) {
             throw new DisplayException('Toko sedang tidak tersedia. Coba lagi nanti.');
         }
 
@@ -66,6 +66,10 @@ class OrderService
     {
         if (!$order->isPayable()) {
             throw new DisplayException('Invoice ini tidak bisa dibayar lagi.');
+        }
+
+        if (!ShopSettings::instance()->isReady()) {
+            throw new DisplayException('Pembayaran belum siap. Admin harus mengisi API key CekPay di Shop settings.');
         }
 
         $client = CekPayClient::make();

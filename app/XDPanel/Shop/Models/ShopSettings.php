@@ -42,7 +42,7 @@ class ShopSettings extends Model
         return Cache::remember('xd.shop.settings', 60, function () {
             $row = static::query()->first();
             if (!$row) {
-                $row = static::query()->create([]);
+                $row = static::query()->create(['shop_enabled' => true]);
             }
 
             return $row;
@@ -81,8 +81,26 @@ class ShopSettings extends Model
         }
     }
 
+    public function isOpen(): bool
+    {
+        return (bool) $this->shop_enabled;
+    }
+
     public function isReady(): bool
     {
-        return $this->shop_enabled && !empty($this->getDecrypted('cekpay_api_key'));
+        return $this->isOpen() && !empty($this->getDecrypted('cekpay_api_key'));
+    }
+
+    public function maskedSecret(string $key): ?string
+    {
+        $plain = $this->getDecrypted($key);
+        if ($plain === null || $plain === '') {
+            return null;
+        }
+        if (strlen($plain) <= 8) {
+            return str_repeat('•', strlen($plain));
+        }
+
+        return substr($plain, 0, 7) . '…' . substr($plain, -4);
     }
 }

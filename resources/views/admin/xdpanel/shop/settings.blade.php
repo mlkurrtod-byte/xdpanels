@@ -1,5 +1,10 @@
 @extends('layouts.admin')
 
+@php
+    $apiKeySet = $settings->getDecrypted('cekpay_api_key');
+    $apiKeyHint = $settings->maskedSecret('cekpay_api_key');
+@endphp
+
 @section('title', 'Shop settings')
 
 @section('content-header')
@@ -11,7 +16,7 @@
 @endsection
 
 @section('content')
-<form action="{{ route('admin.xd.shop.settings.update') }}" method="POST">
+<form action="{{ route('admin.xd.shop.settings.update') }}" method="POST" id="xdShopSettingsForm">
     @csrf
     @method('PUT')
     <div class="row">
@@ -20,15 +25,24 @@
                 <div class="box-header with-border"><h3 class="box-title">CekPay</h3></div>
                 <div class="box-body">
                     <div class="checkbox">
-                        <label><input type="checkbox" name="shop_enabled" value="1" @checked($settings->shop_enabled)> Enable shop checkout</label>
+                        <label><input type="checkbox" name="shop_enabled" value="1" @checked($settings->shop_enabled)> Enable shop checkout (tombol Pesan di /plans)</label>
                     </div>
                     <div class="form-group">
                         <label>Base URL</label>
                         <input type="url" name="cekpay_base_url" class="form-control" value="{{ old('cekpay_base_url', $settings->cekpay_base_url) }}">
                     </div>
                     <div class="form-group">
-                        <label>API key (CekPay) <span class="text-muted">— kosongkan jika tidak mengubah</span></label>
-                        <input type="password" name="cekpay_api_key" class="form-control" autocomplete="new-password" placeholder="pk_live_…">
+                        <label>
+                            API key (CekPay)
+                            @if ($apiKeySet)
+                                <span class="label label-success">Tersimpan</span>
+                                <code class="text-muted">{{ $apiKeyHint }}</code>
+                            @else
+                                <span class="label label-warning">Belum diisi</span>
+                            @endif
+                        </label>
+                        <input type="password" name="cekpay_api_key" class="form-control" autocomplete="new-password" placeholder="pk_test_… atau pk_live_…">
+                        <p class="help-block">Kosongkan jika tidak mengubah. Isi baru lalu klik <strong>Save settings</strong> di bawah sebelum Test CekPay.</p>
                     </div>
                     <div class="form-group">
                         <label>Webhook secret <span class="text-muted">— optional</span></label>
@@ -83,10 +97,14 @@
                             @endforeach
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-block">Save</button>
                     <a href="{{ route('admin.xd.shop.orders') }}" class="btn btn-default btn-block">View orders</a>
                 </div>
             </div>
+        </div>
+    </div>
+    <div class="box box-solid">
+        <div class="box-footer">
+            <button type="submit" class="btn btn-primary btn-lg">Save settings</button>
         </div>
     </div>
 </form>

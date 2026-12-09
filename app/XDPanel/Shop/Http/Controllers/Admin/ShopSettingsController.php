@@ -40,17 +40,30 @@ class ShopSettingsController extends Controller
             'default_node_id' => request()->input('default_node_id') ?: null,
         ]);
 
+        $keyUpdated = false;
         foreach (['cekpay_api_key', 'ptero_application_api_key', 'ptero_client_api_key', 'cekpay_webhook_secret'] as $key) {
             $val = request()->input($key);
-            if (is_string($val) && $val !== '') {
-                $settings->putSecret($key, $val);
+            if (!is_string($val)) {
+                continue;
+            }
+            $val = trim($val);
+            if ($val === '') {
+                continue;
+            }
+            $settings->putSecret($key, $val);
+            if ($key === 'cekpay_api_key') {
+                $keyUpdated = true;
             }
         }
 
         $settings->save();
         ShopSettings::flushCache();
 
-        $alert->success('Shop settings saved.')->flash();
+        $msg = 'Shop settings saved.';
+        if ($keyUpdated) {
+            $msg .= ' CekPay API key diperbarui.';
+        }
+        $alert->success($msg)->flash();
 
         return redirect()->route('admin.xd.shop.settings');
     }

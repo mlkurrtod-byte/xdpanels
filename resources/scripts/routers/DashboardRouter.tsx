@@ -7,8 +7,6 @@ import { useLocation } from 'react-router';
 import Spinner from '@/components/elements/Spinner';
 import routes from '@/routers/routes';
 import AppShell, { ShellTitle } from '@/components/layout/AppShell';
-import ShopContainer from '@/components/dashboard/shop/ShopContainer';
-
 const accountPath = (path: string) => `/account/${path}`.replace('//', '/');
 
 export default () => {
@@ -45,9 +43,6 @@ export default () => {
                     <Switch location={location}>
                         <Route path={'/dashboard'} exact>
                             <DashboardContainer />
-                        </Route>
-                        <Route path={'/shop'} exact>
-                            <ShopContainer />
                         </Route>
                         {routes.account.map(({ path, component: Component }) => (
                             <Route key={path} path={accountPath(path)} exact>

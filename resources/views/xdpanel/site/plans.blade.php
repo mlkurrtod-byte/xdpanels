@@ -85,8 +85,9 @@
                     <li>@include('xdpanel.site.partials.icon', ['name' => 'check']) {{ $item }}</li>
                 @endforeach
             </ul>
-            @unless (config('xdpanel.order_url'))
-                <p class="xs-note">Pemesanan otomatis sedang disiapkan. Untuk sementara tombol pesan belum aktif.</p>
+            @php $shopOpen = \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance()->isOpen(); @endphp
+            @unless ($shopOpen || config('xdpanel.order_url'))
+                <p class="xs-note">Pemesanan otomatis sedang tidak aktif. Admin dapat mengaktifkannya di Shop settings.</p>
             @endunless
         </div>
     </div>

@@ -1,7 +1,8 @@
 @php
     /** @var \Pterodactyl\XDPanel\Models\Plan $plan */
-    $shopOn = \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance()->isReady();
-    $orderUrl = $shopOn ? route('xd.shop.order', $plan) : config('xdpanel.order_url');
+    $shopOpen = \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance()->isOpen();
+    $externalOrder = config('xdpanel.order_url');
+    $btnClass = 'xs-btn ' . ($plan->featured ? 'xs-btn-primary' : 'xs-btn-outline') . ' xs-btn-block';
     $specs = [
         ['ram', 'RAM', \Pterodactyl\XDPanel\Models\Plan::formatSize($plan->memory)],
         ['cpu', 'CPU', $plan->cpuLabel() . ' (' . $plan->cpu . '%)'],
@@ -38,11 +39,18 @@
             @endforeach
         </ul>
     @endif
-    @if ($shopOn)
-        <a href="{{ route('xd.shop.order', $plan) }}" class="xs-btn {{ $plan->featured ? 'xs-btn-primary' : 'xs-btn-outline' }} xs-btn-block">Pesan {{ $plan->name }}</a>
-    @elseif ($orderUrl)
-        <a href="{{ $orderUrl }}" target="_blank" rel="noopener" class="xs-btn {{ $plan->featured ? 'xs-btn-primary' : 'xs-btn-outline' }} xs-btn-block">Pesan {{ $plan->name }}</a>
+    @if ($shopOpen)
+        @auth
+            <form method="POST" action="{{ route('xd.shop.order.store', $plan) }}">
+                @csrf
+                <button type="submit" class="{{ $btnClass }}">Pesan {{ $plan->name }}</button>
+            </form>
+        @else
+            <a href="{{ route('xd.shop.order', $plan) }}" class="{{ $btnClass }}">Pesan {{ $plan->name }}</a>
+        @endauth
+    @elseif ($externalOrder)
+        <a href="{{ $externalOrder }}" target="_blank" rel="noopener" class="{{ $btnClass }}">Pesan {{ $plan->name }}</a>
     @else
-        <span class="xs-btn xs-btn-disabled xs-btn-block" title="Aktifkan shop di Admin">Segera hadir</span>
+        <span class="xs-btn xs-btn-disabled xs-btn-block" title="Aktifkan shop di Admin → Shop">Segera hadir</span>
     @endif
 </article>

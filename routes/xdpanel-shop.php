@@ -20,7 +20,9 @@ Route::get('/api/shop/username/check', UsernameCheckController::class)
     ->name('xd.shop.username.check');
 
 Route::get('/order/{plan:slug}', [OrderController::class, 'show'])->name('xd.shop.order');
-Route::post('/order/{plan:slug}', [OrderController::class, 'store'])->middleware('throttle:10,1');
+Route::post('/order/{plan:slug}', [OrderController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('xd.shop.order.store');
 
 Route::get('/invoice/{order}', [InvoiceController::class, 'show'])->name('xd.shop.invoice');
 Route::post('/invoice/{order}/pay', [InvoiceController::class, 'pay'])->name('xd.shop.invoice.pay');

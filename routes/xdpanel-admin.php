@@ -29,7 +29,7 @@ Route::group(['prefix' => 'plans'], function () {
 
 Route::group(['prefix' => 'shop'], function () {
     Route::get('/settings', [ShopSettingsController::class, 'edit'])->name('admin.xd.shop.settings');
-    Route::put('/settings', [ShopSettingsController::class, 'update'])->name('admin.xd.shop.settings.update');
+    Route::match(['put', 'post'], '/settings', [ShopSettingsController::class, 'update'])->name('admin.xd.shop.settings.update');
     Route::post('/settings/test-cekpay', [ShopSettingsController::class, 'testCekPay'])->name('admin.xd.shop.settings.test');
     Route::get('/orders', [OrderAdminController::class, 'index'])->name('admin.xd.shop.orders');
     Route::post('/orders/{order}/retry', [OrderAdminController::class, 'retry'])->name('admin.xd.shop.orders.retry');
