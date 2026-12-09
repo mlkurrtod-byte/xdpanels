@@ -27,10 +27,19 @@ use Illuminate\Database\Eloquent\Builder;
  * @property bool $featured
  * @property bool $is_active
  * @property int $sort
+ * @property int|null $egg_id
+ * @property int|null $location_id
+ * @property int|null $node_id
+ * @property string|null $server_name_template
  */
 class Plan extends Model
 {
     protected $table = 'platform_plans';
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -49,7 +58,40 @@ class Plan extends Model
         'featured' => 'boolean',
         'is_active' => 'boolean',
         'sort' => 'integer',
+        'egg_id' => 'integer',
+        'location_id' => 'integer',
+        'node_id' => 'integer',
     ];
+
+    public function resolveEggId(?ShopSettings $shop = null): ?int
+    {
+        if ($this->egg_id) {
+            return $this->egg_id;
+        }
+        $shop ??= \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance();
+
+        return $shop->default_egg_id;
+    }
+
+    public function resolveLocationId(?ShopSettings $shop = null): ?int
+    {
+        if ($this->location_id) {
+            return $this->location_id;
+        }
+        $shop ??= \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance();
+
+        return $shop->default_location_id;
+    }
+
+    public function resolveNodeId(?ShopSettings $shop = null): ?int
+    {
+        if ($this->node_id) {
+            return $this->node_id;
+        }
+        $shop ??= \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance();
+
+        return $shop->default_node_id;
+    }
 
     public function scopeActive(Builder $query): Builder
     {

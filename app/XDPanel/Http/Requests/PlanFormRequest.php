@@ -32,6 +32,10 @@ class PlanFormRequest extends AdminFormRequest
             'sort' => 'nullable|integer|min:0|max:65535',
             'featured' => 'nullable|boolean',
             'is_active' => 'nullable|boolean',
+            'egg_id' => 'nullable|integer|exists:eggs,id',
+            'location_id' => 'nullable|integer|exists:locations,id',
+            'node_id' => 'nullable|integer|exists:nodes,id',
+            'server_name_template' => 'nullable|string|max:64',
         ];
     }
 

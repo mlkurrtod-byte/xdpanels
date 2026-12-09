@@ -6,6 +6,9 @@ use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
+use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Node;
+use Pterodactyl\Models\Location;
 use Pterodactyl\XDPanel\Models\Plan;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\XDPanel\Http\Requests\PlanFormRequest;
@@ -28,7 +31,7 @@ class PlanController extends Controller
 
     public function create(): View
     {
-        return view('admin.xdpanel.plans.form', [
+        return view('admin.xdpanel.plans.form', array_merge($this->planFormLookups(), [
             'plan' => new Plan([
                 'billing_period' => 'monthly',
                 'cpu' => 100,
@@ -41,7 +44,7 @@ class PlanController extends Controller
                 'is_active' => true,
                 'sort' => (int) Plan::query()->max('sort') + 10,
             ]),
-        ]);
+        ]));
     }
 
     public function store(PlanFormRequest $request): RedirectResponse
@@ -54,7 +57,16 @@ class PlanController extends Controller
 
     public function edit(Plan $plan): View
     {
-        return view('admin.xdpanel.plans.form', ['plan' => $plan]);
+        return view('admin.xdpanel.plans.form', array_merge($this->planFormLookups(), ['plan' => $plan]));
+    }
+
+    private function planFormLookups(): array
+    {
+        return [
+            'eggs' => Egg::query()->with('nest')->orderBy('name')->get(),
+            'nodes' => Node::query()->orderBy('name')->get(),
+            'locations' => Location::query()->orderBy('short')->get(),
+        ];
     }
 
     public function update(PlanFormRequest $request, Plan $plan): RedirectResponse

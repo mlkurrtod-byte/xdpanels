@@ -44,6 +44,18 @@ Tanggal tes terakhir: 2026-12-09.
 | Akun Saya & peringatan dashboard (desktop + 390px) | ✅ | Tanpa overflow; screenshot di `docs/ui-review/after/` |
 | Suspend nyata lewat Wings + cron | 🚫 | Dites di VPS |
 
+## B3. Shop & CekPay
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Migrasi `platform_orders`, `platform_shop_settings`, kolom plan egg/node | ✅ | `php artisan migrate` 2026_12_12 |
+| Admin → Shop settings (CekPay key, default egg/location, enable) | ⏳ | Uji simpan + test connection dengan `pk_test_*` |
+| Guest order `/order/{slug}` + cek username AJAX | ⏳ | Butuh shop enabled |
+| Invoice: metode bayar, `expected_amount`, poll status | ⏳ | Butuh CekPay test |
+| Webhook `POST /api/webhooks/cekpay` | ⏳ | Daftar URL di dashboard CekPay |
+| Provision setelah PAID (user + server + subscription) | 🚫 | Butuh Wings + egg/node di plan |
+| User login → `/shop` React + redirect invoice | ⏳ | Build frontend |
+| Admin → Shop orders + retry provision | ⏳ | |
+
 ## C. Admin
 | Item | Status | Bukti / catatan |
 |---|---|---|
@@ -70,7 +82,7 @@ Tanggal tes terakhir: 2026-12-09.
 | Network (daftar allocation) | ✅ | |
 | Activity log | ✅ | 7 entri |
 | Console websocket, power, file manager, backup, resource | 🚫 | 504 "Could not establish a connection" — benar, Wings tidak ada |
-| Create server dari plan (order) | — | Alur order belum dibuat |
+| Create server dari plan (order) | ⏳ | Shop: `/order/{slug}`, invoice CekPay, provision setelah PAID — uji penuh butuh Wings + kunci `pk_test_*` |
 
 ## D2. Layout baru & foto profil (UI rebuild)
 | Item | Status | Bukti / catatan |

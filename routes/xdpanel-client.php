@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Pterodactyl\XDPanel\Http\Controllers\Client\AvatarController;
 use Pterodactyl\XDPanel\Http\Controllers\Client\AccountPlanController;
 use Pterodactyl\XDPanel\Http\Controllers\Client\DomainController;
+use Pterodactyl\XDPanel\Shop\Http\Controllers\Client\ShopClientController;
 use Pterodactyl\Http\Middleware\Activity\ServerSubject;
 use Pterodactyl\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
 
@@ -13,6 +14,9 @@ use Pterodactyl\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
 |--------------------------------------------------------------------------
 */
 Route::get('/subscriptions', [AccountPlanController::class, 'index'])->name('api:client.xd.subscriptions');
+
+Route::get('/shop/plans', [ShopClientController::class, 'plans'])->name('api:client.xd.shop.plans');
+Route::post('/shop/orders/{planSlug}', [ShopClientController::class, 'store'])->name('api:client.xd.shop.orders.store');
 
 Route::post('/avatar', [AvatarController::class, 'store'])->name('api:client.xd.avatar.store');
 Route::delete('/avatar', [AvatarController::class, 'delete'])->name('api:client.xd.avatar.delete');

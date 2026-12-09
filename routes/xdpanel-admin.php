@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Pterodactyl\XDPanel\Http\Controllers\Admin\PlanController;
 use Pterodactyl\XDPanel\Http\Controllers\Admin\SubscriptionController;
 use Pterodactyl\XDPanel\Http\Controllers\Admin\DomainAdminController;
+use Pterodactyl\XDPanel\Shop\Http\Controllers\Admin\ShopSettingsController;
+use Pterodactyl\XDPanel\Shop\Http\Controllers\Admin\OrderAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +25,14 @@ Route::group(['prefix' => 'plans'], function () {
         ->name('admin.xd.plans.move');
 
     Route::delete('/{plan:id}', [PlanController::class, 'destroy'])->name('admin.xd.plans.delete');
+});
+
+Route::group(['prefix' => 'shop'], function () {
+    Route::get('/settings', [ShopSettingsController::class, 'edit'])->name('admin.xd.shop.settings');
+    Route::put('/settings', [ShopSettingsController::class, 'update'])->name('admin.xd.shop.settings.update');
+    Route::post('/settings/test-cekpay', [ShopSettingsController::class, 'testCekPay'])->name('admin.xd.shop.settings.test');
+    Route::get('/orders', [OrderAdminController::class, 'index'])->name('admin.xd.shop.orders');
+    Route::post('/orders/{order}/retry', [OrderAdminController::class, 'retry'])->name('admin.xd.shop.orders.retry');
 });
 
 Route::group(['prefix' => 'subscriptions'], function () {

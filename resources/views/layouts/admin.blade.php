@@ -90,6 +90,11 @@
                                 <i class="fa fa-tags"></i> <span>Plans</span>
                             </a>
                         </li>
+                        <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.xd.shop') ?: 'active' }}">
+                            <a href="{{ route('admin.xd.shop.settings') }}">
+                                <i class="fa fa-shopping-cart"></i> <span>Shop</span>
+                            </a>
+                        </li>
                         <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.xd.subscriptions') ?: 'active' }}">
                             <a href="{{ route('admin.xd.subscriptions') }}">
                                 <i class="fa fa-calendar-check-o"></i> <span>Subscriptions</span>

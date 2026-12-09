@@ -7,6 +7,7 @@
     <meta name="description" content="@yield('description', config('xdpanel.name') . ' — ' . config('xdpanel.tagline'))">
     @include('xdpanel.head')
     <link rel="stylesheet" href="/xdpanel/site.css?v={{ @filemtime(public_path('xdpanel/site.css')) }}">
+    @stack('head')
 </head>
 <body class="xs-body">
     <div class="xs-bg" aria-hidden="true"></div>
@@ -58,5 +59,6 @@
             <span>{{ config('xdpanel.tagline') }}</span>
         </div>
     </footer>
+    @stack('scripts')
 </body>
 </html>

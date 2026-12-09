@@ -23,6 +23,7 @@ Penjelasan tiap perintah ada di bawah.
 ## Fitur
 
 - **Website publik** (`/`, `/plans`) - paket & harga diambil dari database, dikelola di Admin → Plans.
+- **Shop otomatis + CekPay** - checkout `/order/{slug}`, invoice `/invoice/{uuid}`, pembayaran via [CekPay](https://cekpay.kurrxdstore.my.id/docs) (`expected_amount` = harga + kode unik), provisioning server setelah `PAID` (guest: username/password; user login: menu **Shop** di panel).
 - **Langganan per server** - masa aktif, perpanjang, suspend otomatis saat habis (Admin → Subscriptions).
 - **Egg per runtime** (satu nest per runtime):
 
@@ -136,7 +137,9 @@ Password admin sengaja **tidak** bisa diisi lewat variabel, supaya tidak tersimp
 |---|---|
 | `XD_BRAND_NAME`, `XD_BRAND_TAGLINE`, `XD_BRAND_LOGO`, `XD_BRAND_LOGO_MARK` | Nama & logo brand |
 | `XD_DEFAULT_AVATAR` | Gambar profil default |
-| `XD_ORDER_URL` | Link tombol "Pesan" di website (mis. WhatsApp). Kosong = "Segera hadir" |
+| `XD_ORDER_URL` | Link eksternal jika shop internal mati. Bila shop aktif (Admin → Shop), tombol mengarah ke `/order/{slug}` |
+| `CEKPAY_BASE_URL` | Base URL API CekPay (default `https://cekpay.kurrxdstore.my.id`) |
+| `XD_SHOP_EMAIL_DOMAIN` | Suffix email guest otomatis: `username@{domain}` (default `gmail.com`) |
 | `XD_DOMAIN_PROXY_IP` | IP yang ditampilkan untuk record A custom domain (kosong = IP dari FQDN node) |
 | `XD_DOMAIN_DEFAULT_LIMIT` | Jatah domain untuk server tanpa paket (default 1) |
 | `XD_DOMAIN_BLOCKED` | Domain yang tidak boleh dipakai, pisah koma |

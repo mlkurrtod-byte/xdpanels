@@ -58,4 +58,10 @@ return [
     // Link tujuan tombol "Pesan" di halaman paket (mis. link WhatsApp/Telegram admin).
     // Kosong = tombol tampil "Segera hadir" (sistem order otomatis belum dibuat).
     'order_url' => env('XD_ORDER_URL'),
+
+    'shop' => [
+        'cekpay_base_url' => env('CEKPAY_BASE_URL', 'https://cekpay.kurrxdstore.my.id'),
+        // Domain untuk email otomatis guest: username@{email_domain}
+        'email_domain' => env('XD_SHOP_EMAIL_DOMAIN', 'gmail.com'),
+    ],
 ];

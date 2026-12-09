@@ -1,6 +1,7 @@
 @php
     /** @var \Pterodactyl\XDPanel\Models\Plan $plan */
-    $orderUrl = config('xdpanel.order_url');
+    $shopOn = \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance()->isReady();
+    $orderUrl = $shopOn ? route('xd.shop.order', $plan) : config('xdpanel.order_url');
     $specs = [
         ['ram', 'RAM', \Pterodactyl\XDPanel\Models\Plan::formatSize($plan->memory)],
         ['cpu', 'CPU', $plan->cpuLabel() . ' (' . $plan->cpu . '%)'],
@@ -37,9 +38,11 @@
             @endforeach
         </ul>
     @endif
-    @if ($orderUrl)
+    @if ($shopOn)
+        <a href="{{ route('xd.shop.order', $plan) }}" class="xs-btn {{ $plan->featured ? 'xs-btn-primary' : 'xs-btn-outline' }} xs-btn-block">Pesan {{ $plan->name }}</a>
+    @elseif ($orderUrl)
         <a href="{{ $orderUrl }}" target="_blank" rel="noopener" class="xs-btn {{ $plan->featured ? 'xs-btn-primary' : 'xs-btn-outline' }} xs-btn-block">Pesan {{ $plan->name }}</a>
     @else
-        <span class="xs-btn xs-btn-disabled xs-btn-block" title="Sistem pemesanan otomatis sedang dibuat">Segera hadir</span>
+        <span class="xs-btn xs-btn-disabled xs-btn-block" title="Aktifkan shop di Admin">Segera hadir</span>
     @endif
 </article>

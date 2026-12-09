@@ -110,6 +110,44 @@
                 </div>
             </div>
             <div class="box">
+                <div class="box-header with-border"><h3 class="box-title">Shop / provisioning</h3></div>
+                <div class="box-body">
+                    <div class="form-group">
+                        <label>Egg (runtime server)</label>
+                        <select name="egg_id" class="form-control">
+                            <option value="">Pakai default shop</option>
+                            @foreach ($eggs as $egg)
+                                <option value="{{ $egg->id }}" @selected($field('egg_id') == $egg->id)>{{ $egg->nest->name }} — {{ $egg->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label>Location (auto deploy)</label>
+                            <select name="location_id" class="form-control">
+                                <option value="">Default shop</option>
+                                @foreach ($locations as $loc)
+                                    <option value="{{ $loc->id }}" @selected($field('location_id') == $loc->id)>{{ $loc->short }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>Node (fixed allocation)</label>
+                            <select name="node_id" class="form-control">
+                                <option value="">Auto</option>
+                                @foreach ($nodes as $node)
+                                    <option value="{{ $node->id }}" @selected($field('node_id') == $node->id)>{{ $node->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Server name template</label>
+                        <input type="text" name="server_name_template" class="form-control" value="{{ $field('server_name_template', '{user}-{plan}') }}" placeholder="{user}-{plan}">
+                    </div>
+                </div>
+            </div>
+            <div class="box">
                 <div class="box-header with-border"><h3 class="box-title">Feature Limits</h3></div>
                 <div class="box-body">
                     <div class="row">

@@ -30,6 +30,7 @@ import {
     faUsers,
     faFingerprint,
     faGlobe,
+    faStore,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Each of the router files is already code split out appropriately — so
@@ -42,6 +43,7 @@ const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/S
 // XDPANEL: halaman detail & form custom domain.
 const DomainFormContainer = lazy(() => import('@/components/server/domains/DomainFormContainer'));
 const DomainViewContainer = lazy(() => import('@/components/server/domains/DomainViewContainer'));
+const ShopContainer = lazy(() => import('@/components/dashboard/shop/ShopContainer'));
 
 interface RouteDefinition {
     path: string;
@@ -72,6 +74,13 @@ export default {
             name: 'Account',
             icon: faUserCircle,
             component: AccountOverviewContainer,
+            exact: true,
+        },
+        {
+            path: '/shop',
+            name: 'Shop',
+            icon: faStore,
+            component: ShopContainer,
             exact: true,
         },
         {

@@ -1,0 +1,23 @@
+.xsh-wrap { max-width: 720px; margin: 2rem auto 4rem; padding: 0 1rem; }
+.xsh-card { background: var(--xs-card, #151520); border: 1px solid var(--xs-border, #292938); border-radius: 16px; padding: 1.5rem 1.75rem; }
+.xsh-title { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.25rem; }
+.xsh-sub { color: #a1a1b5; margin: 0 0 1.25rem; font-size: 0.95rem; }
+.xsh-field { margin-bottom: 1rem; }
+.xsh-field label { display: block; font-size: 0.8rem; color: #c4c4d4; margin-bottom: 0.35rem; }
+.xsh-field input { width: 100%; padding: 0.65rem 0.75rem; border-radius: 10px; border: 1px solid #3a3a4d; background: #0f0f16; color: #fff; }
+.xsh-hint { font-size: 0.75rem; color: #8888a0; margin-top: 0.25rem; }
+.xsh-hint.ok { color: #4ade80; }
+.xsh-hint.bad { color: #f87171; }
+.xsh-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #292938; font-size: 0.9rem; }
+.xsh-row strong { font-variant-numeric: tabular-nums; }
+.xsh-total { font-size: 1.75rem; font-weight: 800; color: #c4b5fd; font-variant-numeric: tabular-nums; }
+.xsh-methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.xsh-method { border: 1px solid #3a3a4d; border-radius: 12px; padding: 0.75rem; cursor: pointer; text-align: center; background: #101018; }
+.xsh-method:has(input:checked) { border-color: #8b5cf6; box-shadow: 0 0 0 1px #8b5cf6; }
+.xsh-method input { display: none; }
+.xsh-qr { max-width: 260px; margin: 1rem auto; display: block; border-radius: 12px; }
+.xsh-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.xsh-badge-pending { background: #422006; color: #fbbf24; }
+.xsh-badge-paid { background: #14532d; color: #4ade80; }
+.xsh-processing { position: fixed; inset: 0; background: rgba(9,9,15,0.92); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.xsh-processing-inner { text-align: center; max-width: 320px; }
