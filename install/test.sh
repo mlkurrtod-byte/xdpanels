@@ -91,8 +91,23 @@ ADMIN_NEW=0; grep -q 'XDADMIN=new' <<<"$OUT" && ADMIN_NEW=1
 
 # ---------------------------------------------------------------- WINGS
 mkdir -p /etc/pterodactyl
-(cd "$DIR" && runuser -u www-data -- php artisan p:node:configuration "$NODE_ID" --format=yaml) >/etc/pterodactyl/config.yml
+CFG_RAW="$(cd "$DIR" && runuser -u www-data -- php artisan p:node:configuration "$NODE_ID" --format=yaml 2>/dev/null || true)"
+# Ambil YAML mulai baris "debug:" saja (buang peringatan PHP/teks lain yang bisa merusak config).
+CFG="$(awk 'f||/^debug:/{f=1; print}' <<<"$CFG_RAW")"
+if ! grep -q '^uuid:' <<<"$CFG" || ! grep -q '^remote:' <<<"$CFG"; then
+    c_err "Gagal membuat config Wings (output p:node:configuration tidak valid)."; exit 1
+fi
+# Panel & Wings satu VPS: Wings menghubungi panel lewat 127.0.0.1. Banyak VPS tidak bisa
+# mengakses IP publiknya sendiri (NAT/hairpin), dan itu membuat Wings mati saat start.
+CFG="$(sed "s|^remote:.*|remote: 'http://127.0.0.1'|" <<<"$CFG")"
+umask 077
+printf '%s\n' "$CFG" >/etc/pterodactyl/config.yml
+umask 022
 chmod 600 /etc/pterodactyl/config.yml
+unset CFG CFG_RAW
+if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1/api/remote/servers || true)" = "000" ]; then
+    c_err "Panel tidak menjawab di http://127.0.0.1 (cek: systemctl status nginx php8.3-fpm)."
+fi
 XD_NODE_FQDN="" XD_DOMAINS=n bash "$TMP/wings.sh"
 
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then

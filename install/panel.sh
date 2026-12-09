@@ -66,6 +66,8 @@ if [ -f "$DIR/artisan" ]; then
     [ "$MODE" = "y" ] || exit 0
     c_info "Update XD Panel"
     artisan down || true
+    # Kalau update gagal di tengah, panel jangan tertinggal dalam mode maintenance (Wings ikut gagal).
+    trap 'artisan up >/dev/null 2>&1 || true' EXIT
     git -c safe.directory="$DIR" -C "$DIR" pull --ff-only
     (cd "$DIR" && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction)
     build_frontend
@@ -194,9 +196,11 @@ systemctl enable --now xdpanel-queue.service
 
 c_info "Nginx"
 rm -f /etc/nginx/sites-enabled/default
+# Panel via IP: jadikan default server supaya juga menjawab http://127.0.0.1 (dipakai Wings di VPS yang sama).
+LISTEN="80"; [ "$IS_IP" -eq 1 ] && LISTEN="80 default_server"
 cat >/etc/nginx/sites-available/xdpanel.conf <<EOF
 server {
-    listen 80;
+    listen ${LISTEN};
     server_name ${XD_FQDN};
     root ${DIR}/public;
     index index.php;

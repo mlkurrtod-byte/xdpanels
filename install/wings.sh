@@ -57,8 +57,11 @@ systemctl enable --now docker
 c_info "Memasang Wings (rilis terbaru)"
 ARCH="amd64"; [ "$(uname -m)" = "aarch64" ] && ARCH="arm64"
 mkdir -p /etc/pterodactyl
-curl -fsSL -o /usr/local/bin/wings "https://github.com/pterodactyl/wings/releases/latest/download/wings_linux_${ARCH}"
-chmod u+x /usr/local/bin/wings
+# Unduh ke file sementara lalu pindahkan: menimpa binary yang sedang jalan langsung bisa gagal "Text file busy".
+WINGS_TMP="$(mktemp)"
+curl -fsSL -o "$WINGS_TMP" "https://github.com/pterodactyl/wings/releases/latest/download/wings_linux_${ARCH}"
+chmod 755 "$WINGS_TMP"
+mv -f "$WINGS_TMP" /usr/local/bin/wings
 
 cat >/etc/systemd/system/wings.service <<'EOF'
 [Unit]
@@ -123,10 +126,39 @@ if [ ! -f /etc/pterodactyl/config.yml ]; then
     unset DEPLOY ARGS
 fi
 
+wings_stable() { # aktif dan tidak restart selama beberapa detik
+    local before
+    for _ in $(seq 1 6); do systemctl is-active --quiet wings && break; sleep 2; done
+    before="$(systemctl show -p NRestarts --value wings 2>/dev/null || echo 0)"
+    sleep 6
+    systemctl is-active --quiet wings && [ "$(systemctl show -p NRestarts --value wings 2>/dev/null || echo 0)" = "$before" ]
+}
+
 if [ -f /etc/pterodactyl/config.yml ]; then
+    # Cek: panel bisa dihubungi dari node ini? (Wings mati saat start kalau panel tidak bisa diakses)
+    REMOTE="$(sed -n "s/^remote:[[:space:]]*['\"]\{0,1\}\([^'\"]*\)['\"]\{0,1\}[[:space:]]*$/\1/p" /etc/pterodactyl/config.yml | head -n1)"
+    if [ -n "$REMOTE" ]; then
+        CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${REMOTE%/}/api/remote/servers" || true)"
+        if [ "$CODE" = "000" ] || [ -z "$CODE" ]; then
+            c_err "Panel ($REMOTE) TIDAK bisa dihubungi dari node ini. Cek firewall panel / DNS / URL panel."
+        elif [ "${CODE:0:1}" = "5" ]; then
+            c_err "Panel ($REMOTE) menjawab error HTTP $CODE. Cek log panel: storage/logs/laravel-*.log"
+        fi
+    fi
+    if ip -4 route 2>/dev/null | grep -q '^172\.18\.' && ! ip link show pterodactyl0 >/dev/null 2>&1; then
+        c_err "Subnet 172.18.0.0/16 sudah dipakai interface lain; network Docker Wings bisa bentrok."
+    fi
+
     systemctl restart wings
-    sleep 3
-    systemctl is-active --quiet wings && c_ok "Wings berjalan." || c_err "Wings belum jalan, cek: journalctl -u wings -n 50"
+    if wings_stable; then
+        c_ok "Wings berjalan."
+    else
+        c_err "Wings gagal start. Diagnosa otomatis (wings --debug, 20 detik):"
+        systemctl stop wings
+        (cd /etc/pterodactyl && timeout 20 /usr/local/bin/wings --debug 2>&1 || true) | grep -viE 'token' | tail -n 30 >&2 || true
+        systemctl start wings || true
+        c_err "Kirim output di atas untuk diperbaiki. Log lengkap: journalctl -u wings -n 50 --no-pager"
+    fi
 else
     c_err "config.yml belum ada. Setelah mengisi /etc/pterodactyl/config.yml jalankan: systemctl start wings"
 fi
