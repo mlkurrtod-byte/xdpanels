@@ -12,7 +12,7 @@
 
 return [
     'name' => env('XD_BRAND_NAME', 'XD Panel'),
-    'tagline' => env('XD_BRAND_TAGLINE', 'Container Hosting Platform'),
+    'tagline' => env('XD_BRAND_TAGLINE', 'Panel Server'),
 
     // Path relatif terhadap folder public/
     'logo' => env('XD_BRAND_LOGO', '/xdpanel/brand/logo-lockup.png'),
@@ -26,11 +26,16 @@ return [
 
     'theme_color' => '#0b0a11',
 
-    // Nest yang egg-nya ditampilkan sebagai "runtime" di landing & plans
-    // (dibuat oleh database/Seeders/XDPanelEggSeeder.php)
+    // Nest yang egg-nya ditampilkan sebagai "runtime" di landing & plans,
+    // dikelompokkan per judul. 'author' opsional (null = cocokkan nama saja).
+    // Egg-nya dibuat oleh database/Seeders/XDPanelEggSeeder.php.
     'eggs_nest' => [
         'name' => 'XD Panel Apps',
         'author' => 'eggs@xdpanel.local',
+    ],
+    'runtime_groups' => [
+        'Bot & Aplikasi' => ['name' => 'XD Panel Apps', 'author' => 'eggs@xdpanel.local'],
+        'Minecraft Server' => ['name' => 'Minecraft', 'author' => null],
     ],
 
     'currency' => 'IDR',

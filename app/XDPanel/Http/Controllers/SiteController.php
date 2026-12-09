@@ -3,6 +3,7 @@
 namespace Pterodactyl\XDPanel\Http\Controllers;
 
 use Illuminate\View\View;
+use Illuminate\Support\Collection;
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\Server;
@@ -23,7 +24,8 @@ class SiteController extends Controller
             'featuredPlans' => $this->pickFeatured($plans),
             'planCount' => $plans->count(),
             'startingPrice' => $plans->min('price'),
-            'runtimes' => $this->runtimes(),
+            'runtimeGroups' => $groups = $this->runtimeGroups(),
+            'runtimes' => $groups->flatten(1),
             'stats' => $this->stats(),
         ]);
     }
@@ -32,7 +34,7 @@ class SiteController extends Controller
     {
         return view('xdpanel.site.plans', [
             'plans' => Plan::query()->active()->get(),
-            'runtimes' => $this->runtimes(),
+            'runtimes' => $this->runtimeGroups()->flatten(1),
         ]);
     }
 
@@ -53,14 +55,22 @@ class SiteController extends Controller
     }
 
     /**
-     * Runtime yang benar-benar tersedia: egg di nest "XD Panel Apps".
+     * Runtime yang benar-benar tersedia, dikelompokkan sesuai config('xdpanel.runtime_groups').
+     * Grup tanpa egg tidak ditampilkan.
      */
-    private function runtimes()
+    private function runtimeGroups(): Collection
     {
-        return Egg::query()
-            ->whereHas('nest', fn ($q) => $q->where('author', config('xdpanel.eggs_nest.author'))->where('name', config('xdpanel.eggs_nest.name')))
-            ->orderBy('name')
-            ->get(['id', 'name', 'description']);
+        return collect(config('xdpanel.runtime_groups', []))
+            ->map(fn (array $nest) => Egg::query()
+                ->whereHas('nest', function ($q) use ($nest) {
+                    $q->where('name', $nest['name']);
+                    if (!empty($nest['author'])) {
+                        $q->where('author', $nest['author']);
+                    }
+                })
+                ->orderBy('name')
+                ->get(['id', 'name', 'description']))
+            ->filter(fn (Collection $eggs) => $eggs->isNotEmpty());
     }
 
     /**

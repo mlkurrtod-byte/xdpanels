@@ -1,10 +1,13 @@
 @extends('xdpanel.site.layout')
 
-@section('title', 'Container Hosting untuk Bot & Aplikasi')
+@section('title', 'Panel Server untuk Bot, Aplikasi & Minecraft')
 
 @php
     $fmt = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
-    $runtimeNames = $runtimes->pluck('name')->implode(', ');
+    $appNames = optional($runtimeGroups->get('Bot & Aplikasi'))->pluck('name');
+    $runtimeNames = collect($appNames)
+        ->when($runtimeGroups->has('Minecraft Server'), fn ($c) => $c->push('server Minecraft'))
+        ->implode(', ');
 @endphp
 
 @section('content')
@@ -12,10 +15,10 @@
 <section class="xs-hero">
     <div class="xs-container xs-hero-grid">
         <div class="xs-hero-copy">
-            <span class="xs-eyebrow"><span class="xs-pulse"></span> Container hosting &middot; Powered by Pterodactyl</span>
-            <h1>Jalankan bot &amp; aplikasi kamu <span class="xs-gradient-text">tanpa ribet urus server.</span></h1>
+            <span class="xs-eyebrow"><span class="xs-pulse"></span> Panel Server</span>
+            <h1>Jalankan bot, aplikasi &amp; Minecraft <span class="xs-gradient-text">tanpa ribet urus server.</span></h1>
             <p class="xs-lead">
-                Deploy {{ $runtimeNames ?: 'aplikasi kamu' }} di container terisolasi.
+                Deploy {{ $runtimeNames ?: 'aplikasi kamu' }} di server terisolasi.
                 Kelola semuanya dari satu panel: console real-time, file manager, backup, dan jadwal otomatis.
             </p>
             <div class="xs-hero-cta">
@@ -94,7 +97,7 @@
         <div class="xs-section-head">
             <span class="xs-kicker">Fitur panel</span>
             <h2>Semua yang kamu butuh untuk mengelola server</h2>
-            <p>Panel berbasis Pterodactyl — fitur yang sama dipakai ribuan penyedia hosting.</p>
+            <p>Semua alat pengelolaan server ada dalam satu panel.</p>
         </div>
         <div class="xs-features">
             @foreach ([
@@ -121,20 +124,23 @@
     <div class="xs-container">
         <div class="xs-section-head">
             <span class="xs-kicker">Runtime</span>
-            <h2>Pilih bahasa favoritmu</h2>
+            <h2>Bot, aplikasi, atau Minecraft</h2>
             <p>Setiap paket bisa memakai runtime mana saja di bawah ini.</p>
         </div>
-        <div class="xs-runtimes">
-            @foreach ($runtimes as $egg)
-                <div class="xs-runtime">
-                    @include('xdpanel.site.partials.runtime-mark', ['name' => $egg->name])
-                    <div>
-                        <h3>{{ $egg->name }}</h3>
-                        <p>{{ \Illuminate\Support\Str::limit($egg->description, 110) }}</p>
+        @foreach ($runtimeGroups as $groupName => $eggs)
+            <h3 class="xs-group-title">{{ $groupName }}</h3>
+            <div class="xs-runtimes">
+                @foreach ($eggs as $egg)
+                    <div class="xs-runtime">
+                        @include('xdpanel.site.partials.runtime-mark', ['name' => $egg->name])
+                        <div>
+                            <h3>{{ $egg->name }}</h3>
+                            <p>{{ \Illuminate\Support\Str::limit($egg->description, 110) }}</p>
+                        </div>
                     </div>
-                </div>
-            @endforeach
-        </div>
+                @endforeach
+            </div>
+        @endforeach
     </div>
 </section>
 @endif
