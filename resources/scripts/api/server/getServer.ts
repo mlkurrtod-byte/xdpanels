@@ -52,6 +52,8 @@ export interface Server {
         threads: string;
     };
     eggFeatures: string[];
+    /** XDPANEL: nama egg (dari ?include=egg), dipakai untuk logo runtime. Null kalau tidak di-include. */
+    eggName: string | null;
     featureLimits: {
         databases: number;
         allocations: number;
@@ -82,6 +84,7 @@ export const rawDataToServerObject = ({ attributes: data }: FractalResponseData)
     description: data.description ? (data.description.length > 0 ? data.description : null) : null,
     limits: { ...data.limits },
     eggFeatures: data.egg_features || [],
+    eggName: (data.relationships?.egg as FractalResponseData | undefined)?.attributes?.name || null,
     featureLimits: { ...data.feature_limits },
     isTransferring: data.is_transferring,
     skipScripts: data.skip_scripts,
@@ -95,7 +98,7 @@ export const rawDataToServerObject = ({ attributes: data }: FractalResponseData)
 
 export default (uuid: string): Promise<[Server, string[]]> => {
     return new Promise((resolve, reject) => {
-        http.get(`/api/client/servers/${uuid}`)
+        http.get(`/api/client/servers/${uuid}`, { params: { include: 'egg' } })
             .then(({ data }) =>
                 resolve([
                     rawDataToServerObject(data),

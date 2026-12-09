@@ -11,6 +11,7 @@ import PowerButtons from '@/components/server/console/PowerButtons';
 import ServerDetailsBlock from '@/components/server/console/ServerDetailsBlock';
 import { Alert } from '@/components/elements/alert';
 import ServerStatusBadge from '@/components/server/ServerStatusBadge';
+import RuntimeIcon from '@/components/elements/RuntimeIcon';
 
 export type PowerAction = 'start' | 'stop' | 'restart' | 'kill';
 
@@ -19,6 +20,7 @@ const ServerConsoleContainer = () => {
     const description = ServerContext.useStoreState((state) => state.server.data!.description);
     const identifier = ServerContext.useStoreState((state) => state.server.data!.id);
     const node = ServerContext.useStoreState((state) => state.server.data!.node);
+    const eggName = ServerContext.useStoreState((state) => state.server.data!.eggName);
     const isInstalling = ServerContext.useStoreState((state) => state.server.isInstalling);
     const isTransferring = ServerContext.useStoreState((state) => state.server.data!.isTransferring);
     const eggFeatures = ServerContext.useStoreState((state) => state.server.data!.eggFeatures, isEqual);
@@ -36,17 +38,23 @@ const ServerConsoleContainer = () => {
                 </Alert>
             )}
             <div className={'xd-glass rounded-xl p-4 sm:p-5 mb-4 flex flex-col md:flex-row md:items-center gap-4'}>
-                <div className={'min-w-0 flex-1'}>
-                    <div className={'flex items-center gap-3 min-w-0'}>
-                        <h1 className={'font-header font-semibold text-xl sm:text-2xl text-gray-50 truncate'}>
-                            {name}
-                        </h1>
-                        <ServerStatusBadge />
+                <div className={'min-w-0 flex-1 flex items-start gap-4'}>
+                    <RuntimeIcon eggName={eggName} size={52} />
+                    <div className={'min-w-0 flex-1'}>
+                        <div className={'flex items-center gap-3 min-w-0'}>
+                            <h1 className={'font-header font-semibold text-xl sm:text-2xl text-gray-50 truncate'}>
+                                {name}
+                            </h1>
+                            <ServerStatusBadge />
+                        </div>
+                        <p className={'mt-1 text-xs text-gray-400 truncate'}>
+                            {eggName && <span className={'text-gray-200 font-medium'}>{eggName} &middot; </span>}
+                            <span className={'font-mono'}>
+                                {identifier} &middot; {node}
+                            </span>
+                        </p>
+                        {description && <p className={'mt-2 text-sm text-gray-300 line-clamp-2'}>{description}</p>}
                     </div>
-                    <p className={'mt-1 text-xs text-gray-400 font-mono truncate'}>
-                        {identifier} &middot; {node}
-                    </p>
-                    {description && <p className={'mt-2 text-sm text-gray-300 line-clamp-2'}>{description}</p>}
                 </div>
                 <Can action={['control.start', 'control.stop', 'control.restart']} matchAny>
                     <PowerButtons className={'flex gap-2 md:w-auto w-full flex-shrink-0'} />

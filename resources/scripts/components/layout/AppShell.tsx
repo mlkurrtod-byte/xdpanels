@@ -55,8 +55,8 @@ const SIDEBAR_WIDTH = '16rem';
 
 const NavRow = styled.div`
     & > a {
-        ${tw`relative flex items-center gap-3 rounded-lg px-3 text-sm font-medium no-underline text-neutral-400 transition-colors duration-150`};
-        height: 2.375rem;
+        ${tw`relative flex items-center gap-3 rounded-lg px-3 text-sm font-medium no-underline text-neutral-300 transition-colors duration-150`};
+        height: 2.5rem;
 
         &:hover {
             ${tw`text-neutral-50`};
@@ -87,11 +87,13 @@ const NavRow = styled.div`
         }
 
         & svg {
-            ${tw`w-4 flex-shrink-0 text-neutral-500 transition-colors duration-150`};
+            ${tw`flex-shrink-0 text-neutral-400 transition-colors duration-150`};
+            width: 1.125rem;
+            height: 1.125rem;
         }
 
         &:hover svg {
-            ${tw`text-neutral-300`};
+            ${tw`text-neutral-100`};
         }
     }
 `;
