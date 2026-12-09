@@ -7,7 +7,6 @@ use Illuminate\Http\Response;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\XDPanel\Shop\Models\Order;
 use Pterodactyl\XDPanel\Shop\Services\OrderService;
-use Pterodactyl\XDPanel\Shop\Enums\OrderStatus;
 use Illuminate\Support\Facades\Log;
 
 class CekPayWebhookController extends Controller
@@ -31,14 +30,13 @@ class CekPayWebhookController extends Controller
             return response('', 404);
         }
 
-        if ($status === 'PAID' || str_contains($type, 'paid')) {
-            $order->status = OrderStatus::PAID;
-            $order->paid_at = now();
+        if (!$order->cekpay_transaction_id && !empty($data['id'])) {
+            $order->cekpay_transaction_id = (string) $data['id'];
             $order->save();
-            $orders->queueProvision($order);
-        } else {
-            $orders->syncPaymentStatus($order);
         }
+
+        // Selalu verifikasi ke gateway — jangan provision dari webhook tanpa status PAID terkonfirmasi.
+        $orders->syncPaymentStatus($order->fresh());
 
         return response('', 200);
     }

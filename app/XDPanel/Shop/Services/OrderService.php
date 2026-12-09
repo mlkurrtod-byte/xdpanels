@@ -39,12 +39,14 @@ class OrderService
         $order->status = OrderStatus::DRAFT;
 
         if ($user) {
-            $order->user_id = $user->id;
+            $order->account_user_id = $user->id;
             $order->requested_username = $user->username;
             $order->guest_email = $user->email;
         } else {
             $username = Str::lower(trim((string) ($input['username'] ?? '')));
-            $this->validateUsernameAvailable($username);
+            if (!preg_match('/^[a-z0-9_]{2,32}$/', $username)) {
+                throw new DisplayException('Username: 2–32 karakter, huruf kecil, angka, underscore.');
+            }
             $password = (string) ($input['password'] ?? '');
             if (strlen($password) < 8) {
                 throw new DisplayException('Password minimal 8 karakter.');
@@ -109,40 +111,33 @@ class OrderService
             CekPayClient::make()->getTransaction($order->cekpay_transaction_id)
         );
 
-        if ($norm['status'] === 'PAID' && $order->status === OrderStatus::PENDING_PAYMENT) {
-            $order->status = OrderStatus::PAID;
-            $order->paid_at = now();
-            $order->expected_amount = $norm['expected_amount'];
-            $order->save();
-            $this->queueProvision($order);
+        if ($norm['status'] === 'PAID') {
+            if (!in_array($order->status, [OrderStatus::PENDING_PAYMENT, OrderStatus::PAID, OrderStatus::PROVISIONING], true)) {
+                return $order;
+            }
+            if ($order->status !== OrderStatus::PAID) {
+                $order->status = OrderStatus::PAID;
+                $order->paid_at = $order->paid_at ?? now();
+                $order->expected_amount = $norm['expected_amount'] ?? $order->expected_amount;
+                $order->save();
+            }
+            $this->queueProvision($order->fresh());
         } elseif (in_array($norm['status'], ['EXPIRED', 'CANCELLED', 'FAILED', 'REJECTED'], true)) {
             $order->status = match ($norm['status']) {
                 'EXPIRED' => OrderStatus::EXPIRED,
                 'CANCELLED' => OrderStatus::CANCELLED,
                 default => OrderStatus::FAILED,
             };
+            $order->guest_password_encrypted = null;
             $order->save();
         }
 
         return $order->fresh(['plan', 'user']);
     }
 
-    public function markPaidAndProvision(Order $order): void
-    {
-        if ($order->status === OrderStatus::COMPLETED) {
-            return;
-        }
-        if (!in_array($order->status, [OrderStatus::PAID, OrderStatus::PENDING_PAYMENT], true)) {
-            $order->status = OrderStatus::PAID;
-            $order->paid_at = $order->paid_at ?? now();
-            $order->save();
-        }
-        $this->queueProvision($order->fresh());
-    }
-
     public function queueProvision(Order $order): void
     {
-        if ($order->status !== OrderStatus::PAID) {
+        if (!$order->canProvision()) {
             return;
         }
         ProvisionOrderJob::dispatch($order->id);

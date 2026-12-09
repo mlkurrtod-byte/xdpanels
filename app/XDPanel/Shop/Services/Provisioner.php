@@ -34,8 +34,8 @@ class Provisioner
         if ($order->status === OrderStatus::COMPLETED && $order->server_id) {
             return $order;
         }
-        if (!$order->canProvision() && $order->status !== OrderStatus::PROVISIONING) {
-            throw new DisplayException('Order tidak siap diprovisioning.');
+        if (!$order->canProvision()) {
+            throw new DisplayException('Pembayaran belum dikonfirmasi. Server tidak dibuat.');
         }
 
         $order->status = OrderStatus::PROVISIONING;
@@ -70,12 +70,19 @@ class Provisioner
             return User::query()->findOrFail($order->user_id);
         }
 
+        if ($order->account_user_id) {
+            return User::query()->findOrFail($order->account_user_id);
+        }
+
         $password = $order->guest_password_encrypted ? decrypt($order->guest_password_encrypted) : null;
         if (!$password) {
             throw new DisplayException('Data akun guest hilang.');
         }
 
         $username = $order->requested_username;
+        if (User::query()->where('username', $username)->exists()) {
+            throw new DisplayException('Username sudah dipakai. Hubungi admin.');
+        }
         $parts = $this->nameParts($username);
 
         return $this->userCreationService->handle([

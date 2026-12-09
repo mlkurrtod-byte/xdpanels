@@ -28,11 +28,15 @@ class OrderAdminController extends Controller
 
     public function retry(Order $order, OrderService $orders, AlertsMessageBag $alert): RedirectResponse
     {
-        if ($order->status === OrderStatus::FAILED || $order->status === OrderStatus::PAID) {
+        if (in_array($order->status, [OrderStatus::FAILED, OrderStatus::PAID], true)) {
+            if (!$order->paid_at || !$order->cekpay_transaction_id) {
+                $alert->danger('Order belum punya pembayaran terkonfirmasi. Tidak bisa provision.')->flash();
+
+                return back();
+            }
             $order->status = OrderStatus::PAID;
-            $order->paid_at = $order->paid_at ?? now();
             $order->save();
-            $orders->queueProvision($order);
+            $orders->queueProvision($order->fresh());
             $alert->success('Provisioning queued.')->flash();
         }
 

@@ -75,8 +75,15 @@ class Order extends Model
         return in_array($this->status, [OrderStatus::DRAFT, OrderStatus::PENDING_PAYMENT], true);
     }
 
+    public function hasConfirmedPayment(): bool
+    {
+        return $this->paid_at !== null
+            && !empty($this->cekpay_transaction_id)
+            && $this->status === OrderStatus::PAID;
+    }
+
     public function canProvision(): bool
     {
-        return $this->status === OrderStatus::PAID && !$this->server_id;
+        return $this->hasConfirmedPayment() && !$this->server_id;
     }
 }

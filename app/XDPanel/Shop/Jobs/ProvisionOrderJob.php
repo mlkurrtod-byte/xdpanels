@@ -30,7 +30,7 @@ class ProvisionOrderJob implements ShouldQueue
     public function handle(Provisioner $provisioner): void
     {
         $order = Order::query()->find($this->orderId);
-        if (!$order) {
+        if (!$order || !$order->canProvision()) {
             return;
         }
 
