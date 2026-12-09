@@ -6,17 +6,33 @@ custom domain dengan SSL otomatis, dan egg siap pakai.
 
 > Panel memakai **Wings resmi Pterodactyl** apa adanya. API, Wings & sistem izin bawaan tidak diubah.
 
+## Mulai cepat
+
+Semua perintah dijalankan sebagai **root** di Ubuntu 22.04 / 24.04 atau Debian 12.
+
+| Mau apa | Perintah |
+|---|---|
+| **Coba-coba** (panel + Wings 1 VPS, tanpa setting) | `bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/test.sh)` |
+| Pasang **panel** saja (produksi) | `bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/panel.sh)` |
+| Pasang **Wings** / node (produksi) | `bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/wings.sh)` |
+| **Update** panel | jalankan lagi perintah panel di atas, pilih `y` |
+| **Hapus total** | `bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/uninstall.sh)` |
+
+Penjelasan tiap perintah ada di bawah.
+
 ## Fitur
 
-- **Website publik** (`/`, `/plans`) - paket & harga diambil dari database, dikelola di Admin â†’ Plans.
-- **Langganan per server** - masa aktif, perpanjang, suspend otomatis saat habis (Admin â†’ Subscriptions).
+- **Website publik** (`/`, `/plans`) - paket & harga diambil dari database, dikelola di Admin → Plans.
+- **Langganan per server** - masa aktif, perpanjang, suspend otomatis saat habis (Admin → Subscriptions).
 - **Egg per runtime** (satu nest per runtime):
+
   | Nest | Egg |
   |---|---|
   | NodeJS, Python, Bun, Golang | App/bot dengan `START_COMMAND` bebas, otomatis dapat `PORT` & `HOST=0.0.0.0` |
   | Lavalink | Lavalink (Java 21) |
   | Minecraft | Paper, Purpur, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Velocity, BungeeCord, Bedrock (resmi), PocketMine-MP, PowerNukkitX |
   | Web Hosting | Static Website (Caddy), PHP Website (FrankenPHP) - cukup upload file ke `public_html` |
+
 - **Web app gaya Heroku** - app yang `listen(process.env.PORT)` langsung bisa dibuka di `http://IP-node:port`.
 - **Custom domain per server** - saklar ON/OFF (default OFF), verifikasi DNS (A + TXT), SSL Let's Encrypt otomatis
   lewat Caddy di node, jatah domain per paket (default 1) dan bisa di-override admin per server.
@@ -43,14 +59,17 @@ bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main
 ```
 
 Hasilnya:
+
 - Panel di `http://IP_VPS` (tanpa SSL), Wings di `http://IP_VPS:8080`, SFTP port `2022`.
 - Location `local` + node `Node-1` sudah dibuat dan tersambung, allocation port `25565-25600` dan `30000-30050`.
 - Akun admin `admin` dengan **password acak yang ditampilkan sekali** di akhir (tidak disimpan di file/log).
-  Ganti password setelah login.
+  Catat, lalu ganti password setelah login.
 
-Tinggal buka panel, login, lalu buat server. Untuk produksi pakai installer biasa di bawah (domain + SSL).
+Tinggal buka panel, login, lalu buat server. Kalau provider VPS punya firewall sendiri, buka port
+`80`, `8080`, `2022`, `25565-25600`, `30000-30050`. Agen custom domain tidak dipasang di mode test
+(port 80 dipakai panel). Untuk produksi pakai installer biasa di bawah (domain + SSL).
 
-## Instal panel (1 baris)
+## Instal panel (produksi)
 
 Login sebagai root di VPS panel, lalu:
 
@@ -66,19 +85,20 @@ Yang dipasang: PHP 8.3, Nginx, MariaDB, Redis, Composer, Node.js 22 (untuk build
 `xdpanel-queue.service`, cron `schedule:run`, egg & paket awal.
 
 **Update panel** - jalankan perintah yang sama; skrip mendeteksi instalasi lama dan menawarkan update
-(git pull, composer, migrate, build ulang).
+(git pull, composer, migrate, build ulang). Kalau instalasi sebelumnya gagal di tengah jalan, skrip
+otomatis membersihkan sisanya dan memasang ulang dari awal.
 
-## Instal Wings / node (terpisah)
+## Instal Wings / node (produksi, terpisah)
 
-1. Di panel: **Admin â†’ Locations** buat lokasi, lalu **Admin â†’ Nodes â†’ Create New**.
+1. Di panel: **Admin → Locations** buat lokasi, lalu **Admin → Nodes → Create New**.
    Isi FQDN node, centang *Use SSL* kalau node punya domain.
 2. Di VPS node (root):
 
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/wings.sh)
-```
+   ```bash
+   bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/wings.sh)
+   ```
 
-3. Saat diminta, tempel perintah **Auto Deploy** dari *Admin â†’ Nodes â†’ (node) â†’ Configuration â†’ Generate Token*.
+3. Saat diminta, tempel perintah **Auto Deploy** dari *Admin → Nodes → (node) → Configuration → Generate Token*.
    (Input disembunyikan; hanya argumen `wings configure` yang dijalankan.) Bisa juga dilewati lalu salin
    `config.yml` manual ke `/etc/pterodactyl/config.yml`, kemudian `systemctl restart wings`.
 4. Buat allocation (IP + port) di tab *Allocation* node.
@@ -88,6 +108,22 @@ Skrip Wings memasang Docker, Wings rilis terbaru, SSL node (certbot, opsional) d
 
 **Port yang perlu dibuka di node:** `8080` (Wings), `2022` (SFTP), port allocation server, dan `80`/`443`
 untuk custom domain.
+
+### Opsi tanpa pertanyaan (lanjutan)
+
+Semua pertanyaan installer bisa dijawab lewat environment variable, misalnya:
+
+```bash
+XD_FQDN=panel.domainmu.com XD_SSL=y XD_LE_EMAIL=kamu@domainmu.com bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/panel.sh)
+```
+
+| Skrip | Variabel |
+|---|---|
+| `panel.sh` | `XD_FQDN`, `XD_SSL=y/n`, `XD_LE_EMAIL`, `XD_TIMEZONE`, `XD_BRANCH`, `XD_UPDATE=y/n`, `XD_SKIP_ADMIN=1` |
+| `wings.sh` | `XD_NODE_FQDN` (kosong = pakai IP), `XD_LE_EMAIL`, `XD_DOMAINS=y/n` |
+| `uninstall.sh` | `XD_YES=1` (tanpa konfirmasi) |
+
+Password admin sengaja **tidak** bisa diisi lewat variabel, supaya tidak tersimpan di history/log.
 
 ## Pengaturan `.env` (opsional)
 
@@ -104,10 +140,10 @@ Setelah mengubah `.env`: `cd /var/www/xdpanel && php artisan config:clear`.
 
 ## Custom domain - cara pakai (user)
 
-1. Buka server â†’ **Domains** â†’ nyalakan saklar â†’ **Add Domain**, pilih port tujuan.
+1. Buka server → **Domains** → nyalakan saklar → **Add Domain**, pilih port tujuan.
 2. Di DNS provider, tambah record **A** ke IP node dan **TXT** `_xdpanel.<domain>` sesuai yang ditampilkan.
    Kalau pakai Cloudflare: **DNS only** (awan abu-abu).
-3. Klik **Check DNS**. Setelah terverifikasi, SSL terbit otomatis dalam Â±1-2 menit â†’ status **Active**.
+3. Klik **Check DNS**. Setelah terverifikasi, SSL terbit otomatis dalam ±1-2 menit → status **Active**.
 
 ## Uninstall total
 
@@ -119,22 +155,30 @@ lain di VPS yang sama ikut hilang.
 bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/uninstall.sh)
 ```
 
-Skrip minta konfirmasi (ketik `HAPUS`). Tanpa konfirmasi: `XD_YES=1 bash <(curl -fsSL ...uninstall.sh)`.
+Skrip minta konfirmasi (ketik `HAPUS`). Tanpa konfirmasi:
+
+```bash
+XD_YES=1 bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/uninstall.sh)
+```
 
 ## Perintah berguna
 
 ```bash
-systemctl status xdpanel-queue         # queue worker panel
-journalctl -u wings -n 50              # log Wings
-journalctl -u xdpanel-domain-sync -n 20 # log agen custom domain
-cd /var/www/xdpanel && php artisan p:user:make   # tambah user/admin
+systemctl status xdpanel-queue                    # queue worker panel
+systemctl status wings                            # status Wings
+journalctl -u wings -n 50                         # log Wings
+journalctl -u xdpanel-domain-sync -n 20           # log agen custom domain
+tail -n 50 /var/www/xdpanel/storage/logs/laravel-*.log   # log error panel
+cd /var/www/xdpanel && php artisan p:user:make    # tambah user/admin
 ```
 
 ## Status pengujian
 
 Sudah dites di lokal: API & izin custom domain, admin, build tampilan, tes otomatis (lihat
-[`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md)). **Belum dites di VPS sungguhan:** skrip installer,
-instal/jalan egg (butuh Wings + Docker), dan penerbitan SSL custom domain. Laporkan masalah lewat Issues.
+[`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md)). **Belum dites di VPS sungguhan:** skrip installer
+(`test.sh`, `panel.sh`, `wings.sh`, `uninstall.sh`), instal/jalan egg (butuh Wings + Docker), dan penerbitan
+SSL custom domain. Laporkan masalah lewat [Issues](https://github.com/mlkurrtod-byte/xdpanels/issues)
+beserta output terminalnya.
 
 ## Dokumentasi pengembang
 
@@ -143,6 +187,6 @@ instal/jalan egg (butuh Wings + Docker), dan penerbitan SSL custom domain. Lapor
 
 ## Lisensi
 
-XD Panel adalah modifikasi PterodactylÂ® Panel dan tetap memakai **lisensi MIT** - lihat [`LICENSE.md`](LICENSE.md).
-PterodactylÂ® adalah merek dagang Dane Everitt dan kontributornya; proyek ini tidak berafiliasi dengan
+XD Panel adalah modifikasi Pterodactyl® Panel dan tetap memakai **lisensi MIT** - lihat [`LICENSE.md`](LICENSE.md).
+Pterodactyl® adalah merek dagang Dane Everitt dan kontributornya; proyek ini tidak berafiliasi dengan
 Pterodactyl. Logo runtime dari [Simple Icons](https://simpleicons.org) (CC0) dan Font Awesome Free (CC BY 4.0).
