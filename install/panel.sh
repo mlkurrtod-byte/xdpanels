@@ -7,7 +7,8 @@
 # queue worker (systemd), cron, dan SSL Let's Encrypt (opsional).
 # Kalau panel sudah terpasang, skrip ini menawarkan UPDATE (git pull, composer, migrate, build).
 #
-# Non-interaktif (opsional): XD_FQDN, XD_SSL=y|n, XD_LE_EMAIL, XD_TIMEZONE, XD_BRANCH.
+# Non-interaktif (opsional): XD_FQDN, XD_SSL=y|n, XD_LE_EMAIL, XD_TIMEZONE, XD_BRANCH,
+# XD_UPDATE=y|n (jawaban otomatis untuk update), XD_SKIP_ADMIN=1 (lewati pembuatan admin; dipakai test.sh).
 # Password admin TIDAK pernah dibaca lewat env/argumen; diketik langsung di prompt tersembunyi.
 set -euo pipefail
 
@@ -21,7 +22,7 @@ c_info() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
 c_err() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; }
 ask() { # ask VAR "Pertanyaan" "default"
     local __var="$1" __q="$2" __def="${3:-}" __ans
-    if [ -n "${!__var:-}" ]; then return; fi
+    if [ -n "${!__var+x}" ]; then return; fi # sudah di-set lewat env (boleh kosong) = tidak ditanya
     read -r -p "$__q${__def:+ [$__def]}: " __ans </dev/tty || true
     printf -v "$__var" '%s' "${__ans:-$__def}"
 }
@@ -59,7 +60,8 @@ if [ -f "$DIR/artisan" ] && [ ! -f "$DIR/storage/.xd-installed" ]; then
 fi
 
 if [ -f "$DIR/artisan" ]; then
-    MODE=""
+    MODE="${XD_UPDATE:-}"
+    [ -n "$MODE" ] || unset MODE
     ask MODE "Panel sudah terpasang di $DIR. Update sekarang? (y/n)" "y"
     [ "$MODE" = "y" ] || exit 0
     c_info "Update XD Panel"
@@ -253,9 +255,11 @@ if [ "$XD_SSL" = "y" ]; then
 fi
 
 # ---------------------------------------------------------------- ADMIN
-echo
-c_info "Buat akun admin pertama (password diketik tersembunyi, tidak disimpan di mana pun)"
-(cd "$DIR" && runuser -u www-data -- php artisan p:user:make --admin=1 </dev/tty)
+if [ "${XD_SKIP_ADMIN:-0}" != "1" ]; then
+    echo
+    c_info "Buat akun admin pertama (password diketik tersembunyi, tidak disimpan di mana pun)"
+    (cd "$DIR" && runuser -u www-data -- php artisan p:user:make --admin=1 </dev/tty)
+fi
 
 echo
 c_ok "XD Panel terpasang: $(grep '^APP_URL=' "$DIR/.env" | cut -d= -f2)"

@@ -18,7 +18,7 @@ c_info() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
 c_err() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; }
 ask() {
     local __var="$1" __q="$2" __def="${3:-}" __ans
-    if [ -n "${!__var:-}" ]; then return; fi
+    if [ -n "${!__var+x}" ]; then return; fi # sudah di-set lewat env (boleh kosong) = tidak ditanya
     read -r -p "$__q${__def:+ [$__def]}: " __ans </dev/tty || true
     printf -v "$__var" '%s' "${__ans:-$__def}"
 }

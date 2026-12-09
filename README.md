@@ -34,6 +34,22 @@ custom domain dengan SSL otomatis, dan egg siap pakai.
 Panel dan Wings **boleh** satu VPS. Tapi **custom domain** butuh port 80/443 di node, jadi kalau mau fitur itu,
 taruh panel di VPS lain (atau node tanpa nginx panel).
 
+## Instal cepat untuk TEST (panel + Wings, 1 VPS, tanpa setting)
+
+Cocok untuk coba-coba. Tidak ada pertanyaan sama sekali, tinggal tunggu (~10-20 menit):
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/test.sh)
+```
+
+Hasilnya:
+- Panel di `http://IP_VPS` (tanpa SSL), Wings di `http://IP_VPS:8080`, SFTP port `2022`.
+- Location `local` + node `Node-1` sudah dibuat dan tersambung, allocation port `25565-25600` dan `30000-30050`.
+- Akun admin `admin` dengan **password acak yang ditampilkan sekali** di akhir (tidak disimpan di file/log).
+  Ganti password setelah login.
+
+Tinggal buka panel, login, lalu buat server. Untuk produksi pakai installer biasa di bawah (domain + SSL).
+
 ## Instal panel (1 baris)
 
 Login sebagai root di VPS panel, lalu:
@@ -92,6 +108,18 @@ Setelah mengubah `.env`: `cd /var/www/xdpanel && php artisan config:clear`.
 2. Di DNS provider, tambah record **A** ke IP node dan **TXT** `_xdpanel.<domain>` sesuai yang ditampilkan.
    Kalau pakai Cloudflare: **DNS only** (awan abu-abu).
 3. Klik **Check DNS**. Setelah terverifikasi, SSL terbit otomatis dalam Â±1-2 menit â†’ status **Active**.
+
+## Uninstall total
+
+Menghapus panel, database, Wings, **semua server game**, agen custom domain, dan semua paket yang dipasang
+installer (PHP, MariaDB, Nginx, Redis, Node, Composer, Certbot, Docker, Caddy, swap). Website/database/container
+lain di VPS yang sama ikut hilang.
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main/install/uninstall.sh)
+```
+
+Skrip minta konfirmasi (ketik `HAPUS`). Tanpa konfirmasi: `XD_YES=1 bash <(curl -fsSL ...uninstall.sh)`.
 
 ## Perintah berguna
 
