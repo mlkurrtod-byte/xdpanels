@@ -8,6 +8,7 @@ export interface SiteSettings {
         tagline: string;
         logo: string;
         logoMark: string;
+        defaultAvatar?: string | null;
     };
 }
 

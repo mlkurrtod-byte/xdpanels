@@ -15,7 +15,7 @@
         @section('user-data')
             @if(!is_null(Auth::user()))
                 <script>
-                    window.PterodactylUser = {!! json_encode(Auth::user()->toVueObject()) !!};
+                    window.PterodactylUser = {!! json_encode(array_merge(Auth::user()->toVueObject(), ['avatar_url' => app(\Pterodactyl\XDPanel\Services\AvatarService::class)->url(Auth::user())])) !!};
                 </script>
             @endif
             @if(!empty($siteConfiguration))

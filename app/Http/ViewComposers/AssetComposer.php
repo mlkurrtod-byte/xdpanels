@@ -29,6 +29,7 @@ class AssetComposer
                 'tagline' => config('xdpanel.tagline'),
                 'logo' => config('xdpanel.logo'),
                 'logoMark' => config('xdpanel.logo_mark'),
+                'defaultAvatar' => config('xdpanel.default_avatar'),
             ],
         ]);
     }

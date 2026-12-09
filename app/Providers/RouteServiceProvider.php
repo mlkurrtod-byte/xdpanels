@@ -40,6 +40,11 @@ class RouteServiceProvider extends ServiceProvider
                 // XD Panel: public landing & plans (no login required)
                 Route::group([], base_path('routes/xdpanel.php'));
 
+                // XD Panel: foto profil (butuh login). Didaftarkan sebelum base.php karena
+                // base.php punya route catch-all untuk SPA React.
+                Route::middleware(['auth', 'auth.session', RequireTwoFactorAuthentication::class])
+                    ->group(base_path('routes/xdpanel-web.php'));
+
                 Route::middleware(['auth.session', RequireTwoFactorAuthentication::class])
                     ->group(base_path('routes/base.php'));
 

@@ -8,6 +8,8 @@ export interface UserData {
     language: string;
     rootAdmin: boolean;
     useTotp: boolean;
+    /** XDPANEL: foto profil (null = NO PROFILE). */
+    avatarUrl: string | null;
     createdAt: Date;
     updatedAt: Date;
 }

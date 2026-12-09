@@ -24,7 +24,12 @@ return [
         '192' => '/xdpanel/brand/favicon-192.png',
     ],
 
-    'theme_color' => '#0b0a11',
+    'theme_color' => '#09090f',
+
+    // Gambar default untuk user tanpa foto profil (NO PROFILE). Kosong = ikon netral bawaan.
+    // Untuk memakai gambar resmi: taruh file di public/xdpanel/brand/ lalu isi path-nya, mis.
+    // XD_DEFAULT_AVATAR=/xdpanel/brand/no-profile.png
+    'default_avatar' => env('XD_DEFAULT_AVATAR'),
 
     // Nest yang egg-nya ditampilkan sebagai "runtime" di landing & plans,
     // dikelompokkan per judul. 'author' opsional (null = cocokkan nama saja).
