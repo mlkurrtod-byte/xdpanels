@@ -1,33 +1,44 @@
 import React from 'react';
-import { NavLink, Route, Switch } from 'react-router-dom';
-import NavigationBar from '@/components/NavigationBar';
+import { matchPath, Route, Switch } from 'react-router-dom';
 import DashboardContainer from '@/components/dashboard/DashboardContainer';
 import { NotFound } from '@/components/elements/ScreenBlock';
 import TransitionRouter from '@/TransitionRouter';
-import SubNavigation from '@/components/elements/SubNavigation';
 import { useLocation } from 'react-router';
 import Spinner from '@/components/elements/Spinner';
 import routes from '@/routers/routes';
+import AppShell, { ShellTitle } from '@/components/layout/AppShell';
+
+const accountPath = (path: string) => `/account/${path}`.replace('//', '/');
 
 export default () => {
     const location = useLocation();
 
+    const current = routes.account.find((route) =>
+        matchPath(location.pathname, { path: accountPath(route.path), exact: route.exact })
+    );
+
+    const header = location.pathname.startsWith('/account') ? (
+        <ShellTitle title={current?.name || 'Akun'} caption={'Akun'} />
+    ) : (
+        <ShellTitle title={'Dashboard'} caption={'Server yang bisa kamu akses'} />
+    );
+
     return (
-        <>
-            <NavigationBar />
-            {location.pathname.startsWith('/account') && (
-                <SubNavigation>
-                    <div>
-                        {routes.account
-                            .filter((route) => !!route.name)
-                            .map(({ path, name, exact = false }) => (
-                                <NavLink key={path} to={`/account/${path}`.replace('//', '/')} exact={exact}>
-                                    {name}
-                                </NavLink>
-                            ))}
-                    </div>
-                </SubNavigation>
-            )}
+        <AppShell
+            header={header}
+            section={{
+                title: 'Akun',
+                items: routes.account
+                    .filter((route) => !!route.name)
+                    .map(({ path, name, exact = false, icon }) => ({
+                        key: path,
+                        label: name!,
+                        icon,
+                        to: accountPath(path),
+                        exact,
+                    })),
+            }}
+        >
             <TransitionRouter>
                 <React.Suspense fallback={<Spinner centered />}>
                     <Switch location={location}>
@@ -35,7 +46,7 @@ export default () => {
                             <DashboardContainer />
                         </Route>
                         {routes.account.map(({ path, component: Component }) => (
-                            <Route key={path} path={`/account/${path}`.replace('//', '/')} exact>
+                            <Route key={path} path={accountPath(path)} exact>
                                 <Component />
                             </Route>
                         ))}
@@ -45,6 +56,6 @@ export default () => {
                     </Switch>
                 </React.Suspense>
             </TransitionRouter>
-        </>
+        </AppShell>
     );
 };

@@ -13,6 +13,22 @@ import AccountApiContainer from '@/components/dashboard/AccountApiContainer';
 import AccountSSHContainer from '@/components/dashboard/ssh/AccountSSHContainer';
 import ActivityLogContainer from '@/components/dashboard/activity/ActivityLogContainer';
 import ServerActivityLogContainer from '@/components/server/ServerActivityLogContainer';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+    faArchive,
+    faCalendarAlt,
+    faCog,
+    faDatabase,
+    faFolderOpen,
+    faHistory,
+    faKey,
+    faNetworkWired,
+    faPlay,
+    faTerminal,
+    faUserCircle,
+    faUsers,
+    faFingerprint,
+} from '@fortawesome/free-solid-svg-icons';
 
 // Each of the router files is already code split out appropriately — so
 // all of the items above will only be loaded in when that router is loaded.
@@ -29,6 +45,8 @@ interface RouteDefinition {
     name: string | undefined;
     component: React.ComponentType;
     exact?: boolean;
+    // XDPANEL: ikon di sidebar (hanya tampilan).
+    icon?: IconDefinition;
 }
 
 interface ServerRouteDefinition extends RouteDefinition {
@@ -47,22 +65,26 @@ export default {
         {
             path: '/',
             name: 'Akun Saya',
+            icon: faUserCircle,
             component: AccountOverviewContainer,
             exact: true,
         },
         {
             path: '/api',
             name: 'API Key',
+            icon: faKey,
             component: AccountApiContainer,
         },
         {
             path: '/ssh',
             name: 'SSH Keys',
+            icon: faFingerprint,
             component: AccountSSHContainer,
         },
         {
             path: '/activity',
             name: 'Aktivitas',
+            icon: faHistory,
             component: ActivityLogContainer,
         },
     ],
@@ -71,6 +93,7 @@ export default {
             path: '/',
             permission: null,
             name: 'Console',
+            icon: faTerminal,
             component: ServerConsole,
             exact: true,
         },
@@ -78,6 +101,7 @@ export default {
             path: '/files',
             permission: 'file.*',
             name: 'Files',
+            icon: faFolderOpen,
             component: FileManagerContainer,
         },
         {
@@ -90,12 +114,14 @@ export default {
             path: '/databases',
             permission: 'database.*',
             name: 'Databases',
+            icon: faDatabase,
             component: DatabasesContainer,
         },
         {
             path: '/schedules',
             permission: 'schedule.*',
             name: 'Schedules',
+            icon: faCalendarAlt,
             component: ScheduleContainer,
         },
         {
@@ -108,36 +134,42 @@ export default {
             path: '/users',
             permission: 'user.*',
             name: 'Users',
+            icon: faUsers,
             component: UsersContainer,
         },
         {
             path: '/backups',
             permission: 'backup.*',
             name: 'Backups',
+            icon: faArchive,
             component: BackupContainer,
         },
         {
             path: '/network',
             permission: 'allocation.*',
             name: 'Network',
+            icon: faNetworkWired,
             component: NetworkContainer,
         },
         {
             path: '/startup',
             permission: 'startup.*',
             name: 'Startup',
+            icon: faPlay,
             component: StartupContainer,
         },
         {
             path: '/settings',
             permission: ['settings.*', 'file.sftp'],
             name: 'Settings',
+            icon: faCog,
             component: SettingsContainer,
         },
         {
             path: '/activity',
             permission: 'activity.*',
             name: 'Activity',
+            icon: faHistory,
             component: ServerActivityLogContainer,
         },
     ],

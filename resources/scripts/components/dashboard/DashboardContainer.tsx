@@ -12,7 +12,7 @@ import tw from 'twin.macro';
 import useSWR from 'swr';
 import { PaginatedResult } from '@/api/http';
 import Pagination from '@/components/elements/Pagination';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/elements/button/index';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faServer } from '@fortawesome/free-solid-svg-icons';
@@ -60,19 +60,10 @@ export default () => {
 
     return (
         <PageContentBlock title={'Dashboard'} showFlashKey={'dashboard'}>
-            <div css={tw`mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4`}>
+            <div css={tw`mb-6`}>
                 <div>
-                    <p css={tw`text-xs uppercase tracking-widest text-primary-300 mb-1`}>Dashboard</p>
                     <h1 css={tw`text-2xl sm:text-3xl font-semibold text-white`}>Halo, {username} 👋</h1>
                     <p css={tw`text-sm text-neutral-400 mt-1`}>Kelola semua server kamu dari sini.</p>
-                </div>
-                <div css={tw`flex gap-2`}>
-                    <a href={'/plans'} css={tw`no-underline`}>
-                        <Button.Text css={tw`whitespace-nowrap`}>Lihat Paket</Button.Text>
-                    </a>
-                    <Link to={'/account'} css={tw`no-underline`}>
-                        <Button.Text css={tw`whitespace-nowrap`}>Akun Saya</Button.Text>
-                    </Link>
                 </div>
             </div>
             <PlanAlert />
