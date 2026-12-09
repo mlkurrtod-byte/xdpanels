@@ -40,6 +40,19 @@ return [
         'Web Hosting' => ['nests' => ['Web Hosting'], 'author' => 'eggs@xdpanel.local'],
     ],
 
+    // Custom domain per server. Trafik masuk lewat Caddy di tiap node (SSL otomatis), lihat
+    // scripts/xdpanel-domains/ dan CUSTOMIZATION.md bagian "Custom domain".
+    'domains' => [
+        // Jumlah domain per server bila admin/paket belum mengatur (0 = fitur tidak tersedia).
+        'default_limit' => (int) env('XD_DOMAIN_DEFAULT_LIMIT', 1),
+        // IP publik tujuan record A. Kosong = hasil resolve FQDN node server.
+        'proxy_ip' => env('XD_DOMAIN_PROXY_IP'),
+        // Prefix record TXT verifikasi: _xdpanel.<domain>
+        'txt_prefix' => '_xdpanel',
+        // Domain yang tidak boleh dipakai user (domain panel sendiri otomatis ikut diblokir).
+        'blocked' => array_filter(explode(',', (string) env('XD_DOMAIN_BLOCKED', ''))),
+    ],
+
     'currency' => 'IDR',
 
     // Link tujuan tombol "Pesan" di halaman paket (mis. link WhatsApp/Telegram admin).

@@ -77,6 +77,11 @@ class RouteServiceProvider extends ServiceProvider
                     ->group(base_path('routes/xdpanel-client.php'));
             });
 
+            // XD Panel: endpoint agen custom domain di node
+            Route::middleware('daemon')
+                ->prefix('/api/remote/xd')
+                ->group(base_path('routes/xdpanel-remote.php'));
+
             Route::middleware('daemon')
                 ->prefix('/api/remote')
                 ->scopeBindings()

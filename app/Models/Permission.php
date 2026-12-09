@@ -65,6 +65,12 @@ class Permission extends Model
 
     public const ACTION_ACTIVITY_READ = 'activity.read';
 
+    // XD Panel: custom domain
+    public const ACTION_DOMAIN_READ = 'domain.read';
+    public const ACTION_DOMAIN_CREATE = 'domain.create';
+    public const ACTION_DOMAIN_UPDATE = 'domain.update';
+    public const ACTION_DOMAIN_DELETE = 'domain.delete';
+
     /**
      * Should timestamps be used on this model.
      */
@@ -204,6 +210,17 @@ class Permission extends Model
             'description' => 'Permissions that control a user\'s access to the server activity logs.',
             'keys' => [
                 'read' => 'Allows a user to view the activity logs for the server.',
+            ],
+        ],
+
+        // XD Panel: custom domain
+        'domain' => [
+            'description' => 'Permissions that control a user\'s access to the custom domains of this server.',
+            'keys' => [
+                'read' => 'Allows a user to view the custom domains of this server and their DNS records.',
+                'create' => 'Allows a user to add custom domains to this server.',
+                'update' => 'Allows a user to change domain settings, run DNS checks and turn custom domains on or off.',
+                'delete' => 'Allows a user to remove custom domains from this server.',
             ],
         ],
     ];
