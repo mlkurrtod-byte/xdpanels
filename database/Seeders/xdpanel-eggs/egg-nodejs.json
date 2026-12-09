@@ -10,7 +10,11 @@
     "description": "Run any Node.js application: Discord/WhatsApp bots, APIs, web servers and automation. Installs dependencies from package.json on start.",
     "features": null,
     "docker_images": {
-        "Node.js 22": "ghcr.io/parkervcp/yolks:nodejs_22",
+        "Node.js 26 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_26",
+        "Node.js 25": "ghcr.io/parkervcp/yolks:nodejs_25",
+        "Node.js 24 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_24",
+        "Node.js 23": "ghcr.io/parkervcp/yolks:nodejs_23",
+        "Node.js 22 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_22",
         "Node.js 20": "ghcr.io/parkervcp/yolks:nodejs_20",
         "Node.js 18": "ghcr.io/parkervcp/yolks:nodejs_18"
     },

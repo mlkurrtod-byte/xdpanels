@@ -94,7 +94,12 @@ $eggs['egg-nodejs.json'] = egg(
     'NodeJS',
     'Run any Node.js application: Discord/WhatsApp bots, APIs, web servers and automation. Installs dependencies from package.json on start.',
     [
-        'Node.js 22' => 'ghcr.io/parkervcp/yolks:nodejs_22',
+        // Urutan = pilihan default di atas. Tag diverifikasi ada di ghcr (2026-12-09).
+        'Node.js 26 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_26',
+        'Node.js 25' => 'ghcr.io/parkervcp/yolks:nodejs_25',
+        'Node.js 24 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_24',
+        'Node.js 23' => 'ghcr.io/parkervcp/yolks:nodejs_23',
+        'Node.js 22 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_22',
         'Node.js 20' => 'ghcr.io/parkervcp/yolks:nodejs_20',
         'Node.js 18' => 'ghcr.io/parkervcp/yolks:nodejs_18',
     ],
@@ -148,6 +153,7 @@ $eggs['egg-python.json'] = egg(
     'Python',
     'Run any Python application: bots, APIs and scripts. Installs packages from requirements.txt on start.',
     [
+        'Python 3.14' => 'ghcr.io/parkervcp/yolks:python_3.14',
         'Python 3.13' => 'ghcr.io/parkervcp/yolks:python_3.13',
         'Python 3.12' => 'ghcr.io/parkervcp/yolks:python_3.12',
         'Python 3.11' => 'ghcr.io/parkervcp/yolks:python_3.11',
@@ -300,105 +306,6 @@ SH,
         var_('Lavalink Password', 'Password your bot uses to connect to this Lavalink node.', 'LAVALINK_PASSWORD', 'changeme-xdpanel', 'required|string|min:8|max:128'),
     ],
     $lavalinkFiles
-);
-
-// ---------------- Minecraft (masuk ke nest "Minecraft") ----------------
-// Disimpan di subfolder minecraft/ — XDPanelEggSeeder meng-import-nya ke nest Minecraft
-// bawaan, supaya semua egg Minecraft (Paper, Vanilla, Forge, ... + Purpur, Fabric) ada di satu tempat.
-$mcImages = [
-    'Java 25' => 'ghcr.io/pterodactyl/yolks:java_25',
-    'Java 21' => 'ghcr.io/pterodactyl/yolks:java_21',
-    'Java 17' => 'ghcr.io/pterodactyl/yolks:java_17',
-    'Java 11' => 'ghcr.io/pterodactyl/yolks:java_11',
-    'Java 8' => 'ghcr.io/pterodactyl/yolks:java_8',
-];
-$mcStartup = 'java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true -jar {{SERVER_JARFILE}}';
-$mcDone = ')! For help, type ';
-$mcFeatures = ['eula', 'java_version', 'pid_limit'];
-$mcFiles = json_encode([
-    'server.properties' => [
-        'parser' => 'properties',
-        'find' => [
-            'server-ip' => '0.0.0.0',
-            'server-port' => '{{server.build.default.port}}',
-            'query.port' => '{{server.build.default.port}}',
-        ],
-    ],
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-$mcJarVar = var_('Server Jar File', 'The name of the server jarfile to run the server with.', 'SERVER_JARFILE', 'server.jar', 'required|regex:/^([\w\d._-]+)(\.jar)$/');
-$mcPrelude = <<<'SH'
-#!/bin/bash
-# XD Panel installer
-apt-get update -qq > /dev/null && apt-get install -y -qq curl jq ca-certificates > /dev/null
-mkdir -p /mnt/server
-cd /mnt/server || exit 1
-
-SH;
-$mcPostlude = <<<'SH'
-
-if [ ! -f server.properties ]; then
-    printf 'server-ip=0.0.0.0\nserver-port=25565\nquery.port=25565\n' > server.properties
-fi
-echo "Install complete"
-SH;
-
-$eggs['minecraft/egg-purpur.json'] = egg(
-    'Purpur',
-    'Purpur is a drop-in replacement for Paper with extra configuration and gameplay features. Supports Bukkit/Spigot/Paper plugins.',
-    $mcImages,
-    $mcStartup,
-    $mcDone,
-    $mcPrelude . <<<'SH'
-if [ -z "${MINECRAFT_VERSION}" ] || [ "${MINECRAFT_VERSION}" == "latest" ]; then
-    MINECRAFT_VERSION=$(curl -fsSL https://api.purpurmc.org/v2/purpur | jq -r '.versions[-1]')
-fi
-BUILD="${BUILD_NUMBER:-latest}"
-echo "Downloading Purpur ${MINECRAFT_VERSION} build ${BUILD}"
-if ! curl -fsSL -o "${SERVER_JARFILE}" "https://api.purpurmc.org/v2/purpur/${MINECRAFT_VERSION}/${BUILD}/download"; then
-    echo "Download failed: version ${MINECRAFT_VERSION} / build ${BUILD} not found"
-    exit 1
-fi
-SH . $mcPostlude,
-    [
-        var_('Minecraft Version', 'Minecraft version to install (e.g. 1.21.4) or "latest".', 'MINECRAFT_VERSION', 'latest', 'nullable|string|max:20'),
-        $mcJarVar,
-        var_('Build Number', 'Purpur build to download, or "latest".', 'BUILD_NUMBER', 'latest', 'required|string|max:20'),
-    ],
-    $mcFiles,
-    'stop',
-    $mcFeatures
-);
-
-$eggs['minecraft/egg-fabric.json'] = egg(
-    'Fabric',
-    'Lightweight modding toolchain for Minecraft. Installs the official Fabric server launcher; Fabric mods go in the mods/ folder.',
-    $mcImages,
-    $mcStartup,
-    $mcDone,
-    $mcPrelude . <<<'SH'
-META=https://meta.fabricmc.net/v2/versions
-if [ -z "${MINECRAFT_VERSION}" ] || [ "${MINECRAFT_VERSION}" == "latest" ]; then
-    MINECRAFT_VERSION=$(curl -fsSL "${META}/game" | jq -r '[.[] | select(.stable)][0].version')
-fi
-if [ -z "${FABRIC_LOADER}" ] || [ "${FABRIC_LOADER}" == "latest" ]; then
-    FABRIC_LOADER=$(curl -fsSL "${META}/loader" | jq -r '[.[] | select(.stable)][0].version')
-fi
-INSTALLER_VERSION=$(curl -fsSL "${META}/installer" | jq -r '[.[] | select(.stable)][0].version')
-echo "Downloading Fabric server: Minecraft ${MINECRAFT_VERSION}, loader ${FABRIC_LOADER}, installer ${INSTALLER_VERSION}"
-if ! curl -fsSL -o "${SERVER_JARFILE}" "${META}/loader/${MINECRAFT_VERSION}/${FABRIC_LOADER}/${INSTALLER_VERSION}/server/jar"; then
-    echo "Download failed: check Minecraft version / loader version"
-    exit 1
-fi
-mkdir -p mods
-SH . $mcPostlude,
-    [
-        var_('Minecraft Version', 'Minecraft version to install (e.g. 1.21.4) or "latest" (latest stable).', 'MINECRAFT_VERSION', 'latest', 'nullable|string|max:20'),
-        $mcJarVar,
-        var_('Fabric Loader Version', 'Fabric loader version, or "latest" (latest stable).', 'FABRIC_LOADER', 'latest', 'required|string|max:20'),
-    ],
-    $mcFiles,
-    'stop',
-    $mcFeatures
 );
 
 foreach ($eggs as $file => $data) {
