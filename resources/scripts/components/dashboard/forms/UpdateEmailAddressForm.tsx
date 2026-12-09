@@ -15,8 +15,8 @@ interface Values {
 }
 
 const schema = Yup.object().shape({
-    email: Yup.string().email('Format email tidak valid.').required('Masukkan email.'),
-    password: Yup.string().required('Masukkan password akun untuk konfirmasi.'),
+    email: Yup.string().email().required(),
+    password: Yup.string().required('You must provide your current account password.'),
 });
 
 export default () => {
@@ -33,14 +33,14 @@ export default () => {
                 addFlash({
                     type: 'success',
                     key: 'account:email',
-                    message: 'Email berhasil diperbarui.',
+                    message: 'Your primary email has been updated.',
                 })
             )
             .catch((error) =>
                 addFlash({
                     type: 'error',
                     key: 'account:email',
-                    title: 'Gagal',
+                    title: 'Error',
                     message: httpErrorToHuman(error),
                 })
             )
@@ -62,11 +62,11 @@ export default () => {
                                 id={'confirm_password'}
                                 type={'password'}
                                 name={'password'}
-                                label={'Password akun (konfirmasi)'}
+                                label={'Confirm Password'}
                             />
                         </div>
                         <div css={tw`mt-6`}>
-                            <Button disabled={isSubmitting || !isValid}>Simpan email</Button>
+                            <Button disabled={isSubmitting || !isValid}>Update Email</Button>
                         </div>
                     </Form>
                 </React.Fragment>
