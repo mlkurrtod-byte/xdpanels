@@ -102,6 +102,27 @@ php artisan db:seed --class="Database\Seeders\XDPanelEggSeeder" --force
 - Semua egg mendukung git clone opsional (`GIT_ADDRESS`, `BRANCH`, `AUTO_UPDATE`) dan membuat app contoh yang listen di `SERVER_PORT`.
 - Install & start egg baru bisa dites setelah ada node Wings (Linux + Docker).
 
+## 5b. Website publik & paket (Rupiah)
+
+| URL | Isi | File |
+|---|---|---|
+| `/` | Landing page publik (tanpa login) | `resources/views/xdpanel/site/landing.blade.php` |
+| `/plans` | Katalog paket + tabel perbandingan | `resources/views/xdpanel/site/plans.blade.php` |
+| `/dashboard` | Dashboard customer (React) — dulu di `/` | `resources/scripts/components/dashboard/*` |
+
+- Layout, navbar, footer publik: `resources/views/xdpanel/site/layout.blade.php`; kartu paket: `partials/plan-card.blade.php`.
+- CSS publik: `public/xdpanel/site.css` (pakai token `--xd-*`, cukup refresh).
+- Route publik: `routes/xdpanel.php`, controller `app/XDPanel/Http/Controllers/SiteController.php`.
+- Data paket ada di tabel **`platform_plans`** (harga Rupiah per bulan, RAM/disk dalam MB, CPU dalam % — 100 = 1 vCPU).
+  Ubah nilai awal di `database/Seeders/XDPanelPlanSeeder.php` lalu:
+  ```powershell
+  php artisan db:seed --class="Database\Seeders\XDPanelPlanSeeder" --force
+  ```
+  Kolom `features` (JSON array teks) untuk baris fitur tambahan, `featured` untuk badge "Rekomendasi", `is_active` untuk menyembunyikan paket.
+- Tombol pesan: isi `XD_ORDER_URL` di `.env` (mis. link WhatsApp admin). Kalau kosong tombol tampil "Segera hadir"
+  karena sistem order otomatis belum dibuat.
+- Statistik di landing hanya dari database; item bernilai 0 disembunyikan.
+
 ## 6. Build
 
 ```powershell
@@ -131,6 +152,9 @@ File inti yang diubah XD (titik rawan konflik):
 - `resources/scripts/assets/css/GlobalStylesheet.ts`
 - `resources/scripts/components/NavigationBar.tsx`, `auth/LoginFormContainer.tsx`, `dashboard/DashboardContainer.tsx`
 - `resources/scripts/components/elements/{Input,Label,GreyRowBox,ContentBox,TitledGreyBox,SubNavigation,PageContentBlock}.tsx`
+- `routes/base.php` (dashboard `/` → `/dashboard`), `app/Providers/RouteServiceProvider.php` (daftar `routes/xdpanel.php`)
+- `app/Http/Controllers/Auth/AbstractLoginController.php` (redirect setelah login → `/dashboard`)
+- `resources/scripts/routers/DashboardRouter.tsx`, `auth/LoginContainer.tsx`, `auth/LoginCheckpointContainer.tsx`, `auth/ResetPasswordContainer.tsx`
 
 Semua file lain milik XD ada di folder terpisah (`xdpanel/`, `XDPanel/`, `xdpanel-eggs/`) sehingga tidak bentrok.
 Setelah merge: `composer install`, `yarn install`, `php artisan migrate --force`, build ulang, tes manual.
