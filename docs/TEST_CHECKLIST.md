@@ -1,0 +1,70 @@
+# XD Panel — Checklist Tes
+
+Status: ✅ lulus · ❌ gagal · ⏳ belum dites · 🚫 tidak bisa dites di lokal Windows (butuh Wings/VPS)
+
+Lingkungan lokal: Windows, PHP 8.3 `php -S`, MariaDB, `QUEUE_CONNECTION=sync`, **tanpa Wings/Docker/Redis/cron**.
+Tanggal tes terakhir: 2026-12-09.
+
+## A. Auth & akun
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Login (tanpa reCAPTCHA) | ✅ | `POST /auth/login` → 200 `complete:true`, redirect `/dashboard` |
+| Registrasi | — | Tidak ada di Pterodactyl (user dibuat admin). Belum dibuat. |
+| Logout | ❌ | 500 — **data**, bukan kode: username demo `1` tidak lolos validasi model saat remember-token disimpan |
+| 2FA setup | ❌ / ✅ | Akun `1`: 500 (sebab sama). Service yang sama untuk user `budi`: OK (otpauth URL & secret tersimpan) |
+| Ganti email / password | ❌ | Akun `1` terblokir sebab sama; perlu dites ulang setelah username demo diganti |
+| Lupa password | ⏳ | `MAIL_MAILER=log` — cek isi email di `storage/logs` |
+| API key akun (buat/hapus) | ✅ | 200 / 204 |
+
+## B. Landing & Plans
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Landing, /plans, CTA, link dashboard | ✅ | Dicek di browser desktop & mobile |
+| /admin/plans tambah | ✅ | "Paket XD Test berhasil dibuat." |
+| Validasi (slug ganda, slug salah, harga negatif, RAM < 128) | ✅ | Pesan error muncul, data tidak tersimpan |
+| Edit | ✅ | Harga 15.000 tampil `Rp15.000` di /plans |
+| Nonaktif → hilang dari /plans; aktif → muncul lagi | ✅ | |
+| Urutan naik/turun | ✅ | Urutan di admin = urutan di website; arah tak valid → 404 |
+| Hapus (dengan konfirmasi SweetAlert) | ✅ | |
+
+## C. Admin
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Location create (modal) | ✅ | Sebelumnya **rusak**: modal tertutup backdrop, tombol tak bisa diklik. Sudah diperbaiki. |
+| Node create | ✅ | FQDN harus bisa di-resolve (dipakai `127.0.0.1`) |
+| Allocation create | ✅ | 11 port |
+| User create | ✅ | `budi` |
+| Mount create | ✅ | |
+| Database host create | ✅ | Koneksi ke MariaDB diuji oleh service |
+| Nests/Eggs (lihat, import modal, script editor) | ✅ | Tampilan; egg Minecraft bawaan + Purpur/Fabric ada |
+| Server create dari admin | 🚫 | Butuh Wings (panel memanggil daemon saat create) |
+| Server edit build/startup (tampilan) | ✅ | Pakai record server demo |
+| Suspend / reinstall / delete server | 🚫 | Memanggil Wings |
+| Settings simpan | ⏳ | Lokal `APP_ENVIRONMENT_ONLY=true` → settings dibaca dari `.env` |
+
+## D. Sisi user (server demo `d8910f62`)
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Database: buat dari panel | ✅ | DB `s1_mcdata` benar-benar dibuat di MariaDB |
+| Schedule: buat, tambah task, edit, hapus | ✅ | 200/200/200/204 |
+| Subuser: tambah, daftar, hapus | ✅ | 200/1/204 |
+| Startup variable | ✅ | `MINECRAFT_VERSION` → `1.21.4` |
+| Rename server | ✅ | 204 |
+| Network (daftar allocation) | ✅ | |
+| Activity log | ✅ | 7 entri |
+| Console websocket, power, file manager, backup, resource | 🚫 | 504 "Could not establish a connection" — benar, Wings tidak ada |
+| Create server dari plan (order) | — | Alur order belum dibuat |
+
+## E. Teknis
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| `tsc --noEmit` | ✅ | exit 0 |
+| Build produksi (webpack) | ✅ | "compiled successfully"; `yarn build:production` gagal di Windows karena `find` (lihat CUSTOMIZATION.md) |
+| Responsive admin (390px) | ✅ | `scrollWidth == innerWidth` di 6 halaman; tabel scroll di dalam kartu |
+| Responsive user (390px) | ✅ | dashboard & console |
+| `migrate:fresh --seed` | ⏳ | Merusak data lokal — jalankan di DB terpisah / VPS |
+| `php artisan test` | ⏳ | Perlu `.env.testing` + DB test |
+| Queue worker & cron | 🚫 | Lokal pakai `sync`; dites di VPS |
+
+## F. Wings
+🚫 Semua — dites di VPS (Tahap 3).

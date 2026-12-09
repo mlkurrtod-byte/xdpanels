@@ -31,6 +31,34 @@ Token dipakai di dua tempat secara otomatis:
 1. **Frontend React** — `tailwind.config.js` membaca file ini saat build → perlu `build` ulang.
 2. **Admin & Blade** — `resources/views/xdpanel/head.blade.php` mengubahnya jadi CSS variables `--xd-*` → cukup refresh.
 
+### Tema admin (`public/xdpanel/admin.css`)
+
+Tiga lapis, jangan menambal per halaman:
+
+1. `tokens.json` → variabel `--xd-*` (warna merek).
+2. Blok `:root` di atas `admin.css` → variabel peran `--xa-*`: permukaan (`--xa-surface`, `--xa-field`),
+   teks (`--xa-text`, `--xa-text-soft` untuk label, `--xa-text-muted` untuk helper text, `--xa-placeholder`),
+   status, radius, jarak, tinggi kontrol. **Ubah kontras/kepadatan di sini.**
+3. Bagian komponen (box, tabel, form, tombol, modal, select2, tooltip, SweetAlert, Ace editor, responsive)
+   hanya memakai `var(--xa-*)`.
+
+Aturan tombol admin: aksi utama (`btn-primary`/`btn-success`) ungu, sekunder (`btn-default`) bergaris,
+berbahaya (`btn-danger`) merah. Konfirmasi hapus: tambahkan `data-xd-confirm="pesan"` di `<form>`
+(ditangani `public/xdpanel/admin.js`).
+
+Catatan penting: jangan beri `position` + `z-index` pada `.content-wrapper` atau `backdrop-filter` pada `.box` —
+keduanya membuat stacking context sehingga modal Bootstrap tertutup backdrop (bug lama modal "Create Location").
+
+### Tema user (React)
+
+Komponen dasar yang sudah disesuaikan: `elements/Button.tsx` (tombol lama), `elements/button/style.module.css`
+(tombol baru: primary gradien, secondary bergaris, danger merah), `elements/Modal.tsx`, `Select.tsx`, `Switch.tsx`,
+`Input.tsx`, `Label.tsx`, kartu (`GreyRowBox`, `ContentBox`, `TitledGreyBox`), `server/console/style.module.css`
+(kartu statistik & terminal). Warna lain otomatis ikut karena skala `gray`/`neutral`/`blue`/`primary` Tailwind
+sudah dipetakan ke token XD.
+
+Screenshot sebelum/sesudah: `docs/ui-review/before/` dan `docs/ui-review/after/`.
+
 Font Inter disajikan dari `public/xdpanel/fonts/`. Ganti font: taruh file `.woff2` baru di sana,
 ubah `@font-face` di `head.blade.php`, dan nama font di `tokens.json`.
 
@@ -121,7 +149,12 @@ Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `ru
 - CSS publik: `public/xdpanel/site.css` (pakai token `--xd-*`, cukup refresh).
 - Route publik: `routes/xdpanel.php`, controller `app/XDPanel/Http/Controllers/SiteController.php`.
 - Data paket ada di tabel **`platform_plans`** (harga Rupiah per bulan, RAM/disk dalam MB, CPU dalam % — 100 = 1 vCPU).
-  Ubah nilai awal di `database/Seeders/XDPanelPlanSeeder.php` lalu:
+  **Kelola dari panel: Admin → Plans (`/admin/plans`)** — tambah, edit, hapus, naik/turun urutan,
+  aktif/nonaktif (paket nonaktif disembunyikan dari website). File: `routes/xdpanel-admin.php`,
+  `app/XDPanel/Http/Controllers/Admin/PlanController.php`, `app/XDPanel/Http/Requests/PlanFormRequest.php`,
+  `resources/views/admin/xdpanel/plans/`.
+  Nilai awal (untuk instalasi baru) ada di `database/Seeders/XDPanelPlanSeeder.php`; menjalankannya lagi
+  akan menimpa paket dengan slug yang sama:
   ```powershell
   php artisan db:seed --class="Database\Seeders\XDPanelPlanSeeder" --force
   ```
@@ -159,7 +192,9 @@ File inti yang diubah XD (titik rawan konflik):
 - `resources/scripts/assets/css/GlobalStylesheet.ts`
 - `resources/scripts/components/NavigationBar.tsx`, `auth/LoginFormContainer.tsx`, `dashboard/DashboardContainer.tsx`
 - `resources/scripts/components/elements/{Input,Label,GreyRowBox,ContentBox,TitledGreyBox,SubNavigation,PageContentBlock}.tsx`
-- `routes/base.php` (dashboard `/` → `/dashboard`), `app/Providers/RouteServiceProvider.php` (daftar `routes/xdpanel.php`)
+- `routes/base.php` (dashboard `/` → `/dashboard`), `app/Providers/RouteServiceProvider.php` (daftar `routes/xdpanel.php` & `routes/xdpanel-admin.php`)
+- `resources/views/layouts/admin.blade.php` (menu Plans, `admin.js`), komponen React `elements/{Button,Modal,Select,Switch}.tsx`,
+  `elements/button/style.module.css`, `server/console/{StatBlock.tsx,style.module.css}`
 - `app/Http/Controllers/Auth/AbstractLoginController.php` (redirect setelah login → `/dashboard`)
 - `resources/scripts/routers/DashboardRouter.tsx`, `auth/LoginContainer.tsx`, `auth/LoginCheckpointContainer.tsx`, `auth/ResetPasswordContainer.tsx`
 - **reCAPTCHA dihapus total:** `routes/auth.php`, `app/Http/Kernel.php`, `app/Providers/SettingsServiceProvider.php`,
