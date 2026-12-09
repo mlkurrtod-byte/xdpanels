@@ -150,8 +150,13 @@ supaya merge dari upstream tidak konflik.
 
 **Logo runtime** (`public/xdpanel/runtimes/*.svg`): Node.js, Bun, Python, Go dari [Simple Icons](https://simpleicons.org)
 (lisensi CC0); Lavalink memakai ikon musik Font Awesome Free (CC BY 4.0, sudah dipakai di panel). Pemetaan nama egg →
-file + warna ada di `resources/views/xdpanel/site/partials/runtime-mark.blade.php`. Runtime baru tanpa file SVG
-otomatis tampil sebagai 2 huruf. SVG harus hanya berisi `<path>` (tanpa script) karena dicetak inline.
+file + warna ada di **dua tempat** yang harus sama:
+- Website publik: `resources/views/xdpanel/site/partials/runtime-mark.blade.php` (SVG dicetak inline).
+- Panel React: `resources/scripts/components/elements/RuntimeIcon.tsx` (logo lewat CSS mask), dipakai di daftar server
+  dashboard dan header console. Nama egg diambil dari API bawaan `?include=egg` (tanpa ubah backend).
+
+Gaya: tile berwarna brand + logo warna kontras (mis. Python biru + kuning, Node hijau + putih) supaya jelas di tema gelap.
+Runtime tanpa file SVG tampil sebagai 2 huruf (website) / ikon server (panel). SVG harus hanya berisi `<path>` (tanpa script).
 
 Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `runtime_groups`.
 

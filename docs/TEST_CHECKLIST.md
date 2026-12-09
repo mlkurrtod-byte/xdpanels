@@ -107,6 +107,9 @@ Tanggal tes terakhir: 2026-12-09.
 | Header + empty state baru: Files, Databases, Schedules, Backups, Users, Network, Startup, Settings, Activity | ✅ | Screenshot desktop 1440px |
 | Tanpa overflow 390px di halaman di atas | ✅ | `scrollWidth == 390` |
 | Install/start egg baru sungguhan | 🚫 | Butuh Wings |
+| Logo runtime terbaca jelas (bukan 15px) | ✅ | SVG 25.5px di tile 46px (sebelumnya 15px karena padding) |
+| Logo runtime di dashboard & header console | ✅ | demo-bot-wa = Node, demo-bun-app = Bun; `/api/client?include=egg` mengembalikan nama egg |
+| Tanpa overflow 390px (console, dashboard, plans) | ✅ | `scrollWidth == 390` |
 
 ## E. Teknis
 | Item | Status | Bukti / catatan |
