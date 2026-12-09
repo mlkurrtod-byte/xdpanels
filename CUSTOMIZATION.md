@@ -102,6 +102,13 @@ php artisan db:seed --class="Database\Seeders\XDPanelEggSeeder" --force
 - Semua egg mendukung git clone opsional (`GIT_ADDRESS`, `BRANCH`, `AUTO_UPDATE`) dan membuat app contoh yang listen di `SERVER_PORT`.
 - Install & start egg baru bisa dites setelah ada node Wings (Linux + Docker).
 
+**Minecraft:** seeder yang sama menambahkan **Purpur** dan **Fabric** (file di `xdpanel-eggs/minecraft/`) ke nest
+**Minecraft** bawaan, di samping Paper, Vanilla, Forge, Sponge, BungeeCord. Image `ghcr.io/pterodactyl/yolks:java_8…25`,
+fitur `eula`/`java_version`/`pid_limit` aktif (user bisa setuju EULA & ganti Java dari panel). Versi `latest` diambil dari
+API resmi (`api.purpurmc.org`, `meta.fabricmc.net`).
+
+Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `runtime_groups`.
+
 ## 5b. Website publik & paket (Rupiah)
 
 | URL | Isi | File |
@@ -155,11 +162,20 @@ File inti yang diubah XD (titik rawan konflik):
 - `routes/base.php` (dashboard `/` → `/dashboard`), `app/Providers/RouteServiceProvider.php` (daftar `routes/xdpanel.php`)
 - `app/Http/Controllers/Auth/AbstractLoginController.php` (redirect setelah login → `/dashboard`)
 - `resources/scripts/routers/DashboardRouter.tsx`, `auth/LoginContainer.tsx`, `auth/LoginCheckpointContainer.tsx`, `auth/ResetPasswordContainer.tsx`
+- **reCAPTCHA dihapus total:** `routes/auth.php`, `app/Http/Kernel.php`, `app/Providers/SettingsServiceProvider.php`,
+  `Admin/Settings/AdvancedController.php` + `AdvancedSettingsFormRequest.php` + view `admin/settings/advanced.blade.php`,
+  `auth/ForgotPasswordContainer.tsx`, `api/auth/{login,requestPasswordResetEmail}.ts`; file `VerifyReCaptcha.php`,
+  `config/recaptcha.php` dan paket npm `reaptcha` dihapus. Saat merge upstream, buang lagi perubahan reCAPTCHA yang masuk.
+- Teks branding: `config/{app,mail}.php` (default nama "XD Panel"), `resources/lang/en/strings.php`,
+  `app/Notifications/MailTested.php`, `admin/settings/*`, `admin/nests/*`, `admin/servers/index.blade.php`,
+  `server/console/Console.tsx` (prompt `container@xdpanel~`)
 
 Semua file lain milik XD ada di folder terpisah (`xdpanel/`, `XDPanel/`, `xdpanel-eggs/`) sehingga tidak bentrok.
 Setelah merge: `composer install`, `yarn install`, `php artisan migrate --force`, build ulang, tes manual.
 
 ## 8. Lisensi
 
-`LICENSE.md` dan copyright Pterodactyl Software **tidak boleh dihapus** (syarat MIT). Footer admin & halaman user
-tetap menyebut "Powered by Pterodactyl".
+`LICENSE.md` dan copyright Pterodactyl Software **tidak boleh dihapus** (syarat MIT) — file itu tetap ikut di repo.
+Tulisan "Powered by Pterodactyl" di UI sudah dihapus (MIT tidak mewajibkan atribusi di tampilan). Namespace PHP
+`Pterodactyl\`, key config `pterodactyl.*` dan env `PTERODACTYL_*` sengaja tidak diganti: tidak terlihat user dan
+mengganti semuanya akan merusak jalur upgrade dari upstream.
