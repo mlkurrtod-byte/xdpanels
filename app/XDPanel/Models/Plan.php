@@ -1,0 +1,85 @@
+<?php
+
+namespace Pterodactyl\XDPanel\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * XD Panel hosting plan.
+ *
+ * @property int $id
+ * @property string $slug
+ * @property string $name
+ * @property string|null $tagline
+ * @property int $price
+ * @property string $billing_period
+ * @property int $memory
+ * @property int $cpu
+ * @property int $disk
+ * @property int $swap
+ * @property int $io
+ * @property int $databases
+ * @property int $backups
+ * @property int $allocations
+ * @property array|null $features
+ * @property bool $featured
+ * @property bool $is_active
+ * @property int $sort
+ */
+class Plan extends Model
+{
+    protected $table = 'platform_plans';
+
+    protected $guarded = ['id', 'created_at', 'updated_at'];
+
+    protected $casts = [
+        'price' => 'integer',
+        'memory' => 'integer',
+        'cpu' => 'integer',
+        'disk' => 'integer',
+        'swap' => 'integer',
+        'io' => 'integer',
+        'databases' => 'integer',
+        'backups' => 'integer',
+        'allocations' => 'integer',
+        'features' => 'array',
+        'featured' => 'boolean',
+        'is_active' => 'boolean',
+        'sort' => 'integer',
+    ];
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->orderBy('sort')->orderBy('price');
+    }
+
+    public function formattedPrice(): string
+    {
+        return 'Rp' . number_format($this->price, 0, ',', '.');
+    }
+
+    public function periodLabel(): string
+    {
+        return match ($this->billing_period) {
+            'monthly' => '/bulan',
+            'quarterly' => '/3 bulan',
+            'yearly' => '/tahun',
+            default => '/' . $this->billing_period,
+        };
+    }
+
+    public static function formatSize(int $mb): string
+    {
+        return $mb >= 1024
+            ? rtrim(rtrim(number_format($mb / 1024, 1, ',', '.'), '0'), ',') . ' GB'
+            : $mb . ' MB';
+    }
+
+    public function cpuLabel(): string
+    {
+        $cores = $this->cpu / 100;
+
+        return rtrim(rtrim(number_format($cores, 2, ',', '.'), '0'), ',') . ' vCPU';
+    }
+}
