@@ -52,7 +52,7 @@ keduanya membuat stacking context sehingga modal Bootstrap tertutup backdrop (bu
 ### Tema user (React)
 
 Komponen dasar yang sudah disesuaikan: `elements/Button.tsx` (tombol lama), `elements/button/style.module.css`
-(tombol baru: primary gradien, secondary bergaris, danger merah), `elements/Modal.tsx`, `Select.tsx`, `Switch.tsx`,
+(tombol baru: primary ungu solid, secondary bergaris, danger merah), `elements/Modal.tsx`, `Select.tsx`, `Switch.tsx`,
 `Input.tsx`, `Label.tsx`, kartu (`GreyRowBox`, `ContentBox`, `TitledGreyBox`), `server/console/style.module.css`
 (kartu statistik & terminal). Warna lain otomatis ikut karena skala `gray`/`neutral`/`blue`/`primary` Tailwind
 sudah dipetakan ke token XD.
@@ -69,13 +69,17 @@ ubah `@font-face` di `head.blade.php`, dan nama font di `tokens.json`.
 |---|---|
 | `components/App.tsx` | Router utama (`/auth`, `/server/:id`, dashboard) |
 | `routers/routes.ts` | Daftar menu akun & menu server (Console, Files, dst.) |
-| `components/NavigationBar.tsx` | Navbar atas (logo XD, ikon menu) |
+| `components/layout/AppShell.tsx` | **XD**: kerangka halaman — sidebar kiri (satu-satunya navigasi), drawer di mobile, top bar (cari, avatar, logout) |
+| `routers/DashboardRouter.tsx` / `ServerRouter.tsx` | Mengisi bagian sidebar "Akun" / "Server" (menu server difilter permission) |
+| `components/server/ServerStatusBadge.tsx` | Badge status server (running/offline/suspended/installing) |
+| `components/Avatar.tsx` | Foto profil + placeholder NO PROFILE |
+| `components/dashboard/account/AvatarUploader.tsx` | Upload/ganti/hapus foto profil di Akun Saya |
 | `components/auth/LoginFormContainer.tsx` | Kartu login/lupa password/reset |
 | `components/dashboard/DashboardContainer.tsx` | Halaman dashboard (daftar server) |
 | `components/dashboard/ServerRow.tsx` | Baris server di dashboard |
 | `components/server/**` | Halaman console, files, databases, schedules, backups, network, startup, settings |
-| `components/elements/**` | Komponen dasar: Button, Input, Label, Dialog, GreyRowBox (kartu), TitledGreyBox, SubNavigation, PageContentBlock |
-| `assets/css/GlobalStylesheet.ts` | Style global (background gradien, `.xd-glass`, scrollbar) |
+| `components/elements/**` | Komponen dasar: Button, Input, Label, Dialog, GreyRowBox (kartu), TitledGreyBox, PageContentBlock |
+| `assets/css/GlobalStylesheet.ts` | Style global (latar solid, `.xd-glass` = kartu solid, scrollbar) |
 | `state/settings.ts` | Tipe `SiteConfiguration` (termasuk `brand`) |
 
 ### Blade
@@ -92,12 +96,16 @@ ubah `@font-face` di `head.blade.php`, dan nama font di `tokens.json`.
 | File | Fungsi |
 |---|---|
 | `public/themes/pterodactyl/**` | AdminLTE, Bootstrap 3, jQuery bawaan (**jangan diedit**) |
-| `public/xdpanel/admin.css` | **XD**: tema admin ungu glass (override, dimuat terakhir) |
+| `public/xdpanel/admin.css` | **XD**: tema admin gelap solid + aksen ungu (override, dimuat terakhir) |
+| `public/xdpanel/no-profile.svg` | Gambar default NO PROFILE (dipakai admin) |
 
 ### Backend kecil milik XD
 | File | Fungsi |
 |---|---|
-| `config/xdpanel.php` | Branding |
+| `config/xdpanel.php` | Branding + `default_avatar` |
+| `app/XDPanel/Services/AvatarService.php` | Simpan/hapus/URL foto profil |
+| `app/XDPanel/Http/Controllers/Client/AvatarController.php` + `routes/xdpanel-web.php` | API upload/hapus + penyaji gambar |
+| `resources/views/xdpanel/avatar.blade.php` | Partial `<img>` avatar untuk halaman admin |
 | `app/Http/ViewComposers/AssetComposer.php` | Mengirim `brand` ke React (`window.SiteConfiguration.brand`) |
 | `app/XDPanel/Admin/OverviewStats.php` | Query read-only untuk Admin Overview |
 | `database/Seeders/XDPanelEggSeeder.php` + `database/Seeders/xdpanel-eggs/` | Nest "XD Panel Apps" |
@@ -186,6 +194,29 @@ Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `ru
   `routes/xdpanel-client.php`, `resources/views/admin/xdpanel/subscriptions/`,
   `resources/scripts/components/dashboard/account/`, `resources/scripts/api/account/getSubscriptions.ts`.
 
+## 5d. Layout & foto profil
+
+**Navigasi tunggal.** Navbar atas + sub-navigasi lama sudah dihapus. Semua halaman user (dashboard, akun, server)
+dibungkus `AppShell`: sidebar kiri berisi menu global (Dashboard, Paket & Harga, Panel Admin untuk admin) lalu
+menu konteks (Akun atau Server). Di bawah `lg` (1024px) sidebar jadi drawer (tombol menu, tutup dengan Esc/klik
+luar/pindah halaman). Tambah menu baru: isi `name` + `icon` di `routers/routes.ts` — otomatis muncul di sidebar.
+
+**Palet.** Latar `#09090F`, panel `#101019`, kartu `#151520`, border `#292938`, aksen `#8B5CF6`/`#A78BFA`,
+teks `#F8FAFC`/`#9494A8`. Semua solid (tanpa gradien/blur/glow) — ubah di `resources/xdpanel/tokens.json`.
+
+**Foto profil (per user).**
+- Upload di **Akun Saya**: JPG/PNG/WebP, maks. 2 MB, min. 64×64 px. Server membaca ulang gambar dengan GD,
+  memotong persegi di tengah, lalu menyimpan **WebP 256×256** (metadata/EXIF ikut terbuang).
+- Lokasi file: `storage/app/xdpanel/avatars/{uuid-user}.webp`. **Tidak ada migrasi database.**
+- Disajikan lewat `GET /avatars/{uuid}?v=<waktu-ubah>` (wajib login). `?v=` berubah tiap upload, jadi cache
+  browser tidak menampilkan foto lama.
+- API: `POST /api/client/xd/avatar` (field `avatar`), `DELETE /api/client/xd/avatar`. Field `avatar_url`
+  ditambahkan ke transformer user client (field `image` gravatar lama tetap ada demi kompatibilitas API, tapi UI
+  tidak memakainya).
+- Tanpa foto: placeholder **NO PROFILE** (siluet netral, bukan inisial, bukan gravatar).
+- **Ganti gambar default resmi:** taruh file di `public/xdpanel/` lalu set `XD_DEFAULT_AVATAR=/xdpanel/nama-file.png`
+  di `.env` (React & admin ikut). Atau timpa langsung `public/xdpanel/no-profile.svg`.
+- Backup: ikutkan folder `storage/app/xdpanel/avatars` saat backup server.
 ## 6. Build
 
 ```powershell

@@ -72,6 +72,21 @@ Tanggal tes terakhir: 2026-12-09.
 | Console websocket, power, file manager, backup, resource | 🚫 | 504 "Could not establish a connection" — benar, Wings tidak ada |
 | Create server dari plan (order) | — | Alur order belum dibuat |
 
+## D2. Layout baru & foto profil (UI rebuild)
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Satu navigasi (sidebar) di dashboard/akun/server | ✅ | `document.querySelectorAll('nav').length == 1` |
+| Drawer mobile (390px) buka/tutup + Esc | ✅ | Screenshot; link tersembunyi setelah Esc |
+| Tanpa overflow 390px: akun, dashboard, console, files, databases, schedules, network, startup, settings | ✅ | `scrollWidth == 390` |
+| Header console (nama, status, identifier·node, deskripsi, tombol power) | ✅ | Desktop & mobile |
+| Upload foto + pratinjau sebelum simpan | ✅ | PNG 400×300 → WebP 256px, tampil di navbar & kartu profil |
+| Tolak file palsu (teks berekstensi .png) / SVG / > 2 MB / < 64px | ✅ | 422 dengan pesan Indonesia |
+| Foto tetap ada setelah logout → login | ✅ | `PterodactylUser.avatar_url` terisi |
+| Foto terpisah per user | ✅ | Subuser `budi` tetap `avatar_url: null` → NO PROFILE |
+| Foto tampil di log aktivitas & admin Users / navbar admin | ✅ | 13 gambar di activity, admin tanpa gravatar |
+| `/avatars/{uuid}` tanpa login | ✅ | 302 ke `/auth/login` |
+| Hapus foto (dialog konfirmasi) | ✅ | File terhapus dari disk, UI kembali NO PROFILE |
+| Subuser dengan permission terbatas: menu sidebar ikut tersaring | ⏳ | Logika sama dengan `<Can matchAny>`; belum dites login sebagai subuser |
 ## E. Teknis
 | Item | Status | Bukti / catatan |
 |---|---|---|
@@ -80,7 +95,9 @@ Tanggal tes terakhir: 2026-12-09.
 | Responsive admin (390px) | ✅ | `scrollWidth == innerWidth` di 6 halaman; tabel scroll di dalam kartu |
 | Responsive user (390px) | ✅ | dashboard & console |
 | `migrate:fresh --seed` | ⏳ | Merusak data lokal — jalankan di DB terpisah / VPS |
-| `php artisan test` | ⏳ | Perlu `.env.testing` + DB test |
+| `php artisan test` | ⏳ | PHPUnit tidak terpasang (vendor tanpa paket dev). `php -l` semua file PHP baru OK |
+| `jest` | ✅ | 4 suite, 46 test lulus |
+| `eslint` | ✅ | 0 error, 0 warning (dengan `endOfLine: auto`) |
 | Queue worker & cron | 🚫 | Lokal pakai `sync`; dites di VPS |
 
 ## F. Wings
