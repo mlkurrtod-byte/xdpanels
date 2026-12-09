@@ -21,6 +21,7 @@ export default () => {
     const [page, setPage] = useState(!isNaN(defaultPage) && defaultPage > 0 ? defaultPage : 1);
     const { clearFlashes, clearAndAddHttpError } = useFlash();
     const uuid = useStoreState((state) => state.user.data!.uuid);
+    const username = useStoreState((state) => state.user.data!.username);
     const rootAdmin = useStoreState((state) => state.user.data!.rootAdmin);
     const [showOnlyAdmin, setShowOnlyAdmin] = usePersistedState(`${uuid}:show_all_servers`, false);
 
@@ -54,8 +55,21 @@ export default () => {
 
     return (
         <PageContentBlock title={'Dashboard'} showFlashKey={'dashboard'}>
+            <div css={tw`mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4`}>
+                <div>
+                    <p css={tw`text-xs uppercase tracking-widest text-primary-300 mb-1`}>Dashboard</p>
+                    <h1 css={tw`text-2xl sm:text-3xl font-semibold text-white`}>Welcome back, {username}</h1>
+                    <p css={tw`text-sm text-neutral-400 mt-1`}>
+                        {servers
+                            ? `${servers.pagination.total} server${servers.pagination.total === 1 ? '' : 's'} ${
+                                  showOnlyAdmin && rootAdmin ? 'owned by other users' : 'on your account'
+                              }`
+                            : 'Loading your servers…'}
+                    </p>
+                </div>
+            </div>
             {rootAdmin && (
-                <div css={tw`mb-2 flex justify-end items-center`}>
+                <div css={tw`mb-3 flex justify-end items-center`}>
                     <p css={tw`uppercase text-xs text-neutral-400 mr-2`}>
                         {showOnlyAdmin ? "Showing others' servers" : 'Showing your servers'}
                     </p>

@@ -6,7 +6,7 @@ import { faCogs, faLayerGroup, faSignOutAlt } from '@fortawesome/free-solid-svg-
 import { useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
 import SearchContainer from '@/components/dashboard/search/SearchContainer';
-import tw, { theme } from 'twin.macro';
+import tw from 'twin.macro';
 import styled from 'styled-components/macro';
 import http from '@/api/http';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
@@ -17,22 +17,23 @@ const RightNavigation = styled.div`
     & > a,
     & > button,
     & > .navigation-link {
-        ${tw`flex items-center h-full no-underline text-neutral-300 px-6 cursor-pointer transition-all duration-150`};
+        ${tw`flex items-center justify-center h-10 w-10 mx-0.5 rounded-lg no-underline text-neutral-300 cursor-pointer transition-all duration-150`};
 
-        &:active,
         &:hover {
-            ${tw`text-neutral-100 bg-black`};
+            ${tw`text-white`};
+            background: rgba(255, 255, 255, 0.06);
         }
 
-        &:active,
-        &:hover,
         &.active {
-            box-shadow: inset 0 -2px ${theme`colors.cyan.600`.toString()};
+            ${tw`text-white`};
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.6), rgba(139, 92, 246, 0.3));
+            box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35), 0 6px 18px rgba(124, 58, 237, 0.3);
         }
     }
 `;
 
 export default () => {
+    const brand = useStoreState((state: ApplicationStore) => state.settings.data!.brand);
     const name = useStoreState((state: ApplicationStore) => state.settings.data!.name);
     const rootAdmin = useStoreState((state: ApplicationStore) => state.user.data!.rootAdmin);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -46,17 +47,40 @@ export default () => {
     };
 
     return (
-        <div className={'w-full bg-neutral-900 shadow-md overflow-x-auto'}>
+        <div
+            className={'w-full overflow-x-auto border-b sticky top-0 z-40'}
+            style={{
+                background: 'rgba(11, 10, 17, 0.8)',
+                borderColor: 'var(--xd-border)',
+                backdropFilter: 'blur(12px)',
+            }}
+        >
             <SpinnerOverlay visible={isLoggingOut} />
-            <div className={'mx-auto w-full flex items-center h-[3.5rem] max-w-[1200px]'}>
+            <div className={'mx-auto w-full flex items-center h-16 max-w-[1200px] px-2'}>
                 <div id={'logo'} className={'flex-1'}>
-                    <Link
-                        to={'/'}
-                        className={
-                            'text-2xl font-header font-medium px-4 no-underline text-neutral-200 hover:text-neutral-100 transition-colors duration-150'
-                        }
-                    >
-                        {name}
+                    <Link to={'/'} className={'inline-flex items-center gap-3 px-2 no-underline group'}>
+                        {brand?.logoMark && (
+                            <img
+                                src={brand.logoMark}
+                                alt={''}
+                                className={'h-9 w-auto rounded-lg'}
+                                style={{ boxShadow: '0 0 18px rgba(139, 92, 246, 0.35)' }}
+                            />
+                        )}
+                        <span className={'flex flex-col leading-tight'}>
+                            <span
+                                className={
+                                    'text-lg font-semibold text-neutral-100 group-hover:text-white transition-colors'
+                                }
+                            >
+                                {brand?.name || name}
+                            </span>
+                            {brand?.tagline && (
+                                <span className={'text-2xs uppercase tracking-wider text-primary-300 hidden sm:block'}>
+                                    {brand.tagline}
+                                </span>
+                            )}
+                        </span>
                     </Link>
                 </div>
                 <RightNavigation className={'flex h-full items-center justify-center'}>

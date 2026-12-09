@@ -3,6 +3,7 @@ import ContentContainer from '@/components/elements/ContentContainer';
 import { CSSTransition } from 'react-transition-group';
 import tw from 'twin.macro';
 import FlashMessageRender from '@/components/FlashMessageRender';
+import { useStoreState } from 'easy-peasy';
 
 export interface PageContentBlockProps {
     title?: string;
@@ -11,11 +12,13 @@ export interface PageContentBlockProps {
 }
 
 const PageContentBlock: React.FC<PageContentBlockProps> = ({ title, showFlashKey, className, children }) => {
+    const brandName = useStoreState((state) => state.settings.data?.brand?.name);
+
     useEffect(() => {
         if (title) {
-            document.title = title;
+            document.title = brandName ? `${title} | ${brandName}` : title;
         }
-    }, [title]);
+    }, [title, brandName]);
 
     return (
         <CSSTransition timeout={150} classNames={'fade'} appear in>
@@ -26,6 +29,7 @@ const PageContentBlock: React.FC<PageContentBlockProps> = ({ title, showFlashKey
                 </ContentContainer>
                 <ContentContainer css={tw`mb-4`}>
                     <p css={tw`text-center text-neutral-500 text-xs`}>
+                        {brandName} &middot; Powered by{' '}
                         <a
                             rel={'noopener nofollow noreferrer'}
                             href={'https://pterodactyl.io'}
