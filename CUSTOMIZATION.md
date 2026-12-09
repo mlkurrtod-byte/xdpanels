@@ -138,10 +138,20 @@ php artisan db:seed --class="Database\Seeders\XDPanelEggSeeder" --force
 - Semua egg mendukung git clone opsional (`GIT_ADDRESS`, `BRANCH`, `AUTO_UPDATE`) dan membuat app contoh yang listen di `SERVER_PORT`.
 - Install & start egg baru bisa dites setelah ada node Wings (Linux + Docker).
 
-**Minecraft:** seeder yang sama menambahkan **Purpur** dan **Fabric** (file di `xdpanel-eggs/minecraft/`) ke nest
-**Minecraft** bawaan, di samping Paper, Vanilla, Forge, Sponge, BungeeCord. Image `ghcr.io/pterodactyl/yolks:java_8…25`,
-fitur `eula`/`java_version`/`pid_limit` aktif (user bisa setuju EULA & ganti Java dari panel). Versi `latest` diambil dari
-API resmi (`api.purpurmc.org`, `meta.fabricmc.net`).
+**Satu-satunya nest.** XD Panel hanya memakai nest "XD Panel Apps". Nest bawaan (Minecraft, Source Engine, Voice
+Servers, Rust) sudah dihapus dari database, dan `DatabaseSeeder` sekarang hanya memanggil `XDPanelEggSeeder`, jadi
+`db:seed` tidak memunculkannya lagi. File `database/Seeders/NestSeeder.php`, `EggSeeder.php` dan `eggs/` sengaja tetap ada
+supaya merge dari upstream tidak konflik.
+
+**Versi image** (tag dicek langsung di `ghcr.io/parkervcp/yolks`, Des 2026):
+- Node.js: 26 (LTS, default), 25, 24 (LTS), 23, 22 (LTS), 20, 18. `nodejs_27` belum ada.
+- Python: 3.14, 3.13, … · Go: 1.23 (1.24/1.25 belum ada di yolks) · Bun: latest · Lavalink: Java 21.
+- Menambah versi: cek dulu tagnya ada (HEAD manifest di ghcr), lalu tambah di `build.php` dan jalankan dua perintah di atas.
+
+**Logo runtime** (`public/xdpanel/runtimes/*.svg`): Node.js, Bun, Python, Go dari [Simple Icons](https://simpleicons.org)
+(lisensi CC0); Lavalink memakai ikon musik Font Awesome Free (CC BY 4.0, sudah dipakai di panel). Pemetaan nama egg →
+file + warna ada di `resources/views/xdpanel/site/partials/runtime-mark.blade.php`. Runtime baru tanpa file SVG
+otomatis tampil sebagai 2 huruf. SVG harus hanya berisi `<path>` (tanpa script) karena dicetak inline.
 
 Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `runtime_groups`.
 

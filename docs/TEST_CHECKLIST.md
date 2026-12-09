@@ -53,7 +53,7 @@ Tanggal tes terakhir: 2026-12-09.
 | User create | ✅ | `budi` |
 | Mount create | ✅ | |
 | Database host create | ✅ | Koneksi ke MariaDB diuji oleh service |
-| Nests/Eggs (lihat, import modal, script editor) | ✅ | Tampilan; egg Minecraft bawaan + Purpur/Fabric ada |
+| Nests/Eggs (lihat, import modal, script editor) | ✅ | Hanya nest "XD Panel Apps" (5 egg); nest bawaan dihapus setelah 3 server demo dipindah |
 | Server create dari admin | 🚫 | Butuh Wings (panel memanggil daemon saat create) |
 | Server edit build/startup (tampilan) | ✅ | Pakai record server demo |
 | Suspend / reinstall / delete server | 🚫 | Memanggil Wings |
@@ -95,6 +95,18 @@ Tanggal tes terakhir: 2026-12-09.
 | `/plans` (website publik) tetap Indonesia | ✅ | "Pilih paket sesuai kebutuhan" |
 | Konten mengisi lebar (1600px) | ✅ | Kartu console 288–1552px di area main 256–1584px (padding 32px) |
 | Tanpa overflow 390px | ✅ | `scrollWidth == 390` di console |
+
+## D4. Egg, logo runtime & halaman dalam server
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Hanya nest "XD Panel Apps" | ✅ | Nest 1–4 + egg-nya dihapus; backup SQL diambil dulu |
+| Server demo dipindah dari egg Paper | ✅ | `8d2c89ff` → NodeJS, `d8910f62` → Python (nama `demo-python-api`), `011ab97d` → Bun (`demo-bun-app`) |
+| Pilihan image NodeJS 26 → 18 | ✅ | Dropdown Startup: Node.js 26 (LTS), 25, 24 (LTS), 23, 22 (LTS), 20, 18 |
+| Tag image ada di ghcr | ✅ | HEAD manifest 200 untuk nodejs_18…26, python_3.14 |
+| Logo asli di `/` dan `/plans` | ✅ | 5 logo (`has-logo`), 0 teks "Minecraft" |
+| Header + empty state baru: Files, Databases, Schedules, Backups, Users, Network, Startup, Settings, Activity | ✅ | Screenshot desktop 1440px |
+| Tanpa overflow 390px di halaman di atas | ✅ | `scrollWidth == 390` |
+| Install/start egg baru sungguhan | 🚫 | Butuh Wings |
 
 ## E. Teknis
 | Item | Status | Bukti / catatan |
