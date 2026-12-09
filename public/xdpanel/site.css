@@ -164,10 +164,11 @@ p { margin: 0; }
 .xs-runtime-mark {
     flex: none; display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px;
     border-radius: 12px; font-weight: 800; font-size: 14px; color: #fff;
-    background: color-mix(in srgb, var(--mark) 30%, #0e0c15);
-    border: 1px solid color-mix(in srgb, var(--mark) 60%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--mark) 30%, transparent);
+    background: color-mix(in srgb, var(--mark) 14%, #151520);
+    border: 1px solid color-mix(in srgb, var(--mark) 40%, #292938);
 }
+.xs-runtime-mark.has-logo { color: var(--mark); }
+.xs-runtime-mark svg { width: 55%; height: 55%; display: block; }
 
 /* ---------- Plans ---------- */
 .xs-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
@@ -208,7 +209,7 @@ p { margin: 0; }
 .xs-page-head .xs-lead { margin: 0 auto; }
 .xs-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
 .xs-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--xd-card); border: 1px solid var(--xd-border); font-size: 13.5px; color: var(--xd-gray-200); }
-.xs-chip .xs-runtime-mark { min-width: 30px; height: 30px; font-size: 11px; border-radius: 999px; }
+.xs-chip .xs-runtime-mark { min-width: 30px; width: 30px; height: 30px; padding: 0; font-size: 11px; border-radius: 999px; }
 
 .xs-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--xd-border); background: rgba(14,12,21,0.7); }
 .xs-compare { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14px; }
