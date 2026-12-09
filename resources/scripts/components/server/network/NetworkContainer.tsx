@@ -12,6 +12,7 @@ import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
 import getServerAllocations from '@/api/swr/getServerAllocations';
 import isEqual from 'react-fast-compare';
 import { useDeepCompareEffect } from '@/plugins/useDeepCompareEffect';
+import PageHeader from '@/components/elements/PageHeader';
 
 const NetworkContainer = () => {
     const [loading, setLoading] = useState(false);
@@ -52,29 +53,32 @@ const NetworkContainer = () => {
 
     return (
         <ServerContentBlock showFlashKey={'server:network'} title={'Network'}>
+            <PageHeader
+                title={'Network'}
+                description={
+                    'IP addresses and ports assigned to this server. The primary allocation is used by default.'
+                }
+                meta={data && allocationLimit > 0 ? `${data.length} of ${allocationLimit} used` : undefined}
+                actions={
+                    data &&
+                    allocationLimit > 0 &&
+                    allocationLimit > data.length && (
+                        <Can action={'allocation.create'}>
+                            <Button css={tw`w-full sm:w-auto`} color={'primary'} onClick={onCreateAllocation}>
+                                Create Allocation
+                            </Button>
+                        </Can>
+                    )
+                }
+            />
             {!data ? (
                 <Spinner size={'large'} centered />
             ) : (
                 <>
+                    <SpinnerOverlay visible={loading} />
                     {data.map((allocation) => (
                         <AllocationRow key={`${allocation.ip}:${allocation.port}`} allocation={allocation} />
                     ))}
-                    {allocationLimit > 0 && (
-                        <Can action={'allocation.create'}>
-                            <SpinnerOverlay visible={loading} />
-                            <div css={tw`mt-6 sm:flex items-center justify-end`}>
-                                <p css={tw`text-sm text-neutral-300 mb-4 sm:mr-6 sm:mb-0`}>
-                                    You are currently using {data.length} of {allocationLimit} allowed allocations for
-                                    this server.
-                                </p>
-                                {allocationLimit > data.length && (
-                                    <Button css={tw`w-full sm:w-auto`} color={'primary'} onClick={onCreateAllocation}>
-                                        Create Allocation
-                                    </Button>
-                                )}
-                            </div>
-                        </Can>
-                    )}
                 </>
             )}
         </ServerContentBlock>

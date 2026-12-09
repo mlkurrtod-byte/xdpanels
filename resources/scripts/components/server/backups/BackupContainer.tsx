@@ -10,6 +10,9 @@ import getServerBackups, { Context as ServerBackupContext } from '@/api/swr/getS
 import { ServerContext } from '@/state/server';
 import ServerContentBlock from '@/components/elements/ServerContentBlock';
 import Pagination from '@/components/elements/Pagination';
+import PageHeader from '@/components/elements/PageHeader';
+import EmptyState from '@/components/elements/EmptyState';
+import { faArchive } from '@fortawesome/free-solid-svg-icons';
 
 const BackupContainer = () => {
     const { page, setPage } = useContext(ServerBackupContext);
@@ -34,6 +37,16 @@ const BackupContainer = () => {
 
     return (
         <ServerContentBlock title={'Backups'}>
+            <PageHeader
+                title={'Backups'}
+                description={'Snapshots of your server files that can be downloaded or restored.'}
+                meta={backupLimit > 0 ? `${backups.backupCount} of ${backupLimit} used` : undefined}
+                actions={
+                    <Can action={'backup.create'}>
+                        {backupLimit > 0 && backupLimit > backups.backupCount && <CreateBackupButton />}
+                    </Can>
+                }
+            />
             <FlashMessageRender byKey={'backups'} css={tw`mb-4`} />
             <Pagination data={backups} onPageSelect={setPage}>
                 {({ items }) =>
@@ -41,11 +54,15 @@ const BackupContainer = () => {
                         // Don't show any error messages if the server has no backups and the user cannot
                         // create additional ones for the server.
                         !backupLimit ? null : (
-                            <p css={tw`text-center text-sm text-neutral-300`}>
-                                {page > 1
-                                    ? "Looks like we've run out of backups to show you, try going back a page."
-                                    : 'It looks like there are no backups currently stored for this server.'}
-                            </p>
+                            <EmptyState
+                                icon={faArchive}
+                                title={page > 1 ? 'Nothing on this page' : 'No backups yet'}
+                                description={
+                                    page > 1
+                                        ? "Looks like we've run out of backups to show you, try going back a page."
+                                        : 'It looks like there are no backups currently stored for this server.'
+                                }
+                            />
                         )
                     ) : (
                         items.map((backup, index) => (
@@ -55,22 +72,12 @@ const BackupContainer = () => {
                 }
             </Pagination>
             {backupLimit === 0 && (
-                <p css={tw`text-center text-sm text-neutral-300`}>
-                    Backups cannot be created for this server because the backup limit is set to 0.
-                </p>
+                <EmptyState
+                    icon={faArchive}
+                    title={'Backups are not available'}
+                    description={'Backups cannot be created for this server because the backup limit is set to 0.'}
+                />
             )}
-            <Can action={'backup.create'}>
-                <div css={tw`mt-6 sm:flex items-center justify-end`}>
-                    {backupLimit > 0 && backups.backupCount > 0 && (
-                        <p css={tw`text-sm text-neutral-300 mb-4 sm:mr-6 sm:mb-0`}>
-                            {backups.backupCount} of {backupLimit} backups have been created for this server.
-                        </p>
-                    )}
-                    {backupLimit > 0 && backupLimit > backups.backupCount && (
-                        <CreateBackupButton css={tw`w-full sm:w-auto`} />
-                    )}
-                </div>
-            </Can>
         </ServerContentBlock>
     );
 };

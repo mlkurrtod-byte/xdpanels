@@ -11,6 +11,9 @@ import { httpErrorToHuman } from '@/api/http';
 import Can from '@/components/elements/Can';
 import ServerContentBlock from '@/components/elements/ServerContentBlock';
 import tw from 'twin.macro';
+import PageHeader from '@/components/elements/PageHeader';
+import EmptyState from '@/components/elements/EmptyState';
+import { faUsers } from '@fortawesome/free-solid-svg-icons';
 
 export default () => {
     const [loading, setLoading] = useState(true);
@@ -49,17 +52,25 @@ export default () => {
 
     return (
         <ServerContentBlock title={'Users'}>
+            <PageHeader
+                title={'Users'}
+                description={'Give other people access to this server with fine-grained permissions.'}
+                actions={
+                    <Can action={'user.create'}>
+                        <AddSubuserButton />
+                    </Can>
+                }
+            />
             <FlashMessageRender byKey={'users'} css={tw`mb-4`} />
             {!subusers.length ? (
-                <p css={tw`text-center text-sm text-neutral-300`}>It looks like you don&apos;t have any subusers.</p>
+                <EmptyState
+                    icon={faUsers}
+                    title={'No subusers yet'}
+                    description={"It looks like you don't have any subusers."}
+                />
             ) : (
                 subusers.map((subuser) => <UserRow key={subuser.uuid} subuser={subuser} />)
             )}
-            <Can action={'user.create'}>
-                <div css={tw`flex justify-end mt-6`}>
-                    <AddSubuserButton />
-                </div>
-            </Can>
         </ServerContentBlock>
     );
 };

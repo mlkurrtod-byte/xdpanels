@@ -14,6 +14,7 @@ import isEqual from 'react-fast-compare';
 import CopyOnClick from '@/components/elements/CopyOnClick';
 import { ip } from '@/lib/formatters';
 import { Button } from '@/components/elements/button/index';
+import PageHeader from '@/components/elements/PageHeader';
 
 export default () => {
     const username = useStoreState((state) => state.user.data!.username);
@@ -24,11 +25,12 @@ export default () => {
 
     return (
         <ServerContentBlock title={'Settings'}>
+            <PageHeader title={'Settings'} description={'SFTP access, server details and maintenance actions.'} />
             <FlashMessageRender byKey={'settings'} css={tw`mb-4`} />
-            <div css={tw`md:flex`}>
-                <div css={tw`w-full md:flex-1 md:mr-10`}>
+            <div css={tw`grid gap-6 lg:grid-cols-2 items-start`}>
+                <div css={tw`flex flex-col gap-6 min-w-0`}>
                     <Can action={'file.sftp'}>
-                        <TitledGreyBox title={'SFTP Details'} css={tw`mb-6 md:mb-10`}>
+                        <TitledGreyBox title={'SFTP Details'}>
                             <div>
                                 <Label>Server Address</Label>
                                 <CopyOnClick text={`sftp://${ip(sftp.ip)}:${sftp.port}`}>
@@ -43,7 +45,7 @@ export default () => {
                             </div>
                             <div css={tw`mt-6 flex items-center`}>
                                 <div css={tw`flex-1`}>
-                                    <div css={tw`border-l-4 border-cyan-500 p-3`}>
+                                    <div css={tw`border-l-4 border-primary-500 rounded-r p-3 bg-neutral-900`}>
                                         <p css={tw`text-xs text-neutral-200`}>
                                             Your SFTP password is the same as the password you use to access this panel.
                                         </p>
@@ -57,24 +59,22 @@ export default () => {
                             </div>
                         </TitledGreyBox>
                     </Can>
-                    <TitledGreyBox title={'Debug Information'} css={tw`mb-6 md:mb-10`}>
+                    <TitledGreyBox title={'Debug Information'}>
                         <div css={tw`flex items-center justify-between text-sm`}>
                             <p>Node</p>
-                            <code css={tw`font-mono bg-neutral-900 rounded py-1 px-2`}>{node}</code>
+                            <code css={tw`font-mono bg-neutral-900 rounded py-1 px-2 truncate`}>{node}</code>
                         </div>
                         <CopyOnClick text={uuid}>
                             <div css={tw`flex items-center justify-between mt-2 text-sm`}>
                                 <p>Server ID</p>
-                                <code css={tw`font-mono bg-neutral-900 rounded py-1 px-2`}>{uuid}</code>
+                                <code css={tw`font-mono bg-neutral-900 rounded py-1 px-2 truncate ml-3`}>{uuid}</code>
                             </div>
                         </CopyOnClick>
                     </TitledGreyBox>
                 </div>
-                <div css={tw`w-full mt-6 md:flex-1 md:mt-0`}>
+                <div css={tw`flex flex-col gap-6 min-w-0`}>
                     <Can action={'settings.rename'}>
-                        <div css={tw`mb-6 md:mb-10`}>
-                            <RenameServerBox />
-                        </div>
+                        <RenameServerBox />
                     </Can>
                     <Can action={'settings.reinstall'}>
                         <ReinstallServerBox />

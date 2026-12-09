@@ -12,6 +12,9 @@ import tw from 'twin.macro';
 import Fade from '@/components/elements/Fade';
 import ServerContentBlock from '@/components/elements/ServerContentBlock';
 import { useDeepMemoize } from '@/plugins/useDeepMemoize';
+import PageHeader from '@/components/elements/PageHeader';
+import EmptyState from '@/components/elements/EmptyState';
+import { faDatabase } from '@fortawesome/free-solid-svg-icons';
 
 export default () => {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
@@ -38,6 +41,16 @@ export default () => {
 
     return (
         <ServerContentBlock title={'Databases'}>
+            <PageHeader
+                title={'Databases'}
+                description={'MySQL databases for this server. Connection details are shown on each database.'}
+                meta={databaseLimit > 0 ? `${databases.length} of ${databaseLimit} used` : undefined}
+                actions={
+                    <Can action={'database.create'}>
+                        {databaseLimit > 0 && databaseLimit !== databases.length && <CreateDatabaseButton />}
+                    </Can>
+                }
+            />
             <FlashMessageRender byKey={'databases'} css={tw`mb-4`} />
             {!databases.length && loading ? (
                 <Spinner size={'large'} centered />
@@ -49,29 +62,20 @@ export default () => {
                                 <DatabaseRow
                                     key={database.id}
                                     database={database}
-                                    className={index > 0 ? 'mt-1' : undefined}
+                                    className={index > 0 ? 'mt-2' : undefined}
                                 />
                             ))
                         ) : (
-                            <p css={tw`text-center text-sm text-neutral-300`}>
-                                {databaseLimit > 0
-                                    ? 'It looks like you have no databases.'
-                                    : 'Databases cannot be created for this server.'}
-                            </p>
+                            <EmptyState
+                                icon={faDatabase}
+                                title={databaseLimit > 0 ? 'No databases yet' : 'Databases are not available'}
+                                description={
+                                    databaseLimit > 0
+                                        ? 'It looks like you have no databases.'
+                                        : 'Databases cannot be created for this server.'
+                                }
+                            />
                         )}
-                        <Can action={'database.create'}>
-                            <div css={tw`mt-6 flex items-center justify-end`}>
-                                {databaseLimit > 0 && databases.length > 0 && (
-                                    <p css={tw`text-sm text-neutral-300 mb-4 sm:mr-6 sm:mb-0`}>
-                                        {databases.length} of {databaseLimit} databases have been allocated to this
-                                        server.
-                                    </p>
-                                )}
-                                {databaseLimit > 0 && databaseLimit !== databases.length && (
-                                    <CreateDatabaseButton css={tw`flex justify-end mt-6`} />
-                                )}
-                            </div>
-                        </Can>
                     </>
                 </Fade>
             )}

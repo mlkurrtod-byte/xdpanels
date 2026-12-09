@@ -12,6 +12,9 @@ import classNames from 'classnames';
 import { styles as btnStyles } from '@/components/elements/button/index';
 import { XCircleIcon } from '@heroicons/react/solid';
 import useLocationHash from '@/plugins/useLocationHash';
+import PageHeader from '@/components/elements/PageHeader';
+import EmptyState from '@/components/elements/EmptyState';
+import { faHistory } from '@fortawesome/free-solid-svg-icons';
 
 export default () => {
     const { hash } = useLocationHash();
@@ -33,24 +36,32 @@ export default () => {
 
     return (
         <ServerContentBlock title={'Activity Log'}>
+            <PageHeader
+                title={'Activity'}
+                description={'Everything that happened on this server, newest first. Click an event or IP to filter.'}
+                actions={
+                    (filters.filters?.event || filters.filters?.ip) && (
+                        <Link
+                            to={'#'}
+                            className={classNames(btnStyles.button, btnStyles.text, 'w-full sm:w-auto')}
+                            onClick={() => setFilters((value) => ({ ...value, filters: {} }))}
+                        >
+                            Clear Filters <XCircleIcon className={'w-4 h-4 ml-2'} />
+                        </Link>
+                    )
+                }
+            />
             <FlashMessageRender byKey={'server:activity'} />
-            {(filters.filters?.event || filters.filters?.ip) && (
-                <div className={'flex justify-end mb-2'}>
-                    <Link
-                        to={'#'}
-                        className={classNames(btnStyles.button, btnStyles.text, 'w-full sm:w-auto')}
-                        onClick={() => setFilters((value) => ({ ...value, filters: {} }))}
-                    >
-                        Clear Filters <XCircleIcon className={'w-4 h-4 ml-2'} />
-                    </Link>
-                </div>
-            )}
             {!data && isValidating ? (
                 <Spinner centered />
             ) : !data?.items.length ? (
-                <p className={'text-sm text-center text-gray-400'}>No activity logs available for this server.</p>
+                <EmptyState
+                    icon={faHistory}
+                    title={'No activity yet'}
+                    description={'No activity logs available for this server.'}
+                />
             ) : (
-                <div className={'bg-gray-700'}>
+                <div className={'rounded-xl overflow-hidden border border-gray-600 bg-gray-800'}>
                     {data?.items.map((activity) => (
                         <ActivityLogEntry key={activity.id} activity={activity}>
                             <span />
