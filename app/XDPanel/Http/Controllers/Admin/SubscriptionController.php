@@ -12,6 +12,8 @@ use Pterodactyl\XDPanel\Models\Plan;
 use Illuminate\Database\Eloquent\Builder;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\XDPanel\Models\Subscription;
+use Pterodactyl\XDPanel\Models\Domain;
+use Pterodactyl\XDPanel\Models\DomainSettings;
 use Pterodactyl\XDPanel\Services\SubscriptionService;
 use Pterodactyl\XDPanel\Http\Requests\SubscriptionFormRequest;
 
@@ -77,6 +79,8 @@ class SubscriptionController extends Controller
                 ? $subscription->expires_at?->format('Y-m-d')
                 : ($defaultPlan ? Subscription::addPeriods($today, $defaultPlan->billing_period)->format('Y-m-d') : null)),
             'noExpiry' => (bool) old('no_expiry', $subscription && is_null($subscription->expires_at)),
+            'domainSettings' => DomainSettings::forServer($server),
+            'domains' => Domain::query()->where('server_id', $server->id)->orderBy('domain')->get(),
         ]);
     }
 

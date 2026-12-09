@@ -27,6 +27,7 @@ class PlanFormRequest extends AdminFormRequest
             'databases' => 'required|integer|min:0|max:100',
             'backups' => 'required|integer|min:0|max:100',
             'allocations' => 'required|integer|min:0|max:100',
+            'domains' => 'required|integer|min:0|max:100',
             'features' => 'nullable|string|max:2000',
             'sort' => 'nullable|integer|min:0|max:65535',
             'featured' => 'nullable|boolean',
@@ -43,6 +44,7 @@ class PlanFormRequest extends AdminFormRequest
             'disk' => 'Disk',
             'io' => 'Block IO weight',
             'allocations' => 'Ports',
+            'domains' => 'Custom domains',
             'billing_period' => 'Billing period',
         ];
     }

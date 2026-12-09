@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int $databases
  * @property int $backups
  * @property int $allocations
+ * @property int $domains
  * @property array|null $features
  * @property bool $featured
  * @property bool $is_active
@@ -43,6 +44,7 @@ class Plan extends Model
         'databases' => 'integer',
         'backups' => 'integer',
         'allocations' => 'integer',
+        'domains' => 'integer',
         'features' => 'array',
         'featured' => 'boolean',
         'is_active' => 'boolean',

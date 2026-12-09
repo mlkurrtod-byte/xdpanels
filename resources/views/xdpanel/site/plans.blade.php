@@ -11,6 +11,7 @@
         ['Database MySQL', fn ($p) => $p->databases ?: '—'],
         ['Slot backup', fn ($p) => $p->backups ?: '—'],
         ['Port', fn ($p) => $p->allocations],
+        ['Custom domain + SSL', fn ($p) => $p->domains ?: '—'],
     ];
 @endphp
 
@@ -80,7 +81,7 @@
         <div class="xs-included">
             <h3>Termasuk di semua paket</h3>
             <ul>
-                @foreach (['Console real-time & kontrol power', 'File manager di browser & akses SFTP', 'Jadwal otomatis (cron)', 'Subuser dengan izin terpisah', 'Akses API client', 'Pilih runtime: ' . ($runtimeNests->implode(', ') ?: '-')] as $item)
+                @foreach (['Console real-time & kontrol power', 'File manager di browser & akses SFTP', 'Jadwal otomatis (cron)', 'Subuser dengan izin terpisah', 'Akses API client', 'Web app jalan di IP:port server, bisa pakai domain sendiri', 'Pilih runtime: ' . ($runtimeNests->implode(', ') ?: '-')] as $item)
                     <li>@include('xdpanel.site.partials.icon', ['name' => 'check']) {{ $item }}</li>
                 @endforeach
             </ul>

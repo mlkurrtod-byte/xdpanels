@@ -37,6 +37,7 @@ class PlanController extends Controller
                 'databases' => 1,
                 'backups' => 1,
                 'allocations' => 1,
+                'domains' => 1,
                 'is_active' => true,
                 'sort' => (int) Plan::query()->max('sort') + 10,
             ]),

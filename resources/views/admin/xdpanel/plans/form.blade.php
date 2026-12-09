@@ -113,8 +113,8 @@
                 <div class="box-header with-border"><h3 class="box-title">Feature Limits</h3></div>
                 <div class="box-body">
                     <div class="row">
-                        @foreach (['databases' => 'Databases', 'backups' => 'Backups', 'allocations' => 'Ports'] as $key => $label)
-                            <div class="form-group col-sm-4">
+                        @foreach (['databases' => 'Databases', 'backups' => 'Backups', 'allocations' => 'Ports', 'domains' => 'Custom domains'] as $key => $label)
+                            <div class="form-group col-sm-3">
                                 <label for="p_{{ $key }}" class="control-label">{{ $label }}</label>
                                 <input type="number" id="p_{{ $key }}" name="{{ $key }}" min="0" class="form-control" value="{{ $field($key, 0) }}" required>
                             </div>

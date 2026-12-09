@@ -35,9 +35,31 @@ class DomainSettings extends Model
         return self::query()->find($server->id) ?? new self(['server_id' => $server->id, 'enabled' => false]);
     }
 
+    /**
+     * Urutan: override admin per server -> kolom "domains" paket server -> default config.
+     */
     public function limit(): int
     {
-        return $this->domain_limit ?? (int) config('xdpanel.domains.default_limit', 1);
+        if ($this->domain_limit !== null) {
+            return $this->domain_limit;
+        }
+
+        $planLimit = Subscription::query()
+            ->where('server_id', $this->server_id)
+            ->join('platform_plans', 'platform_plans.id', '=', 'platform_subscriptions.plan_id')
+            ->value('platform_plans.domains');
+
+        return $planLimit !== null ? (int) $planLimit : (int) config('xdpanel.domains.default_limit', 1);
+    }
+
+    /** Sumber limit untuk ditampilkan di admin. */
+    public function limitSource(): string
+    {
+        if ($this->domain_limit !== null) {
+            return 'server override';
+        }
+
+        return Subscription::query()->where('server_id', $this->server_id)->exists() ? 'plan' : 'default';
     }
 
     public function server(): BelongsTo

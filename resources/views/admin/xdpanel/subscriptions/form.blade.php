@@ -120,6 +120,60 @@
                 </div>
             @endif
         </div>
+        {{-- XD Panel: custom domain per server --}}
+        <div class="box">
+            <div class="box-header with-border">
+                <h3 class="box-title">Custom domains</h3>
+            </div>
+            <form action="{{ route('admin.xd.subscriptions.domains', $server->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="box-body">
+                    <p class="text-muted small">
+                        Using {{ $domains->count() }} of {{ $domainSettings->limit() }}
+                        (limit from {{ $domainSettings->limitSource() }}).
+                        The owner can turn domains on/off from the panel; it is off by default.
+                    </p>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="domain_limit" class="control-label">Limit override</label>
+                            <input type="number" name="domain_limit" id="domain_limit" min="0" max="100" class="form-control" value="{{ old('domain_limit', $domainSettings->domain_limit) }}" placeholder="Follow plan">
+                            <p class="text-muted small">Leave empty to use the plan value (or {{ config('xdpanel.domains.default_limit') }} without a plan).</p>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label class="control-label">Status</label>
+                            <input type="hidden" name="domains_enabled" value="0">
+                            <label class="xd-check"><input type="checkbox" name="domains_enabled" value="1" @checked($domainSettings->enabled)> Custom domains on</label>
+                        </div>
+                    </div>
+                    @if ($domains->isNotEmpty())
+                        <table class="table table-condensed" style="margin-bottom:0">
+                            <tbody>
+                                @foreach ($domains as $d)
+                                    @php($st = $d->status($domainSettings->enabled))
+                                    <tr>
+                                        <td style="word-break:break-all">{{ $d->domain }}</td>
+                                        <td><span class="label {{ $st === 'active' ? 'label-success' : ($st === 'disabled' ? 'label-default' : 'label-warning') }}">{{ ucfirst($st) }}</span></td>
+                                        <td class="text-right">
+                                            <button type="submit" form="xdDomainDelete{{ $d->id }}" class="btn btn-xs btn-danger" title="Remove"><i class="fa fa-trash-o"></i></button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </div>
+                <div class="box-footer">
+                    <button type="submit" class="btn btn-sm btn-primary pull-right">Save domain settings</button>
+                </div>
+            </form>
+            @foreach ($domains as $d)
+                <form id="xdDomainDelete{{ $d->id }}" action="{{ route('admin.xd.subscriptions.domains.delete', [$server->id, $d->id]) }}" method="POST" class="hidden" data-xd-confirm="Remove {{ $d->domain }}? It stops working right away.">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endforeach
+        </div>
     </div>
 </div>
 @endsection

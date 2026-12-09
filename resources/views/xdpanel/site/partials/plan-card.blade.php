@@ -8,6 +8,7 @@
         ['db', 'Database', $plan->databases ? $plan->databases . ' MySQL' : '—'],
         ['backup', 'Backup', $plan->backups ? $plan->backups . ' slot' : '—'],
         ['port', 'Port', $plan->allocations . ' port'],
+        ['globe', 'Domain', $plan->domains ? $plan->domains . ' custom + SSL' : '—'],
     ];
 @endphp
 <article class="xs-plan {{ $plan->featured ? 'is-featured' : '' }}">

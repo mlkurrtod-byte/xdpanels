@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\XDPanel\Http\Controllers\Admin\PlanController;
 use Pterodactyl\XDPanel\Http\Controllers\Admin\SubscriptionController;
+use Pterodactyl\XDPanel\Http\Controllers\Admin\DomainAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,4 +32,8 @@ Route::group(['prefix' => 'subscriptions'], function () {
     Route::put('/{server:id}', [SubscriptionController::class, 'update'])->name('admin.xd.subscriptions.update');
     Route::post('/{server:id}/renew', [SubscriptionController::class, 'renew'])->name('admin.xd.subscriptions.renew');
     Route::delete('/{server:id}', [SubscriptionController::class, 'destroy'])->name('admin.xd.subscriptions.delete');
+
+    // Custom domain per server
+    Route::put('/{server:id}/domains', [DomainAdminController::class, 'update'])->name('admin.xd.subscriptions.domains');
+    Route::delete('/{server:id}/domains/{domain}', [DomainAdminController::class, 'destroy'])->whereNumber('domain')->name('admin.xd.subscriptions.domains.delete');
 });
