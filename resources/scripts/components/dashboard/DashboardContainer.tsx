@@ -12,7 +12,11 @@ import tw from 'twin.macro';
 import useSWR from 'swr';
 import { PaginatedResult } from '@/api/http';
 import Pagination from '@/components/elements/Pagination';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { Button } from '@/components/elements/button/index';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faServer } from '@fortawesome/free-solid-svg-icons';
+import DashboardStats from '@/components/dashboard/DashboardStats';
 
 export default () => {
     const { search } = useLocation();
@@ -45,7 +49,7 @@ export default () => {
         // Don't use react-router to handle changing this part of the URL, otherwise it
         // triggers a needless re-render. We just want to track this in the URL incase the
         // user refreshes the page.
-        window.history.replaceState(null, document.title, `/${page <= 1 ? '' : `?page=${page}`}`);
+        window.history.replaceState(null, document.title, `/dashboard${page <= 1 ? '' : `?page=${page}`}`);
     }, [page]);
 
     useEffect(() => {
@@ -58,15 +62,23 @@ export default () => {
             <div css={tw`mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4`}>
                 <div>
                     <p css={tw`text-xs uppercase tracking-widest text-primary-300 mb-1`}>Dashboard</p>
-                    <h1 css={tw`text-2xl sm:text-3xl font-semibold text-white`}>Welcome back, {username}</h1>
-                    <p css={tw`text-sm text-neutral-400 mt-1`}>
-                        {servers
-                            ? `${servers.pagination.total} server${servers.pagination.total === 1 ? '' : 's'} ${
-                                  showOnlyAdmin && rootAdmin ? 'owned by other users' : 'on your account'
-                              }`
-                            : 'Loading your servers…'}
-                    </p>
+                    <h1 css={tw`text-2xl sm:text-3xl font-semibold text-white`}>Halo, {username} 👋</h1>
+                    <p css={tw`text-sm text-neutral-400 mt-1`}>Kelola semua server kamu dari sini.</p>
                 </div>
+                <div css={tw`flex gap-2`}>
+                    <a href={'/plans'} css={tw`no-underline`}>
+                        <Button.Text css={tw`whitespace-nowrap`}>Lihat Paket</Button.Text>
+                    </a>
+                    <Link to={'/account'} css={tw`no-underline`}>
+                        <Button.Text css={tw`whitespace-nowrap`}>Akun Saya</Button.Text>
+                    </Link>
+                </div>
+            </div>
+            <DashboardStats servers={servers} showingOthers={!!(showOnlyAdmin && rootAdmin)} />
+            <div css={tw`flex items-center justify-between mb-3 mt-8`}>
+                <h2 css={tw`text-lg font-semibold text-white`}>
+                    {showOnlyAdmin && rootAdmin ? 'Server pengguna lain' : 'Server kamu'}
+                </h2>
             </div>
             {rootAdmin && (
                 <div css={tw`mb-3 flex justify-end items-center`}>
@@ -89,12 +101,24 @@ export default () => {
                             items.map((server, index) => (
                                 <ServerRow key={server.uuid} server={server} css={index > 0 ? tw`mt-2` : undefined} />
                             ))
+                        ) : showOnlyAdmin && rootAdmin ? (
+                            <p css={tw`text-center text-sm text-neutral-400`}>There are no other servers to display.</p>
                         ) : (
-                            <p css={tw`text-center text-sm text-neutral-400`}>
-                                {showOnlyAdmin
-                                    ? 'There are no other servers to display.'
-                                    : 'There are no servers associated with your account.'}
-                            </p>
+                            <div className={'xd-glass'} css={tw`rounded-xl p-8 text-center`}>
+                                <div
+                                    css={tw`mx-auto mb-4 w-14 h-14 rounded-2xl flex items-center justify-center text-primary-300 text-2xl`}
+                                    style={{ background: 'rgba(139, 92, 246, 0.14)' }}
+                                >
+                                    <FontAwesomeIcon icon={faServer} />
+                                </div>
+                                <h3 css={tw`text-lg font-semibold text-white`}>Belum ada server</h3>
+                                <p css={tw`text-sm text-neutral-400 mt-1 mb-5`}>
+                                    Pilih paket yang pas untuk bot atau aplikasi kamu.
+                                </p>
+                                <a href={'/plans'} css={tw`no-underline`}>
+                                    <Button>Lihat Paket</Button>
+                                </a>
+                            </div>
                         )
                     }
                 </Pagination>
