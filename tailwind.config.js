@@ -1,17 +1,10 @@
-const colors = require('tailwindcss/colors');
+// XD Panel: warna & font diambil dari resources/xdpanel/tokens.json (satu sumber).
+// Palet bawaan Pterodactyl (gray/neutral, blue/primary/cyan) dipetakan ke token XD
+// sehingga semua komponen bawaan ikut berganti tema tanpa diedit satu per satu.
+const tokens = require('./resources/xdpanel/tokens.json');
 
-const gray = {
-    50: 'hsl(216, 33%, 97%)',
-    100: 'hsl(214, 15%, 91%)',
-    200: 'hsl(210, 16%, 82%)',
-    300: 'hsl(211, 13%, 65%)',
-    400: 'hsl(211, 10%, 53%)',
-    500: 'hsl(211, 12%, 43%)',
-    600: 'hsl(209, 14%, 37%)',
-    700: 'hsl(209, 18%, 30%)',
-    800: 'hsl(209, 20%, 25%)',
-    900: 'hsl(210, 24%, 16%)',
-};
+const gray = tokens.color.gray;
+const accent = tokens.color.accent;
 
 module.exports = {
     content: [
@@ -20,16 +13,26 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                header: ['"IBM Plex Sans"', '"Roboto"', 'system-ui', 'sans-serif'],
+                sans: tokens.font.sans,
+                header: tokens.font.sans,
+                mono: tokens.font.mono,
             },
             colors: {
-                black: '#131a20',
-                // "primary" and "neutral" are deprecated, prefer the use of "blue" and "gray"
-                // in new code.
-                primary: colors.blue,
+                black: tokens.color.black,
+                // "primary" and "neutral" are deprecated upstream, prefer "blue" and "gray".
+                primary: accent,
+                blue: accent,
+                cyan: accent,
+                accent: accent,
                 gray: gray,
                 neutral: gray,
-                cyan: colors.cyan,
+            },
+            borderRadius: {
+                xd: tokens.radius.lg,
+            },
+            boxShadow: {
+                'xd-card': tokens.shadow.card,
+                'xd-glow': tokens.shadow.glow,
             },
             fontSize: {
                 '2xs': '0.625rem',

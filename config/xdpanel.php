@@ -1,0 +1,28 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| XD Panel Branding
+|--------------------------------------------------------------------------
+|
+| Satu tempat untuk identitas panel. Nilai bisa di-override lewat .env.
+| Warna & font ada di resources/xdpanel/tokens.json.
+|
+*/
+
+return [
+    'name' => env('XD_BRAND_NAME', 'XD Panel'),
+    'tagline' => env('XD_BRAND_TAGLINE', 'Container Hosting Platform'),
+
+    // Path relatif terhadap folder public/
+    'logo' => env('XD_BRAND_LOGO', '/xdpanel/brand/logo-lockup.png'),
+    'logo_mark' => env('XD_BRAND_LOGO_MARK', '/xdpanel/brand/logo-mark.png'),
+    'favicon' => [
+        '16' => '/xdpanel/brand/favicon-16.png',
+        '32' => '/xdpanel/brand/favicon-32.png',
+        '180' => '/xdpanel/brand/favicon-180.png',
+        '192' => '/xdpanel/brand/favicon-192.png',
+    ],
+
+    'theme_color' => '#0b0a11',
+];

@@ -7,6 +7,12 @@ export interface SiteSettings {
         enabled: boolean;
         siteKey: string;
     };
+    brand: {
+        name: string;
+        tagline: string;
+        logo: string;
+        logoMark: string;
+    };
 }
 
 export interface SettingsStore {
