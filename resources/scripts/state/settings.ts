@@ -3,10 +3,6 @@ import { action, Action } from 'easy-peasy';
 export interface SiteSettings {
     name: string;
     locale: string;
-    recaptcha: {
-        enabled: boolean;
-        siteKey: string;
-    };
     brand: {
         name: string;
         tagline: string;
