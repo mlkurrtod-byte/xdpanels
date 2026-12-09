@@ -47,6 +47,11 @@ class RouteServiceProvider extends ServiceProvider
                     ->prefix('/admin')
                     ->group(base_path('routes/admin.php'));
 
+            // XD Panel: halaman admin tambahan (paket/plans)
+            Route::middleware(['auth.session', RequireTwoFactorAuthentication::class, AdminAuthenticate::class])
+                ->prefix('/admin')
+                ->group(base_path('routes/xdpanel-admin.php'));
+
                 Route::middleware('guest')->prefix('/auth')->group(base_path('routes/auth.php'));
             });
 

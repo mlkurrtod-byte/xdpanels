@@ -84,6 +84,12 @@
                                 <i class="fa fa-gamepad"></i> <span>Application API</span>
                             </a>
                         </li>
+                        <li class="header">PLATFORM</li>
+                        <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.xd.plans') ?: 'active' }}">
+                            <a href="{{ route('admin.xd.plans') }}">
+                                <i class="fa fa-tags"></i> <span>Plans</span>
+                            </a>
+                        </li>
                         <li class="header">MANAGEMENT</li>
                         <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.databases') ?: 'active' }}">
                             <a href="{{ route('admin.databases') }}">
@@ -174,6 +180,7 @@
             {!! Theme::js('vendor/select2/select2.full.min.js?t={cache-version}') !!}
             {!! Theme::js('js/admin/functions.js?t={cache-version}') !!}
             <script src="/js/autocomplete.js" type="application/javascript"></script>
+            <script src="/xdpanel/admin.js?v={{ @filemtime(public_path('xdpanel/admin.js')) }}" type="application/javascript"></script>
 
             @if(Auth::user()->root_admin)
                 <script>
