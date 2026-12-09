@@ -1,53 +1,77 @@
-import * as React from 'react';
+import React, { useEffect, useState } from 'react';
+import tw from 'twin.macro';
+import { useLocation } from 'react-router-dom';
+import { useStoreState } from 'easy-peasy';
+import { ApplicationStore } from '@/state';
 import ContentBox from '@/components/elements/ContentBox';
+import PageContentBlock from '@/components/elements/PageContentBlock';
+import MessageBox from '@/components/MessageBox';
 import UpdatePasswordForm from '@/components/dashboard/forms/UpdatePasswordForm';
 import UpdateEmailAddressForm from '@/components/dashboard/forms/UpdateEmailAddressForm';
 import ConfigureTwoFactorForm from '@/components/dashboard/forms/ConfigureTwoFactorForm';
-import PageContentBlock from '@/components/elements/PageContentBlock';
-import tw from 'twin.macro';
-import { breakpoint } from '@/theme';
-import styled from 'styled-components/macro';
-import MessageBox from '@/components/MessageBox';
-import { useLocation } from 'react-router-dom';
+import AccountProfileCard from '@/components/dashboard/account/AccountProfileCard';
+import AccountPlansSection from '@/components/dashboard/account/AccountPlans';
+import getSubscriptions, { AccountPlans } from '@/api/account/getSubscriptions';
+import { httpErrorToHuman } from '@/api/http';
 
-const Container = styled.div`
-    ${tw`flex flex-wrap`};
+// XD Panel: halaman Akun Saya — profil, paket & masa berlaku, lalu keamanan akun.
 
-    & > div {
-        ${tw`w-full`};
-
-        ${breakpoint('sm')`
-      width: calc(50% - 1rem);
-    `}
-
-        ${breakpoint('md')`
-      ${tw`w-auto flex-1`};
-    `}
-    }
-`;
+const SectionTitle = ({ title, description }: { title: string; description: string }) => (
+    <div css={tw`mb-4 px-1`}>
+        <h2 css={tw`text-xl font-semibold text-neutral-100`}>{title}</h2>
+        <p css={tw`text-sm text-neutral-400`}>{description}</p>
+    </div>
+);
 
 export default () => {
     const { state } = useLocation<undefined | { twoFactorRedirect?: boolean }>();
+    const user = useStoreState((s: ApplicationStore) => s.user.data!);
+    const [plans, setPlans] = useState<AccountPlans>();
+    const [error, setError] = useState<string>();
+
+    useEffect(() => {
+        getSubscriptions()
+            .then(setPlans)
+            .catch((e) => setError(httpErrorToHuman(e)));
+    }, []);
 
     return (
-        <PageContentBlock title={'Account Overview'}>
+        <PageContentBlock title={'Akun Saya'}>
             {state?.twoFactorRedirect && (
-                <MessageBox title={'2-Factor Required'} type={'error'}>
-                    Your account must have two-factor authentication enabled in order to continue.
+                <MessageBox title={'Wajib 2FA'} type={'error'}>
+                    Akun ini wajib memakai verifikasi dua langkah sebelum bisa melanjutkan.
                 </MessageBox>
             )}
 
-            <Container css={[tw`lg:grid lg:grid-cols-3 mb-10`, state?.twoFactorRedirect ? tw`mt-4` : tw`mt-10`]}>
-                <ContentBox title={'Update Password'} showFlashes={'account:password'}>
-                    <UpdatePasswordForm />
-                </ContentBox>
-                <ContentBox css={tw`mt-8 sm:mt-0 sm:ml-8`} title={'Update Email Address'} showFlashes={'account:email'}>
-                    <UpdateEmailAddressForm />
-                </ContentBox>
-                <ContentBox css={tw`md:ml-8 mt-8 md:mt-0`} title={'Two-Step Verification'}>
-                    <ConfigureTwoFactorForm />
-                </ContentBox>
-            </Container>
+            <div css={[tw`flex flex-col gap-10 mb-10`, state?.twoFactorRedirect ? tw`mt-4` : tw`mt-10`]}>
+                <AccountProfileCard user={user} plans={plans} />
+
+                <section>
+                    <SectionTitle
+                        title={'Paket saya'}
+                        description={'Paket aktif tiap server, masa berlaku, dan spesifikasi yang kamu dapat.'}
+                    />
+                    <AccountPlansSection data={plans} error={error} />
+                </section>
+
+                <section>
+                    <SectionTitle
+                        title={'Keamanan akun'}
+                        description={'Ganti password, email, dan aktifkan verifikasi dua langkah.'}
+                    />
+                    <div css={tw`grid gap-6 md:grid-cols-2 xl:grid-cols-3 items-start`}>
+                        <ContentBox title={'Password'} showFlashes={'account:password'}>
+                            <UpdatePasswordForm />
+                        </ContentBox>
+                        <ContentBox title={'Email'} showFlashes={'account:email'}>
+                            <UpdateEmailAddressForm />
+                        </ContentBox>
+                        <ContentBox title={'Verifikasi dua langkah'} showFlashes={'account:two-step'}>
+                            <ConfigureTwoFactorForm />
+                        </ContentBox>
+                    </div>
+                </section>
+            </div>
         </PageContentBlock>
     );
 };

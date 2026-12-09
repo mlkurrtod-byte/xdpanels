@@ -65,6 +65,11 @@ class RouteServiceProvider extends ServiceProvider
                     ->prefix('/api/client')
                     ->scopeBindings()
                     ->group(base_path('routes/api-client.php'));
+
+                // XD Panel: paket & langganan untuk halaman Akun Saya
+                Route::middleware(['client-api', 'throttle:api.client'])
+                    ->prefix('/api/client/xd')
+                    ->group(base_path('routes/xdpanel-client.php'));
             });
 
             Route::middleware('daemon')

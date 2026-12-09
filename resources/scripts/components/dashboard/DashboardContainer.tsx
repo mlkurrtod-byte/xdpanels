@@ -17,6 +17,7 @@ import { Button } from '@/components/elements/button/index';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faServer } from '@fortawesome/free-solid-svg-icons';
 import DashboardStats from '@/components/dashboard/DashboardStats';
+import PlanAlert from '@/components/dashboard/account/PlanAlert';
 
 export default () => {
     const { search } = useLocation();
@@ -74,6 +75,7 @@ export default () => {
                     </Link>
                 </div>
             </div>
+            <PlanAlert />
             <DashboardStats servers={servers} showingOthers={!!(showOnlyAdmin && rootAdmin)} />
             <div css={tw`flex items-center justify-between mb-3 mt-8`}>
                 <h2 css={tw`text-lg font-semibold text-white`}>
@@ -83,7 +85,7 @@ export default () => {
             {rootAdmin && (
                 <div css={tw`mb-3 flex justify-end items-center`}>
                     <p css={tw`uppercase text-xs text-neutral-400 mr-2`}>
-                        {showOnlyAdmin ? "Showing others' servers" : 'Showing your servers'}
+                        {showOnlyAdmin ? 'Menampilkan server pengguna lain' : 'Menampilkan server kamu'}
                     </p>
                     <Switch
                         name={'show_all_servers'}

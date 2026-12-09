@@ -17,11 +17,11 @@ interface Values {
 }
 
 const schema = Yup.object().shape({
-    current: Yup.string().min(1).required('You must provide your current password.'),
-    password: Yup.string().min(8).required(),
+    current: Yup.string().min(1).required('Masukkan password saat ini.'),
+    password: Yup.string().min(8, 'Password baru minimal 8 karakter.').required('Masukkan password baru.'),
     confirmPassword: Yup.string().test(
         'password',
-        'Password confirmation does not match the password you entered.',
+        'Konfirmasi password tidak sama.',
         function (value) {
             return value === this.parent.password;
         }
@@ -47,7 +47,7 @@ export default () => {
                 addFlash({
                     key: 'account:password',
                     type: 'error',
-                    title: 'Error',
+                    title: 'Gagal',
                     message: httpErrorToHuman(error),
                 })
             )
@@ -69,16 +69,16 @@ export default () => {
                                 id={'current_password'}
                                 type={'password'}
                                 name={'current'}
-                                label={'Current Password'}
+                                label={'Password saat ini'}
                             />
                             <div css={tw`mt-6`}>
                                 <Field
                                     id={'new_password'}
                                     type={'password'}
                                     name={'password'}
-                                    label={'New Password'}
+                                    label={'Password baru'}
                                     description={
-                                        'Your new password should be at least 8 characters in length and unique to this website.'
+                                        'Minimal 8 karakter dan jangan dipakai di website lain. Setelah diganti kamu perlu login ulang.'
                                     }
                                 />
                             </div>
@@ -87,11 +87,11 @@ export default () => {
                                     id={'confirm_new_password'}
                                     type={'password'}
                                     name={'confirmPassword'}
-                                    label={'Confirm New Password'}
+                                    label={'Ulangi password baru'}
                                 />
                             </div>
                             <div css={tw`mt-6`}>
-                                <Button disabled={isSubmitting || !isValid}>Update Password</Button>
+                                <Button disabled={isSubmitting || !isValid}>Simpan password</Button>
                             </div>
                         </Form>
                     </React.Fragment>
