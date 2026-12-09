@@ -144,5 +144,10 @@ Tanggal tes terakhir: 2026-12-09.
 | `eslint` | ✅ | 0 error, 0 warning (dengan `endOfLine: auto`) |
 | Queue worker & cron | 🚫 | Lokal pakai `sync`; dites di VPS |
 
-## F. Wings
-🚫 Semua — dites di VPS (Tahap 3).
+## F. Wings & installer test
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| `install/test.sh` health gate (curl `/api/system` HTTP 200) | ⏳ | Skrip exit 1 bila Wings tidak healthy; verifikasi di VPS setelah push |
+| `install/wings.sh` install-only (tanpa auto configure) | ⏳ | Default `XD_WINGS_CONFIGURE=0`; configure manual / `XD_WINGS_CONFIGURE=1` |
+| UFW aturan port otomatis (`install/xd-ports.sh`) | ⏳ | Panel + Wings + allocation bila `XD_OPEN_ALLOC_PORTS=1` |
+| Hati hijau Admin → Nodes (browser → `:8080`) | ⏳ | Butuh Wings jalan + token sinkron + port 8080 provider terbuka |

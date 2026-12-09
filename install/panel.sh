@@ -8,10 +8,12 @@
 # Kalau panel sudah terpasang, skrip ini menawarkan UPDATE (git pull, composer, migrate, build).
 #
 # Non-interaktif (opsional): XD_FQDN, XD_SSL=y|n, XD_LE_EMAIL, XD_TIMEZONE, XD_BRANCH,
-# XD_UPDATE=y|n (jawaban otomatis untuk update), XD_SKIP_ADMIN=1 (lewati pembuatan admin; dipakai test.sh).
+# XD_UPDATE=y|n (jawaban otomatis untuk update), XD_SKIP_ADMIN=1 (lewati pembuatan admin; dipakai test.sh),
+# XD_SKIP_FIREWALL=1 (lewati aturan UFW panel/Wings).
 # Password admin TIDAK pernah dibaca lewat env/argumen; diketik langsung di prompt tersembunyi.
 set -euo pipefail
 
+XD_RAW="${XD_RAW:-https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main}"
 REPO="${XD_REPO:-https://github.com/mlkurrtod-byte/xdpanels.git}"
 BRANCH="${XD_BRANCH:-main}"
 DIR="/var/www/xdpanel"
@@ -27,6 +29,14 @@ ask() { # ask VAR "Pertanyaan" "default"
     printf -v "$__var" '%s' "${__ans:-$__def}"
 }
 artisan() { (cd "$DIR" && runuser -u www-data -- php artisan "$@"); }
+
+XD_PORTS_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/xd-ports.sh"
+if [ ! -f "$XD_PORTS_FILE" ]; then
+    XD_PORTS_FILE="$(mktemp)"
+    curl -fsSL -o "$XD_PORTS_FILE" "$XD_RAW/install/xd-ports.sh"
+fi
+# shellcheck source=xd-ports.sh
+source "$XD_PORTS_FILE"
 
 [ "$(id -u)" -eq 0 ] || { c_err "Jalankan sebagai root (sudo -i)."; exit 1; }
 . /etc/os-release
@@ -238,9 +248,9 @@ nginx -t
 systemctl reload nginx
 touch "$DIR/storage/.xd-installed" # penanda: instalasi inti selesai (dipakai mode update)
 
-if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
-    ufw allow 80/tcp >/dev/null
-    ufw allow 443/tcp >/dev/null
+if [ "${XD_SKIP_FIREWALL:-0}" != "1" ]; then
+    c_info "Membuka port UFW (panel; termasuk 8080/2022 bila Wings di VPS yang sama)"
+    open_xd_firewall_ports
 fi
 
 if [ "$XD_SSL" = "y" ]; then

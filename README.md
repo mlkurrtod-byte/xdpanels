@@ -106,8 +106,9 @@ otomatis membersihkan sisanya dan memasang ulang dari awal.
 Skrip Wings memasang Docker, Wings rilis terbaru, SSL node (certbot, opsional) dan **agen custom domain**
 (Caddy + timer sinkron tiap menit, opsional).
 
-**Port yang perlu dibuka di node:** `8080` (Wings), `2022` (SFTP), port allocation server, dan `80`/`443`
-untuk custom domain.
+**Port yang perlu dibuka di node:** `8080` (Wings — **wajib dari internet** supaya hati hijau di Admin → Nodes),
+`2022` (SFTP), port allocation server, dan `80`/`443` untuk custom domain. Installer membuat aturan **UFW**
+otomatis; buka juga port yang sama di **firewall provider** (security group).
 
 ### Opsi tanpa pertanyaan (lanjutan)
 
@@ -119,9 +120,13 @@ XD_FQDN=panel.domainmu.com XD_SSL=y XD_LE_EMAIL=kamu@domainmu.com bash <(curl -f
 
 | Skrip | Variabel |
 |---|---|
-| `panel.sh` | `XD_FQDN`, `XD_SSL=y/n`, `XD_LE_EMAIL`, `XD_TIMEZONE`, `XD_BRANCH`, `XD_UPDATE=y/n`, `XD_SKIP_ADMIN=1` |
-| `wings.sh` | `XD_NODE_FQDN` (kosong = pakai IP), `XD_LE_EMAIL`, `XD_DOMAINS=y/n` |
+| `panel.sh` | `XD_FQDN`, `XD_SSL=y/n`, `XD_LE_EMAIL`, `XD_TIMEZONE`, `XD_BRANCH`, `XD_UPDATE=y/n`, `XD_SKIP_ADMIN=1`, `XD_SKIP_FIREWALL=1` |
+| `wings.sh` | `XD_NODE_FQDN`, `XD_LE_EMAIL`, `XD_DOMAINS=y/n`, `XD_WINGS_CONFIGURE=1`, `XD_RESTART_WINGS=y`, `XD_OPEN_ALLOC_PORTS=1`, `XD_SKIP_FIREWALL=1` |
+| `test.sh` | `XD_TEST_SKIP_BOOTSTRAP=1`, `XD_NODE_ID` (wajib jika skip bootstrap), `XD_TIMEZONE` |
 | `uninstall.sh` | `XD_YES=1` (tanpa konfirmasi) |
+
+`wings.sh` **default hanya memasang** Docker + binary Wings (tidak menimpa `config.yml`, tidak prompt Auto Deploy).
+Salin config dari panel atau jalankan dengan `XD_WINGS_CONFIGURE=1`.
 
 Password admin sengaja **tidak** bisa diisi lewat variabel, supaya tidak tersimpan di history/log.
 
