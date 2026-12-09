@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\XDPanel\Http\Controllers\Admin\PlanController;
+use Pterodactyl\XDPanel\Http\Controllers\Admin\SubscriptionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,4 +22,13 @@ Route::group(['prefix' => 'plans'], function () {
         ->name('admin.xd.plans.move');
 
     Route::delete('/{plan:id}', [PlanController::class, 'destroy'])->name('admin.xd.plans.delete');
+});
+
+Route::group(['prefix' => 'subscriptions'], function () {
+    Route::get('/', [SubscriptionController::class, 'index'])->name('admin.xd.subscriptions');
+    Route::get('/{server:id}', [SubscriptionController::class, 'edit'])->name('admin.xd.subscriptions.edit');
+
+    Route::put('/{server:id}', [SubscriptionController::class, 'update'])->name('admin.xd.subscriptions.update');
+    Route::post('/{server:id}/renew', [SubscriptionController::class, 'renew'])->name('admin.xd.subscriptions.renew');
+    Route::delete('/{server:id}', [SubscriptionController::class, 'destroy'])->name('admin.xd.subscriptions.delete');
 });

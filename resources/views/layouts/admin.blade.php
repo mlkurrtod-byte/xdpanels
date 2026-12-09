@@ -90,6 +90,11 @@
                                 <i class="fa fa-tags"></i> <span>Plans</span>
                             </a>
                         </li>
+                        <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.xd.subscriptions') ?: 'active' }}">
+                            <a href="{{ route('admin.xd.subscriptions') }}">
+                                <i class="fa fa-calendar-check-o"></i> <span>Langganan</span>
+                            </a>
+                        </li>
                         <li class="header">MANAGEMENT</li>
                         <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.databases') ?: 'active' }}">
                             <a href="{{ route('admin.databases') }}">

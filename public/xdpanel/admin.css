@@ -661,3 +661,34 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 /* Checkbox sederhana: <label class="xd-check"><input type="checkbox"> Teks</label> */
 .xd-check { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--xa-text-soft); margin: 4px 0 8px; cursor: pointer; }
 .xd-check input { margin: 0; flex: none; }
+
+/* ---- XD: halaman Langganan ---- */
+.xd-substat {
+    display: flex; flex-direction: column; gap: 2px; position: relative;
+    padding: 14px 16px 14px 56px; margin-bottom: 16px;
+    background: var(--xa-card); border: 1px solid var(--xa-border); border-radius: var(--xa-radius-lg);
+    color: var(--xa-text); text-decoration: none !important; transition: border-color .15s, background .15s;
+}
+.xd-substat:hover, .xd-substat.is-current { background: var(--xa-card-hover); border-color: var(--xa-border-accent); color: var(--xa-text); }
+.xd-substat > .fa {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 9px; font-size: 15px;
+    background: var(--xa-accent-soft); color: var(--xa-accent-text);
+}
+.xd-substat-active > .fa { background: var(--xa-success-soft); color: var(--xa-success-text); }
+.xd-substat-expiring > .fa { background: var(--xa-warning-soft); color: var(--xa-warning-text); }
+.xd-substat-expired > .fa { background: var(--xa-danger-soft); color: var(--xa-danger-text); }
+.xd-substat-value { font-size: 22px; font-weight: 600; color: var(--xa-text-strong); line-height: 1.1; }
+.xd-substat-label { font-size: 12px; color: var(--xa-text-muted); }
+.xd-dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; }
+.xd-dl dt { font-weight: 500; color: var(--xa-text-muted); }
+.xd-dl dd { margin: 0; color: var(--xa-text); }
+.xd-dl .label { margin-left: 4px; }
+.xd-renew { display: inline-flex; gap: 6px; align-items: center; }
+.xd-renew select.form-control { width: auto; height: 30px; }
+@media (max-width: 767px) {
+    .content-header > h1 > small { display: block; margin-top: 4px; }
+    .box-tools .btn-group { display: flex; flex-wrap: wrap; }
+    .xd-dl { grid-template-columns: 1fr; gap: 2px; }
+    .xd-dl dd { margin-bottom: 8px; }
+}
