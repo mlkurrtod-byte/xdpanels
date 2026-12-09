@@ -200,8 +200,14 @@ class DomainService
             }
         }
 
-        if (Domain::query()->where('domain', $name)->exists()) {
-            throw new DisplayException('This domain is already in use.');
+        $existing = Domain::query()->where('domain', $name)->first();
+        if ($existing) {
+            // Anti "squatting": domain yang tidak pernah diverifikasi lebih dari 24 jam boleh diklaim server lain.
+            if ($existing->verified_at === null && $existing->created_at->lt(now()->subDay())) {
+                $existing->delete();
+            } else {
+                throw new DisplayException('This domain is already in use.');
+            }
         }
 
         return $name;
