@@ -7,7 +7,7 @@
     "exported_at": "2026-12-09T00:00:00+00:00",
     "name": "Python",
     "author": "eggs@xdpanel.local",
-    "description": "Run any Python application: bots, APIs and scripts. Installs packages from requirements.txt on start.",
+    "description": "Run any Python application: bots, APIs and web apps. Web apps listen on the server port (PORT is set for you). Installs packages from requirements.txt on start.",
     "features": null,
     "docker_images": {
         "Python 3.14": "ghcr.io/parkervcp/yolks:python_3.14",
@@ -16,7 +16,7 @@
         "Python 3.11": "ghcr.io/parkervcp/yolks:python_3.11"
     },
     "file_denylist": [],
-    "startup": "if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}}; fi; python /home/container/{{PY_FILE}}",
+    "startup": "export PORT={{SERVER_PORT}} HOST=0.0.0.0; export PATH=\"/home/container/.local/bin:$PATH\"; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}}; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else python /home/container/{{PY_FILE}}; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -25,7 +25,7 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nif [ ! -f \"${PY_FILE}\" ]; then\r\ncat > \"${PY_FILE}\" <<'EOF'\r\n# Sample app created by XD Panel. Replace this file with your own code.\r\nimport os\r\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\r\n\r\nclass Handler(BaseHTTPRequestHandler):\r\n    def do_GET(self):\r\n        self.send_response(200)\r\n        self.end_headers()\r\n        self.wfile.write(b\"Hello from XD Panel (Python)\\n\")\r\n\r\nport = int(os.environ.get(\"SERVER_PORT\", 3000))\r\nprint(f\"Server listening on port {port}\", flush=True)\r\nHTTPServer((\"0.0.0.0\", port), Handler).serve_forever()\r\nEOF\r\nfi\r\necho \"Install complete\"",
+            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nif [ ! -f \"${PY_FILE}\" ]; then\r\ncat > \"${PY_FILE}\" <<'EOF'\r\n# Sample web app created by XD Panel. Replace this file with your own code.\r\nimport os\r\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\r\n\r\nclass Handler(BaseHTTPRequestHandler):\r\n    def do_GET(self):\r\n        self.send_response(200)\r\n        self.end_headers()\r\n        self.wfile.write(b\"Hello from XD Panel (Python)\\n\")\r\n\r\nport = int(os.environ.get(\"PORT\", os.environ.get(\"SERVER_PORT\", 3000)))\r\nprint(f\"Server listening on port {port}\", flush=True)\r\nHTTPServer((\"0.0.0.0\", port), Handler).serve_forever()\r\nEOF\r\nfi\r\necho \"Install complete\"",
             "container": "ghcr.io/pterodactyl/installers:debian",
             "entrypoint": "bash"
         }
@@ -33,12 +33,22 @@
     "variables": [
         {
             "name": "App File",
-            "description": "The Python file that starts your app.",
+            "description": "The Python file that starts your app. Ignored when Start Command is set.",
             "env_variable": "PY_FILE",
             "default_value": "app.py",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Start Command",
+            "description": "Optional. Custom start command, e.g. \"gunicorn -b 0.0.0.0:$PORT app:app\" or \"uvicorn main:app --host 0.0.0.0 --port $PORT\".",
+            "env_variable": "START_COMMAND",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
             "field_type": "text"
         },
         {

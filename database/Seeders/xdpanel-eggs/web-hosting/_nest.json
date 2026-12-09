@@ -1,0 +1,5 @@
+{
+    "name": "Web Hosting",
+    "description": "Classic web hosting: upload your files to public_html and they are served on the server port. Static sites and PHP (WordPress, Laravel, ...).",
+    "author": "eggs@xdpanel.local"
+}

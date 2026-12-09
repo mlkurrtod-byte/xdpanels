@@ -7,7 +7,7 @@
     "exported_at": "2026-12-09T00:00:00+00:00",
     "name": "NodeJS",
     "author": "eggs@xdpanel.local",
-    "description": "Run any Node.js application: Discord/WhatsApp bots, APIs, web servers and automation. Installs dependencies from package.json on start.",
+    "description": "Run any Node.js application: bots, APIs and web apps. Web apps listen on the server port (PORT is set for you). Installs dependencies from package.json on start.",
     "features": null,
     "docker_images": {
         "Node.js 26 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_26",
@@ -19,7 +19,7 @@
         "Node.js 18": "ghcr.io/parkervcp/yolks:nodejs_18"
     },
     "file_denylist": [],
-    "startup": "if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{NODE_PACKAGES}}\" ]]; then npm install {{NODE_PACKAGES}}; fi; if [[ -f /home/container/package.json ]]; then npm install --omit=dev; fi; node /home/container/{{MAIN_FILE}}",
+    "startup": "export PORT={{SERVER_PORT}} HOST=0.0.0.0; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{NODE_PACKAGES}}\" ]]; then npm install {{NODE_PACKAGES}}; fi; if [[ -f /home/container/package.json ]]; then npm install --omit=dev; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else node /home/container/{{MAIN_FILE}}; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -28,7 +28,7 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nif [ ! -f \"${MAIN_FILE}\" ]; then\r\ncat > \"${MAIN_FILE}\" <<'EOF'\r\n// Sample app created by XD Panel. Replace this file with your own code.\r\nconst http = require('http');\r\nconst port = process.env.SERVER_PORT || 3000;\r\nhttp.createServer((req, res) => res.end('Hello from XD Panel (Node.js)\\n'))\r\n    .listen(port, '0.0.0.0', () => console.log(`Server listening on port ${port}`));\r\nEOF\r\nfi\r\necho \"Install complete\"",
+            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nif [ ! -f \"${MAIN_FILE}\" ] && [ ! -f package.json ]; then\r\ncat > \"${MAIN_FILE}\" <<'EOF'\r\n// Sample web app created by XD Panel. Replace this file with your own code.\r\nconst http = require('http');\r\nconst port = process.env.PORT || process.env.SERVER_PORT || 3000;\r\nhttp.createServer((req, res) => res.end('Hello from XD Panel (Node.js)\\n'))\r\n    .listen(port, '0.0.0.0', () => console.log(`Server listening on port ${port}`));\r\nEOF\r\nfi\r\necho \"Install complete\"",
             "container": "ghcr.io/pterodactyl/installers:debian",
             "entrypoint": "bash"
         }
@@ -36,12 +36,22 @@
     "variables": [
         {
             "name": "Main File",
-            "description": "The file that starts your app.",
+            "description": "The file that starts your app. Ignored when Start Command is set.",
             "env_variable": "MAIN_FILE",
             "default_value": "index.js",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Start Command",
+            "description": "Optional. Custom start command, e.g. \"npm start\" or \"npm run start:prod\". Your app should listen on $PORT.",
+            "env_variable": "START_COMMAND",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
             "field_type": "text"
         },
         {
