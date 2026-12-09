@@ -153,13 +153,13 @@ const Sidebar = ({ section, onNavigate }: { section?: ShellSection; onNavigate?:
 
     const global: ShellNavItem[] = [
         { key: 'dashboard', label: 'Dashboard', icon: faThLarge, to: '/dashboard', exact: true },
-        { key: 'plans', label: 'Paket & Harga', icon: faTags, href: '/plans' },
-        ...(rootAdmin ? [{ key: 'admin', label: 'Panel Admin', icon: faUserShield, href: '/admin' }] : []),
+        { key: 'plans', label: 'Plans & Pricing', icon: faTags, href: '/plans' },
+        ...(rootAdmin ? [{ key: 'admin', label: 'Admin Panel', icon: faUserShield, href: '/admin' }] : []),
     ];
 
     return (
         <nav
-            aria-label={'Navigasi utama'}
+            aria-label={'Main navigation'}
             css={tw`flex flex-col h-full overflow-y-auto`}
             style={{ background: 'var(--xd-panel, #101019)' }}
             onClick={(e) => {
@@ -250,7 +250,7 @@ export default ({ section, header, children }: Props) => {
                     >
                         <button
                             type={'button'}
-                            aria-label={'Tutup menu'}
+                            aria-label={'Close menu'}
                             onClick={() => setDrawer(false)}
                             css={tw`absolute top-4 right-3 z-10 w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-white`}
                         >
@@ -267,14 +267,14 @@ export default ({ section, header, children }: Props) => {
                     style={{ background: 'var(--xd-base, #09090f)', borderColor: 'var(--xd-border, #292938)' }}
                 >
                     <TopAction css={tw`lg:hidden`}>
-                        <button type={'button'} aria-label={'Buka menu'} onClick={() => setDrawer(true)}>
+                        <button type={'button'} aria-label={'Open menu'} onClick={() => setDrawer(true)}>
                             <FontAwesomeIcon icon={faBars} />
                         </button>
                     </TopAction>
                     <div css={tw`flex-1 min-w-0`}>{header}</div>
                     <TopAction css={tw`flex items-center gap-1`}>
                         <SearchContainer />
-                        <Tooltip placement={'bottom'} content={'Akun Saya'}>
+                        <Tooltip placement={'bottom'} content={'Account'}>
                             <Link to={'/account'} css={tw`gap-2`}>
                                 <Avatar.User className={'w-7 h-7'} />
                                 <span
@@ -285,8 +285,8 @@ export default ({ section, header, children }: Props) => {
                                 </span>
                             </Link>
                         </Tooltip>
-                        <Tooltip placement={'bottom'} content={'Keluar'}>
-                            <button type={'button'} aria-label={'Keluar'} onClick={onTriggerLogout}>
+                        <Tooltip placement={'bottom'} content={'Sign out'}>
+                            <button type={'button'} aria-label={'Sign out'} onClick={onTriggerLogout}>
                                 <FontAwesomeIcon icon={faSignOutAlt} />
                             </button>
                         </Tooltip>

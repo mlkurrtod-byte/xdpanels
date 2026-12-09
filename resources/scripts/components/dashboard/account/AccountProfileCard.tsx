@@ -51,25 +51,25 @@ export default ({ user, plans }: { user: UserData; plans?: AccountPlans }) => {
                         <div css={tw`flex flex-wrap items-center gap-2 mt-2`}>
                             {user.rootAdmin && <StatusBadge status={'accent'}>Administrator</StatusBadge>}
                             {user.useTotp ? (
-                                <StatusBadge status={'active'}>2FA aktif</StatusBadge>
+                                <StatusBadge status={'active'}>2FA enabled</StatusBadge>
                             ) : (
-                                <StatusBadge status={'expiring'}>2FA belum aktif</StatusBadge>
+                                <StatusBadge status={'expiring'}>2FA disabled</StatusBadge>
                             )}
                             <span css={tw`text-xs text-neutral-400 inline-flex items-center gap-1.5`}>
                                 <FontAwesomeIcon icon={faCalendarAlt} />
-                                Bergabung {formatDate(user.createdAt)}
+                                Joined {formatDate(user.createdAt)}
                             </span>
                         </div>
                     </div>
                 </div>
                 <div css={tw`grid grid-cols-3 gap-3 lg:w-96 flex-shrink-0`}>
-                    <Stat label={'Server saya'} value={dash ?? String(items.length)} />
-                    <Stat label={'Paket aktif'} value={dash ?? String(active)} />
+                    <Stat label={'Servers'} value={dash ?? String(items.length)} />
+                    <Stat label={'Active plans'} value={dash ?? String(active)} />
                     {ended > 0 ? (
-                        <Stat label={'Kedaluwarsa'} value={String(ended)} tone={'danger'} />
+                        <Stat label={'Expired'} value={String(ended)} tone={'danger'} />
                     ) : (
                         <Stat
-                            label={'Segera habis'}
+                            label={'Expiring soon'}
                             value={dash ?? String(expiring)}
                             tone={expiring ? 'warn' : undefined}
                         />

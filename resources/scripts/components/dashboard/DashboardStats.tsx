@@ -47,15 +47,15 @@ export default ({ servers, showingOthers }: Props) => {
     const installing = items.filter((s) => s.status === 'installing').length;
     const memory = items.reduce((sum, s) => sum + (s.limits.memory || 0), 0);
     const disk = items.reduce((sum, s) => sum + (s.limits.disk || 0), 0);
-    const scope = partial ? 'di halaman ini' : showingOthers ? 'server lain' : 'semua server';
+    const scope = partial ? 'on this page' : showingOthers ? 'other servers' : 'all servers';
 
     return (
         <div css={tw`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3`}>
             <StatCard
                 icon={faServer}
-                label={'Total server'}
+                label={'Total servers'}
                 value={servers ? String(servers.pagination.total) : '—'}
-                hint={installing ? `${installing} sedang install` : undefined}
+                hint={installing ? `${installing} installing` : undefined}
             />
             <StatCard
                 icon={faPauseCircle}
@@ -65,13 +65,13 @@ export default ({ servers, showingOthers }: Props) => {
             />
             <StatCard
                 icon={faMemory}
-                label={'RAM dialokasikan'}
+                label={'RAM allocated'}
                 value={servers ? (memory ? bytesToString(mbToBytes(memory)) : '0') : '—'}
                 hint={servers ? scope : undefined}
             />
             <StatCard
                 icon={faHdd}
-                label={'Disk dialokasikan'}
+                label={'Disk allocated'}
                 value={servers ? (disk ? bytesToString(mbToBytes(disk)) : '0') : '—'}
                 hint={servers ? scope : undefined}
             />

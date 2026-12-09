@@ -42,12 +42,12 @@ export default () => {
         if (!picked) return;
 
         if (AVATAR_TYPES.indexOf(picked.type) < 0) {
-            setError('Format harus JPG, PNG, atau WebP.');
+            setError('The image must be a JPG, PNG or WebP file.');
             reset();
             return;
         }
         if (picked.size > AVATAR_MAX_BYTES) {
-            setError('Ukuran gambar maksimal 2 MB.');
+            setError('The image may not be larger than 2 MB.');
             reset();
             return;
         }
@@ -85,11 +85,11 @@ export default () => {
             <Dialog.Confirm
                 open={confirmDelete}
                 onClose={() => setConfirmDelete(false)}
-                title={'Hapus foto profil?'}
-                confirm={'Hapus'}
+                title={'Remove profile picture?'}
+                confirm={'Remove'}
                 onConfirmed={onDelete}
             >
-                Foto profil kamu akan dihapus dan diganti tampilan tanpa foto.
+                Your profile picture will be removed and replaced with the default placeholder.
             </Dialog.Confirm>
 
             <div css={tw`relative`}>
@@ -98,7 +98,7 @@ export default () => {
                         css={tw`inline-flex w-20 h-20 rounded-full overflow-hidden`}
                         style={{ boxShadow: '0 0 0 2px var(--xd-accent-500, #8b5cf6)' }}
                     >
-                        <img src={preview} alt={'Pratinjau'} css={tw`w-full h-full object-cover`} />
+                        <img src={preview} alt={'Preview'} css={tw`w-full h-full object-cover`} />
                     </span>
                 ) : (
                     <Avatar.User className={'w-20 h-20'} />
@@ -117,16 +117,16 @@ export default () => {
             {file ? (
                 <div css={tw`flex flex-wrap gap-2`}>
                     <Button size={Button.Sizes.Small} onClick={onSave} disabled={busy}>
-                        {busy ? 'Menyimpan…' : 'Simpan foto'}
+                        {busy ? 'Saving…' : 'Save picture'}
                     </Button>
                     <Button.Text size={Button.Sizes.Small} onClick={reset} disabled={busy}>
-                        Batal
+                        Cancel
                     </Button.Text>
                 </div>
             ) : (
                 <div css={tw`flex flex-wrap gap-2`}>
                     <Button.Text size={Button.Sizes.Small} onClick={() => input.current?.click()} disabled={busy}>
-                        {user.avatarUrl ? 'Ganti foto' : 'Upload foto'}
+                        {user.avatarUrl ? 'Change picture' : 'Upload picture'}
                     </Button.Text>
                     {user.avatarUrl && (
                         <Button.Danger
@@ -135,12 +135,12 @@ export default () => {
                             onClick={() => setConfirmDelete(true)}
                             disabled={busy}
                         >
-                            Hapus
+                            Remove
                         </Button.Danger>
                     )}
                 </div>
             )}
-            <p css={tw`text-xs text-neutral-500`}>JPG, PNG, atau WebP · maks. 2 MB · dipotong persegi.</p>
+            <p css={tw`text-xs text-neutral-500`}>JPG, PNG or WebP · max 2 MB · cropped to a square.</p>
             {error && (
                 <p role={'alert'} css={tw`text-xs text-red-300`}>
                     {error}

@@ -18,10 +18,12 @@ export default () => {
 
     const danger = ended > 0;
     const text = danger
-        ? `${ended} paket sudah habis masa berlakunya${
-              expiring ? ` dan ${expiring} segera habis` : ''
-          }. Server terkait disuspend sampai diperpanjang.`
-        : `${expiring} paket akan habis dalam ${data!.expiringDays} hari. Perpanjang agar server tidak disuspend.`;
+        ? `${ended} plan${ended === 1 ? ' has' : 's have'} expired${
+              expiring ? ` and ${expiring} expire${expiring === 1 ? 's' : ''} soon` : ''
+          }. Affected servers stay suspended until renewed.`
+        : `${expiring} plan${expiring === 1 ? '' : 's'} will expire within ${
+              data!.expiringDays
+          } days. Renew to avoid suspension.`;
 
     return (
         <div
@@ -37,7 +39,7 @@ export default () => {
                 to={'/account'}
                 css={tw`text-sm font-medium text-white no-underline whitespace-nowrap hover:underline`}
             >
-                Lihat paket saya →
+                View my plans →
             </Link>
         </div>
     );

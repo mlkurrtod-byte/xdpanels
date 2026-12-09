@@ -62,21 +62,21 @@ export default () => {
         <PageContentBlock title={'Dashboard'} showFlashKey={'dashboard'}>
             <div css={tw`mb-6`}>
                 <div>
-                    <h1 css={tw`text-2xl sm:text-3xl font-semibold text-white`}>Halo, {username} 👋</h1>
-                    <p css={tw`text-sm text-neutral-400 mt-1`}>Kelola semua server kamu dari sini.</p>
+                    <h1 css={tw`text-2xl sm:text-3xl font-semibold text-white`}>Welcome back, {username}</h1>
+                    <p css={tw`text-sm text-neutral-400 mt-1`}>Manage all of your servers from one place.</p>
                 </div>
             </div>
             <PlanAlert />
             <DashboardStats servers={servers} showingOthers={!!(showOnlyAdmin && rootAdmin)} />
             <div css={tw`flex items-center justify-between mb-3 mt-8`}>
                 <h2 css={tw`text-lg font-semibold text-white`}>
-                    {showOnlyAdmin && rootAdmin ? 'Server pengguna lain' : 'Server kamu'}
+                    {showOnlyAdmin && rootAdmin ? 'Other servers' : 'Your servers'}
                 </h2>
             </div>
             {rootAdmin && (
                 <div css={tw`mb-3 flex justify-end items-center`}>
                     <p css={tw`uppercase text-xs text-neutral-400 mr-2`}>
-                        {showOnlyAdmin ? 'Menampilkan server pengguna lain' : 'Menampilkan server kamu'}
+                        {showOnlyAdmin ? 'Showing other servers' : 'Showing your servers'}
                     </p>
                     <Switch
                         name={'show_all_servers'}
@@ -104,12 +104,12 @@ export default () => {
                                 >
                                     <FontAwesomeIcon icon={faServer} />
                                 </div>
-                                <h3 css={tw`text-lg font-semibold text-white`}>Belum ada server</h3>
+                                <h3 css={tw`text-lg font-semibold text-white`}>No servers yet</h3>
                                 <p css={tw`text-sm text-neutral-400 mt-1 mb-5`}>
-                                    Pilih paket yang pas untuk bot atau aplikasi kamu.
+                                    There are no servers associated with your account yet. Pick a plan to get started.
                                 </p>
                                 <a href={'/plans'} css={tw`no-underline`}>
-                                    <Button>Lihat Paket</Button>
+                                    <Button>View Plans</Button>
                                 </a>
                             </div>
                         )

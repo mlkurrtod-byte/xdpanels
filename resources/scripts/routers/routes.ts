@@ -64,14 +64,14 @@ export default {
     account: [
         {
             path: '/',
-            name: 'Akun Saya',
+            name: 'Account',
             icon: faUserCircle,
             component: AccountOverviewContainer,
             exact: true,
         },
         {
             path: '/api',
-            name: 'API Key',
+            name: 'API Credentials',
             icon: faKey,
             component: AccountApiContainer,
         },
@@ -83,7 +83,7 @@ export default {
         },
         {
             path: '/activity',
-            name: 'Aktivitas',
+            name: 'Activity',
             icon: faHistory,
             component: ActivityLogContainer,
         },

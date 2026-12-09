@@ -18,16 +18,16 @@ export default () => {
     );
 
     const header = location.pathname.startsWith('/account') ? (
-        <ShellTitle title={current?.name || 'Akun'} caption={'Akun'} />
+        <ShellTitle title={current?.name || 'Account'} caption={'Account'} />
     ) : (
-        <ShellTitle title={'Dashboard'} caption={'Server yang bisa kamu akses'} />
+        <ShellTitle title={'Dashboard'} caption={'Servers you have access to'} />
     );
 
     return (
         <AppShell
             header={header}
             section={{
-                title: 'Akun',
+                title: 'Account',
                 items: routes.account
                     .filter((route) => !!route.name)
                     .map(({ path, name, exact = false, icon }) => ({

@@ -107,7 +107,7 @@ export default () => {
         if (rootAdmin && serverId) {
             list.push({
                 key: 'admin',
-                label: 'Kelola di Admin',
+                label: 'Manage in Admin',
                 icon: faUserShield,
                 href: `/admin/servers/view/${serverId}`,
                 newTab: true,

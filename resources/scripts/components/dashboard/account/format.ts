@@ -1,10 +1,10 @@
-// XD Panel: format tanggal Indonesia, mis. "9 Desember 2026".
+// XD Panel: format tanggal panel (Inggris), mis. "Dec 9, 2026".
 export const formatDate = (date: Date | null | undefined, withTime = false): string => {
     if (!date || isNaN(date.getTime())) return '—';
 
-    return date.toLocaleDateString('id-ID', {
+    return date.toLocaleDateString('en-US', {
         day: 'numeric',
-        month: 'long',
+        month: 'short',
         year: 'numeric',
         ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
     });

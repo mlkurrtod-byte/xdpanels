@@ -38,7 +38,7 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
                         href={'/'}
                         css={tw`self-start mb-4 text-sm text-neutral-400 hover:text-white no-underline transition-colors`}
                     >
-                        &larr; Kembali ke beranda
+                        &larr; Back to home
                     </a>
                     {brand?.logo && <img src={brand.logo} alt={brand.name} css={tw`w-36 rounded-xl`} />}
                 </div>

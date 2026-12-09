@@ -22,8 +22,8 @@ import { Button } from '@/components/elements/button/index';
 
 // XD Panel: kartu "Paket Saya" di halaman Akun Saya.
 
-const size = (mb: number) => (mb > 0 ? bytesToString(mbToBytes(mb), 1) : 'Tanpa batas');
-const cpu = (percent: number) => (percent > 0 ? `${+(percent / 100).toFixed(2)} vCPU` : 'Tanpa batas');
+const size = (mb: number) => (mb > 0 ? bytesToString(mbToBytes(mb), 1) : 'Unlimited');
+const cpu = (percent: number) => (percent > 0 ? `${+(percent / 100).toFixed(2)} vCPU` : 'Unlimited');
 
 const Spec = ({ icon, label, value }: { icon: IconDefinition; label: string; value: string }) => (
     <div css={tw`flex items-center gap-2 min-w-0`}>
@@ -38,9 +38,9 @@ const Specs = ({ limits }: { limits: ServerLimits }) => (
         <Spec icon={faMemory} label={'RAM'} value={size(limits.memory)} />
         <Spec icon={faMicrochip} label={'CPU'} value={cpu(limits.cpu)} />
         <Spec icon={faHdd} label={'Disk'} value={size(limits.disk)} />
-        <Spec icon={faDatabase} label={'Database'} value={String(limits.databases ?? 0)} />
-        <Spec icon={faArchive} label={'Backup'} value={String(limits.backups ?? 0)} />
-        <Spec icon={faNetworkWired} label={'Port'} value={String(limits.allocations ?? 0)} />
+        <Spec icon={faDatabase} label={'Databases'} value={String(limits.databases ?? 0)} />
+        <Spec icon={faArchive} label={'Backups'} value={String(limits.backups ?? 0)} />
+        <Spec icon={faNetworkWired} label={'Ports'} value={String(limits.allocations ?? 0)} />
     </div>
 );
 
@@ -53,10 +53,10 @@ const barColor: Record<Subscription['status'], string> = {
 };
 
 const remainingText = (sub: Subscription) => {
-    if (sub.daysLeft === null) return 'Tanpa batas waktu';
-    if (sub.daysLeft < 0) return `Berakhir ${Math.abs(sub.daysLeft)} hari lalu`;
-    if (sub.daysLeft === 0) return 'Berakhir hari ini';
-    return `Sisa ${sub.daysLeft} hari`;
+    if (sub.daysLeft === null) return 'No expiry';
+    if (sub.daysLeft < 0) return `Expired ${Math.abs(sub.daysLeft)} day${Math.abs(sub.daysLeft) === 1 ? '' : 's'} ago`;
+    if (sub.daysLeft === 0) return 'Expires today';
+    return `${sub.daysLeft} day${sub.daysLeft === 1 ? '' : 's'} left`;
 };
 
 const Period = ({ sub }: { sub: Subscription }) => {
@@ -82,7 +82,7 @@ const Period = ({ sub }: { sub: Subscription }) => {
                     {remainingText(sub)}
                 </span>
                 <span css={tw`text-xs text-neutral-400`}>
-                    {sub.expiresAt ? `s/d ${formatDate(sub.expiresAt)}` : `sejak ${formatDate(sub.startsAt)}`}
+                    {sub.expiresAt ? `until ${formatDate(sub.expiresAt)}` : `since ${formatDate(sub.startsAt)}`}
                 </span>
             </div>
             {sub.expiresAt && (
@@ -109,13 +109,13 @@ const tone: Record<Subscription['status'], { text: string; background: string; b
 const notice = (sub: Subscription) => {
     switch (sub.status) {
         case 'reactivating':
-            return 'Masa berlaku sudah diperpanjang. Server sedang diaktifkan kembali secara otomatis — biasanya dalam beberapa menit.';
+            return 'Your plan has been renewed. The server is being reactivated automatically — this usually takes a few minutes.';
         case 'suspended':
-            return 'Server disuspend karena masa berlaku habis. Hubungi admin untuk memperpanjang — server aktif kembali otomatis setelah diperpanjang.';
+            return 'This server was suspended because the plan expired. Contact an administrator to renew — the server is reactivated automatically once renewed.';
         case 'expired':
-            return 'Masa berlaku sudah habis. Server akan disuspend otomatis — hubungi admin untuk memperpanjang.';
+            return 'This plan has expired. The server will be suspended automatically — contact an administrator to renew.';
         case 'expiring':
-            return 'Masa berlaku segera habis. Hubungi admin untuk memperpanjang sebelum tanggal berakhir agar server tidak disuspend.';
+            return 'This plan expires soon. Contact an administrator to renew before the expiry date to avoid suspension.';
         default:
             return null;
     }
@@ -134,7 +134,7 @@ const PlanCard = ({ item }: { item: OwnedServerPlan }) => {
         >
             <div css={tw`flex items-start justify-between gap-3`}>
                 <div css={tw`min-w-0`}>
-                    <p css={tw`text-2xs uppercase tracking-wider text-neutral-400`}>Paket</p>
+                    <p css={tw`text-2xs uppercase tracking-wider text-neutral-400`}>Plan</p>
                     <h3 css={tw`text-lg font-semibold text-white truncate`}>{sub.planName}</h3>
                     <p css={tw`text-sm text-neutral-300`}>
                         <span css={tw`font-semibold text-primary-200`}>{sub.priceLabel}</span>
@@ -166,7 +166,7 @@ const PlanCard = ({ item }: { item: OwnedServerPlan }) => {
                 <FontAwesomeIcon icon={faServer} css={tw`text-primary-300`} />
                 <span css={tw`text-sm text-neutral-100 truncate`}>{item.server.name}</span>
                 {item.server.status === 'suspended' && (
-                    <span css={tw`text-2xs uppercase tracking-wider text-red-300`}>disuspend</span>
+                    <span css={tw`text-2xs uppercase tracking-wider text-red-300`}>suspended</span>
                 )}
                 <FontAwesomeIcon
                     icon={faArrowRight}
@@ -189,7 +189,7 @@ const NoPlanRow = ({ item }: { item: OwnedServerPlan }) => (
             {size(item.server.limits.memory)} · {cpu(item.server.limits.cpu)} · {size(item.server.limits.disk)}
         </span>
         <StatusBadge status={null} css={tw`ml-auto`}>
-            Tanpa paket
+            No plan
         </StatusBadge>
     </Link>
 );
@@ -198,7 +198,7 @@ export default ({ data, error }: { data?: AccountPlans; error?: string }) => {
     if (error) {
         return (
             <div className={'xd-glass'} css={tw`rounded-xl p-5 text-sm text-red-200`}>
-                Gagal memuat paket: {error}
+                Failed to load plans: {error}
             </div>
         );
     }
@@ -225,13 +225,13 @@ export default ({ data, error }: { data?: AccountPlans; error?: string }) => {
                 >
                     <FontAwesomeIcon icon={faBoxOpen} />
                 </div>
-                <h3 css={tw`text-lg font-semibold text-white`}>Belum punya paket</h3>
+                <h3 css={tw`text-lg font-semibold text-white`}>No plans yet</h3>
                 <p css={tw`text-sm text-neutral-400 mt-1 mb-5 max-w-md mx-auto`}>
-                    Pilih paket yang sesuai, lalu server kamu akan muncul di sini lengkap dengan masa berlakunya.
+                    Once you choose a plan, your servers will appear here along with their expiry dates.
                 </p>
                 <a href={data.plansUrl} css={tw`no-underline`}>
                     <Button>
-                        Lihat paket <FontAwesomeIcon icon={faArrowRight} css={tw`ml-2`} />
+                        View plans <FontAwesomeIcon icon={faArrowRight} css={tw`ml-2`} />
                     </Button>
                 </a>
             </div>
@@ -250,7 +250,7 @@ export default ({ data, error }: { data?: AccountPlans; error?: string }) => {
             {withoutPlan.length > 0 && (
                 <div css={tw`flex flex-col gap-2`}>
                     <p css={tw`text-xs text-neutral-400 px-1`}>
-                        Server tanpa paket — hubungi admin bila server ini seharusnya punya paket.
+                        Servers without a plan — contact an administrator if a server should have one.
                     </p>
                     {withoutPlan.map((item) => (
                         <NoPlanRow key={item.server.identifier} item={item} />

@@ -36,10 +36,10 @@ export default () => {
     }, []);
 
     return (
-        <PageContentBlock title={'Akun Saya'}>
+        <PageContentBlock title={'Account'}>
             {state?.twoFactorRedirect && (
-                <MessageBox title={'Wajib 2FA'} type={'error'}>
-                    Akun ini wajib memakai verifikasi dua langkah sebelum bisa melanjutkan.
+                <MessageBox title={'2-Factor Required'} type={'error'}>
+                    Your account must have two-factor authentication enabled in order to continue.
                 </MessageBox>
             )}
 
@@ -48,25 +48,25 @@ export default () => {
 
                 <section>
                     <SectionTitle
-                        title={'Paket saya'}
-                        description={'Paket aktif tiap server, masa berlaku, dan spesifikasi yang kamu dapat.'}
+                        title={'My plans'}
+                        description={'The active plan for each server, its expiry date and included resources.'}
                     />
                     <AccountPlansSection data={plans} error={error} />
                 </section>
 
                 <section>
                     <SectionTitle
-                        title={'Keamanan akun'}
-                        description={'Ganti password, email, dan aktifkan verifikasi dua langkah.'}
+                        title={'Security'}
+                        description={'Change your password and email, and set up two-factor authentication.'}
                     />
                     <div css={tw`grid gap-6 md:grid-cols-2 xl:grid-cols-3 items-start`}>
-                        <ContentBox title={'Password'} showFlashes={'account:password'}>
+                        <ContentBox title={'Update Password'} showFlashes={'account:password'}>
                             <UpdatePasswordForm />
                         </ContentBox>
-                        <ContentBox title={'Email'} showFlashes={'account:email'}>
+                        <ContentBox title={'Update Email Address'} showFlashes={'account:email'}>
                             <UpdateEmailAddressForm />
                         </ContentBox>
-                        <ContentBox title={'Verifikasi dua langkah'} showFlashes={'account:two-step'}>
+                        <ContentBox title={'Two-Step Verification'} showFlashes={'account:two-step'}>
                             <ConfigureTwoFactorForm />
                         </ContentBox>
                     </div>
