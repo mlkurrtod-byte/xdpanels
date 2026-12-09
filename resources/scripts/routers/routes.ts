@@ -13,6 +13,7 @@ import AccountApiContainer from '@/components/dashboard/AccountApiContainer';
 import AccountSSHContainer from '@/components/dashboard/ssh/AccountSSHContainer';
 import ActivityLogContainer from '@/components/dashboard/activity/ActivityLogContainer';
 import ServerActivityLogContainer from '@/components/server/ServerActivityLogContainer';
+import DomainsContainer from '@/components/server/domains/DomainsContainer';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
     faArchive,
@@ -28,6 +29,7 @@ import {
     faUserCircle,
     faUsers,
     faFingerprint,
+    faGlobe,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Each of the router files is already code split out appropriately — so
@@ -37,6 +39,9 @@ import {
 // for the server dashboard when they're only needed for specific instances.
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
+// XDPANEL: halaman detail & form custom domain.
+const DomainFormContainer = lazy(() => import('@/components/server/domains/DomainFormContainer'));
+const DomainViewContainer = lazy(() => import('@/components/server/domains/DomainViewContainer'));
 
 interface RouteDefinition {
     path: string;
@@ -150,6 +155,31 @@ export default {
             name: 'Network',
             icon: faNetworkWired,
             component: NetworkContainer,
+        },
+        {
+            path: '/domains',
+            permission: 'domain.*',
+            name: 'Domains',
+            icon: faGlobe,
+            component: DomainsContainer,
+        },
+        {
+            path: '/domains/new',
+            permission: 'domain.create',
+            name: undefined,
+            component: DomainFormContainer,
+        },
+        {
+            path: '/domains/:domain(\\d+)',
+            permission: 'domain.*',
+            name: undefined,
+            component: DomainViewContainer,
+        },
+        {
+            path: '/domains/:domain(\\d+)/edit',
+            permission: 'domain.update',
+            name: undefined,
+            component: DomainFormContainer,
         },
         {
             path: '/startup',
