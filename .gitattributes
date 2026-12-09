@@ -1,0 +1,2 @@
+# XD Panel: skrip shell harus LF supaya jalan di node Linux walau di-checkout di Windows.
+*.sh text eol=lf

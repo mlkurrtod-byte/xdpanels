@@ -108,7 +108,7 @@ ubah `@font-face` di `head.blade.php`, dan nama font di `tokens.json`.
 | `resources/views/xdpanel/avatar.blade.php` | Partial `<img>` avatar untuk halaman admin |
 | `app/Http/ViewComposers/AssetComposer.php` | Mengirim `brand` ke React (`window.SiteConfiguration.brand`) |
 | `app/XDPanel/Admin/OverviewStats.php` | Query read-only untuk Admin Overview |
-| `database/Seeders/XDPanelEggSeeder.php` + `database/Seeders/xdpanel-eggs/` | Nest "XD Panel Apps" |
+| `database/Seeders/XDPanelEggSeeder.php` + `database/Seeders/xdpanel-eggs/` | Nest per runtime (lihat bagian 5) |
 
 ## 4. Alur render
 
@@ -124,41 +124,89 @@ Browser → routes/admin.php (/admin/*) → Admin\*Controller → resources/view
 - Ubah tampilan halaman user → edit `resources/scripts/**` lalu build.
 - Ubah tampilan admin → edit `public/xdpanel/admin.css` / `resources/views/admin/**`, cukup refresh.
 
-## 5. Egg "XD Panel Apps"
+## 5. Nest & egg (satu nest per runtime)
 
-Nest berisi **NodeJS, Bun, Python, Golang, Lavalink**.
+| Nest | Egg |
+|---|---|
+| NodeJS | NodeJS |
+| Python | Python |
+| Bun | Bun |
+| Golang | Golang |
+| Lavalink | Lavalink |
+| Minecraft | Paper, Purpur, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Velocity, BungeeCord, Bedrock (Official), PocketMine-MP, PowerNukkitX |
+| Web Hosting | Static Website (Caddy), PHP Website (FrankenPHP) |
 
 ```powershell
 php database/Seeders/xdpanel-eggs/build.php
 php artisan db:seed --class="Database\Seeders\XDPanelEggSeeder" --force
 ```
 
-- Edit egg: ubah `database/Seeders/xdpanel-eggs/build.php` → jalankan dua perintah di atas (egg lama di-update, tidak dobel).
-- Image runtime: `ghcr.io/parkervcp/yolks` (sama seperti egg bawaan Pterodactyl); installer `ghcr.io/pterodactyl/installers:debian`.
-- Semua egg mendukung git clone opsional (`GIT_ADDRESS`, `BRANCH`, `AUTO_UPDATE`) dan membuat app contoh yang listen di `SERVER_PORT`.
-- Install & start egg baru bisa dites setelah ada node Wings (Linux + Docker).
+- Semua egg dibuat oleh `database/Seeders/xdpanel-eggs/build.php` → menghasilkan `xdpanel-eggs/<nest>/_nest.json` +
+  `egg-*.json`. Jangan edit JSON manual; ubah `build.php` lalu jalankan dua perintah di atas.
+- Seeder idempotent: egg XD dicari berdasarkan author + nama di semua nest XD, jadi egg lama **dipindah** (server ikut
+  pindah nest) dan tidak dobel. Nest lama "XD Panel Apps" dihapus otomatis kalau sudah kosong.
+- `DatabaseSeeder` hanya memanggil `XDPanelEggSeeder`; file `NestSeeder.php`, `EggSeeder.php`, `eggs/` bawaan sengaja
+  tetap ada supaya merge upstream tidak konflik.
+- Image: `ghcr.io/parkervcp/yolks` (Node, Python, Bun, Java, debian) dan `ghcr.io/pterodactyl/yolks` (Go, Java).
+  Installer Java: `ghcr.io/parkervcp/installers:java_25`. Tag dicek langsung di ghcr (Des 2026).
+- Paper/Folia/Velocity memakai API **fill.papermc.io v3** (API v2 sudah mati/410).
+- Nukkit klasik **tidak** disediakan karena CI-nya down (502); pakai PowerNukkitX.
 
-**Satu-satunya nest.** XD Panel hanya memakai nest "XD Panel Apps". Nest bawaan (Minecraft, Source Engine, Voice
-Servers, Rust) sudah dihapus dari database, dan `DatabaseSeeder` sekarang hanya memanggil `XDPanelEggSeeder`, jadi
-`db:seed` tidak memunculkannya lagi. File `database/Seeders/NestSeeder.php`, `EggSeeder.php` dan `eggs/` sengaja tetap ada
-supaya merge dari upstream tidak konflik.
+**Bot & web app (gaya Heroku).** Semua egg aplikasi menjalankan
+`export PORT={{SERVER_PORT}} HOST=0.0.0.0; <START_COMMAND>`. Jadi app web cukup `listen(process.env.PORT)`
+(atau `os.environ["PORT"]` di Python) dan langsung bisa dibuka di `http://IP-node:port`. Variabel `START_COMMAND` bisa
+diubah user di tab Startup (mis. `npm start`, `gunicorn app:app -b 0.0.0.0:$PORT`). Bisa juga dipasang domain sendiri (5a).
 
-**Versi image** (tag dicek langsung di `ghcr.io/parkervcp/yolks`, Des 2026):
-- Node.js: 26 (LTS, default), 25, 24 (LTS), 23, 22 (LTS), 20, 18. `nodejs_27` belum ada.
-- Python: 3.14, 3.13, … · Go: 1.23 (1.24/1.25 belum ada di yolks) · Bun: latest · Lavalink: Java 21.
-- Menambah versi: cek dulu tagnya ada (HEAD manifest di ghcr), lalu tambah di `build.php` dan jalankan dua perintah di atas.
+**Web Hosting.** Yolks tidak punya image nginx/php, jadi egg memakai binary resmi di image `parkervcp/yolks:debian`:
+- Static Website: Caddy `file-server` dari `WEB_ROOT` (default `public_html`), opsi `SPA_MODE` & `DIR_LISTING`.
+- PHP Website: FrankenPHP (Caddy + PHP) `php-server`, `composer.phar` ikut terpasang, `php.ini` di folder server (PHPRC).
+User cukup upload file lewat File Manager/SFTP ke `public_html`.
 
-**Logo runtime** (`public/xdpanel/runtimes/*.svg`): Node.js, Bun, Python, Go dari [Simple Icons](https://simpleicons.org)
-(lisensi CC0); Lavalink memakai ikon musik Font Awesome Free (CC BY 4.0, sudah dipakai di panel). Pemetaan nama egg →
-file + warna ada di **dua tempat** yang harus sama:
-- Website publik: `resources/views/xdpanel/site/partials/runtime-mark.blade.php` (SVG dicetak inline).
-- Panel React: `resources/scripts/components/elements/RuntimeIcon.tsx` (logo lewat CSS mask), dipakai di daftar server
-  dashboard dan header console. Nama egg diambil dari API bawaan `?include=egg` (tanpa ubah backend).
+**Logo runtime** — satu sumber: `resources/xdpanel/runtimes.json` (`marks`: file, warna tile, warna logo, skala;
+`aliases`: nama egg → mark, mis. semua egg Minecraft → `minecraft`). Dipakai oleh:
+- Website publik: `resources/views/xdpanel/site/partials/runtime-mark.blade.php` (SVG inline).
+- Panel React: `resources/scripts/components/elements/RuntimeIcon.tsx` (import JSON, CSS mask).
+File SVG di `public/xdpanel/runtimes/`: Node.js, Bun, Python, Go, PHP, HTML5 dari [Simple Icons](https://simpleicons.org)
+(CC0); Lavalink ikon musik Font Awesome Free (CC BY 4.0); **Minecraft = grass block buatan sendiri** (bukan logo resmi).
+SVG hanya boleh berisi `<path>`. Nama egg yang tidak dikenal tampil sebagai 2 huruf / ikon server.
 
-Gaya: tile berwarna brand + logo warna kontras (mis. Python biru + kuning, Node hijau + putih) supaya jelas di tema gelap.
-Runtime tanpa file SVG tampil sebagai 2 huruf (website) / ikon server (panel). SVG harus hanya berisi `<path>` (tanpa script).
+Grup runtime di landing/plans: `config/xdpanel.php` → `runtime_groups` (daftar nama nest per grup).
 
-Grup runtime yang tampil di landing/plans diatur di `config/xdpanel.php` → `runtime_groups`.
+## 5a. Custom domain per server
+
+Alur: user buka **server → Domains**, nyalakan saklar (default **OFF**), tambah domain + pilih port tujuan →
+pasang record **A** (ke IP node) dan **TXT** `_xdpanel.<domain>` = `xdpanel-verify=<token>` → **Check DNS** →
+setelah terverifikasi, agen di node memasang reverse proxy Caddy + SSL Let's Encrypt otomatis → status **Active**.
+
+| Bagian | File |
+|---|---|
+| Tabel | `platform_domains`, `platform_domain_settings` (ON/OFF + override limit), kolom `platform_plans.domains` |
+| Model / logika | `app/XDPanel/Models/Domain.php`, `DomainSettings.php`, `app/XDPanel/Services/DomainService.php` |
+| API user | `routes/xdpanel-client.php` → `/api/client/xd/servers/{server}/domains` (`DomainController`) |
+| API node | `routes/xdpanel-remote.php` → `/api/remote/xd/domains` (token node Wings, `DomainSyncController`) |
+| Izin subuser | `domain.read/create/update/delete` di `app/Models/Permission.php` |
+| UI user | `resources/scripts/components/server/domains/*`, `resources/scripts/api/server/xd/domains.ts` |
+| Admin | Subscriptions → server → kotak "Custom domains" (`DomainAdminController`); Plans → field "Custom domains" |
+| Agen node | `scripts/xdpanel-domains/install.sh` + `xdpanel-domain-sync.sh` |
+
+**Limit domain** per server: override admin → nilai `domains` paket server → `XD_DOMAIN_DEFAULT_LIMIT` (default 1).
+
+**Env (opsional)** di `.env` panel:
+- `XD_DOMAIN_PROXY_IP` — IP publik yang ditampilkan untuk record A. Kosong = IP dari FQDN node.
+- `XD_DOMAIN_DEFAULT_LIMIT` — limit untuk server tanpa paket.
+- `XD_DOMAIN_BLOCKED` — daftar domain (pisah koma) yang tidak boleh dipakai. Host panel & FQDN node selalu diblokir.
+
+**Pasang di tiap node Wings** (Debian/Ubuntu, port 80/443 harus bebas):
+```bash
+sudo bash scripts/xdpanel-domains/install.sh
+```
+Installer memasang Caddy (repo resmi) + `jq`, menulis `/etc/caddy/Caddyfile` yang meng-import
+`/etc/caddy/xdpanel/*.caddy`, lalu systemd timer menjalankan `xdpanel-domain-sync` tiap menit. Agen memakai token node
+dari `/etc/pterodactyl/config.yml` (tidak ada kredensial baru, tidak ada yang ditulis ke log). Cek:
+`journalctl -u xdpanel-domain-sync -n 20`.
+
+Catatan: domain lewat Cloudflare harus **DNS only** (awan abu-abu). Domain berhenti dilayani kalau saklar OFF, server
+disuspend, atau domain dihapus (maks. 1 menit, saat sinkron berikutnya).
 
 ## 5b. Website publik & paket (Rupiah)
 

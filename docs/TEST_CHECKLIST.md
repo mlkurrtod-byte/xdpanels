@@ -111,6 +111,26 @@ Tanggal tes terakhir: 2026-12-09.
 | Logo runtime di dashboard & header console | ✅ | demo-bot-wa = Node, demo-bun-app = Bun; `/api/client?include=egg` mengembalikan nama egg |
 | Tanpa overflow 390px (console, dashboard, plans) | ✅ | `scrollWidth == 390` |
 
+## D5. Nest per runtime, Minecraft, Web Hosting, custom domain
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Nest terpisah per runtime (menggantikan "XD Panel Apps") | ✅ | Bun, Golang, Lavalink, Minecraft (13 egg), NodeJS, Python, Web Hosting — total 20 egg; seeder dijalankan 2x tidak dobel |
+| Server demo ikut pindah nest | ✅ | `8d2c89ff` → NodeJS, `d8910f62` → Python, `011ab97d` → Bun |
+| Script install/startup egg valid | ✅ | `bash -n` lulus untuk semua egg |
+| Install/start egg Minecraft & Web Hosting sungguhan | 🚫 | Butuh Wings + Docker |
+| Port PowerNukkitX (`pnx.yml`) & port awal Velocity | ⏳ | Belum terbukti tanpa Wings |
+| Logo Minecraft/PHP/HTML5 di `/` dan `/plans` | ✅ | 20 logo, 0 fallback huruf |
+| API domain: default OFF, tambah saat OFF ditolak, limit, validasi (wildcard/IP/host panel), normalisasi URL | ✅ | 22 skenario lewat HTTP kernel (route + middleware asli) |
+| Cek DNS sungguhan (`dns_get_record`) | ✅ | A record terdeteksi, TXT belum ada → pesan jelas |
+| Izin subuser `domain.*` | ✅ | tanpa izin 403; read-only bisa lihat, tidak bisa tambah/saklar; update bisa saklar |
+| User lain tanpa akses | ✅ | 404 |
+| API node: token salah 403, hanya domain terverifikasi + saklar ON + server tidak suspend | ✅ | Verifikasi TXT **disimulasikan** (update DB) karena tidak bisa bikin record DNS di lokal |
+| Laporan SSL dari agen → status Active | ✅ | `ssl_active` = true |
+| Admin: override limit, saklar, hapus domain; non-admin ditolak | ✅ | limit: override 5 → kosong → kembali ke nilai paket |
+| Field "Custom domains" di form paket + baris di `/plans` | ✅ | `/` dan `/plans` 200 |
+| Halaman Domains React (list, form, detail) | ⏳ | tsc/eslint/webpack lulus; cek visual desktop & 390px menunggu login di browser |
+| Agen Caddy di node sungguhan (sertifikat Let's Encrypt) | 🚫 | Butuh node Linux publik + domain asli; `bash -n` lulus |
+
 ## E. Teknis
 | Item | Status | Bukti / catatan |
 |---|---|---|
