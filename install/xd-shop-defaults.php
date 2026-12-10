@@ -39,4 +39,18 @@ $settings->default_node_id = $node?->id;
 $settings->save();
 ShopSettings::flushCache();
 
+$planQuery = \Pterodactyl\XDPanel\Models\Plan::query()->whereNull('egg_id');
+if ($node) {
+    $planQuery->update([
+        'egg_id' => $egg->id,
+        'location_id' => $location->id,
+        'node_id' => $node->id,
+    ]);
+} else {
+    $planQuery->update([
+        'egg_id' => $egg->id,
+        'location_id' => $location->id,
+    ]);
+}
+
 echo "ok egg={$egg->id} loc={$location->id} node=" . ($node?->id ?? 'null') . "\n";
