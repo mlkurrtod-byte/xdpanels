@@ -39,7 +39,11 @@ class ServerFormRequest extends AdminFormRequest
                     $query->whereNull('server_id');
                 }),
             ], function ($input) {
-                return !$input->auto_deploy;
+                if ($input->auto_deploy) {
+                    return false;
+                }
+
+                return !(config('xdpanel.nodes.auto_allocate', true) && !empty($input->node_id));
             });
 
             $validator->sometimes('allocation_additional.*', [

@@ -29,19 +29,20 @@ class NodeRepository extends EloquentRepository implements NodeRepositoryInterfa
 
         return Collection::make(['disk' => $stats->sum_disk, 'memory' => $stats->sum_memory])
             ->mapWithKeys(function ($value, $key) use ($node) {
+                $unlimited = (int) $node->{$key . '_overallocate'} === -1;
                 $maxUsage = $node->{$key};
-                if ($node->{$key . '_overallocate'} > 0) {
+                if (!$unlimited && $node->{$key . '_overallocate'} > 0) {
                     $maxUsage = $node->{$key} * (1 + ($node->{$key . '_overallocate'} / 100));
                 }
 
-                $percent = ($value / $maxUsage) * 100;
+                $percent = $unlimited || $maxUsage <= 0 ? 0 : ($value / $maxUsage) * 100;
 
                 return [
                     $key => [
                         'value' => number_format($value),
-                        'max' => number_format($maxUsage),
+                        'max' => $unlimited ? 'Unlimited' : number_format($maxUsage),
                         'percent' => $percent,
-                        'css' => ($percent <= self::THRESHOLD_PERCENTAGE_LOW) ? 'green' : (($percent > self::THRESHOLD_PERCENTAGE_MEDIUM) ? 'red' : 'yellow'),
+                        'css' => $unlimited ? 'green' : (($percent <= self::THRESHOLD_PERCENTAGE_LOW) ? 'green' : (($percent > self::THRESHOLD_PERCENTAGE_MEDIUM) ? 'red' : 'yellow')),
                     ],
                 ];
             })
@@ -58,15 +59,16 @@ class NodeRepository extends EloquentRepository implements NodeRepositoryInterfa
         )->join('servers', 'servers.node_id', '=', 'nodes.id')->where('node_id', $node->id)->first();
 
         return collect(['disk' => $stats->sum_disk, 'memory' => $stats->sum_memory])->mapWithKeys(function ($value, $key) use ($node) {
+            $unlimited = (int) $node->{$key . '_overallocate'} === -1;
             $maxUsage = $node->{$key};
-            if ($node->{$key . '_overallocate'} > 0) {
+            if (!$unlimited && $node->{$key . '_overallocate'} > 0) {
                 $maxUsage = $node->{$key} * (1 + ($node->{$key . '_overallocate'} / 100));
             }
 
             return [
                 $key => [
                     'value' => $value,
-                    'max' => $maxUsage,
+                    'max' => $unlimited ? -1 : $maxUsage,
                 ],
             ];
         })->toArray();

@@ -62,12 +62,12 @@ bash <(curl -fsSL https://raw.githubusercontent.com/mlkurrtod-byte/xdpanels/main
 Hasilnya:
 
 - Panel di `http://IP_VPS` (tanpa SSL), Wings di `http://IP_VPS:8080`, SFTP port `2022`.
-- Location `local` + node `Node-1` sudah dibuat dan tersambung, allocation port `25565-25600` dan `30000-30050`.
+- Location `local` + node `Node-1` sudah dibuat dan tersambung; kapasitas node **unlimited** (-1) dan RAM disinkron dari Wings; **port server otomatis** (tanpa isi allocation manual).
 - Akun admin `admin` dengan **password acak yang ditampilkan sekali** di akhir (tidak disimpan di file/log).
   Catat, lalu ganti password setelah login.
 
 Tinggal buka panel, login, lalu buat server. Kalau provider VPS punya firewall sendiri, buka port
-`80`, `8080`, `2022`, `25565-25600`, `30000-30050`. Agen custom domain tidak dipasang di mode test
+`80`, `8080`, `2022`, dan **`1025-65535` tcp/udp** bila `XD_OPEN_ALLOC_PORTS=1` (port server otomatis). Agen custom domain tidak dipasang di mode test
 (port 80 dipakai panel). Untuk produksi pakai installer biasa di bawah (domain + SSL).
 
 ## Instal panel (produksi)
@@ -92,7 +92,7 @@ otomatis membersihkan sisanya dan memasang ulang dari awal.
 ## Instal Wings / node (produksi, terpisah)
 
 1. Di panel: **Admin → Locations** buat lokasi, lalu **Admin → Nodes → Create New**.
-   Isi FQDN node, centang *Use SSL* kalau node punya domain.
+   Isi FQDN node, centang *Use SSL* kalau node punya domain. **Tidak perlu** mengisi RAM/disk/port manual (mode XD: unlimited + sync otomatis).
 2. Di VPS node (root):
 
    ```bash
@@ -102,14 +102,16 @@ otomatis membersihkan sisanya dan memasang ulang dari awal.
 3. Saat diminta, tempel perintah **Auto Deploy** dari *Admin → Nodes → (node) → Configuration → Generate Token*.
    (Input disembunyikan; hanya argumen `wings configure` yang dijalankan.) Bisa juga dilewati lalu salin
    `config.yml` manual ke `/etc/pterodactyl/config.yml`, kemudian `systemctl restart wings`.
-4. Buat allocation (IP + port) di tab *Allocation* node.
+4. Setelah Wings online, dari folder panel jalankan: `php artisan xdpanel:node-sync --all` (atau `php install/xd-node-sync.php`) agar RAM/disk node mengikuti VPS. Port server **dibuat otomatis** saat provisioning; tab Allocation hanya untuk melihat/menghapus.
 
 Skrip Wings memasang Docker, Wings rilis terbaru, SSL node (certbot, opsional) dan **agen custom domain**
 (Caddy + timer sinkron tiap menit, opsional).
 
 **Port yang perlu dibuka di node:** `8080` (Wings — **wajib dari internet** supaya hati hijau di Admin → Nodes),
-`2022` (SFTP), port allocation server, dan `80`/`443` untuk custom domain. Installer membuat aturan **UFW**
+`2022` (SFTP), rentang **1025-65535** (tcp/udp) untuk port server otomatis bila `XD_OPEN_ALLOC_PORTS=1`, dan `80`/`443` untuk custom domain. Installer membuat aturan **UFW**
 otomatis; buka juga port yang sama di **firewall provider** (security group).
+
+**Env opsional node** (`.env`): `XD_NODES_UNLIMITED=true`, `XD_NODES_AUTO_ALLOCATE=true`, `XD_NODES_PORT_MIN=1025`, `XD_NODES_PORT_MAX=65535`.
 
 ### Opsi tanpa pertanyaan (lanjutan)
 

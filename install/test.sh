@@ -93,7 +93,7 @@ else
     MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
     DISK_MB=$(df -Pm / | awk 'NR==2 {print int($4*0.9)}')
     XD_ADMIN_PASS="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20)"
-    export XD_ADMIN_PASS XD_PUBLIC_IP="$PUBLIC_IP" XD_LOCAL_IP="$LOCAL_IP" XD_MEM="$MEM_MB" XD_DISK="$DISK_MB"
+    export XD_ADMIN_PASS XD_PUBLIC_IP="$PUBLIC_IP" XD_LOCAL_IP="$LOCAL_IP" XD_MEM="$MEM_MB" XD_DISK="$DISK_MB" DISK_MB
 
     PHP_CODE='<?php
 chdir(getenv("XD_DIR"));
@@ -116,13 +116,9 @@ if (!$node) {
     $node = app(\Pterodactyl\Services\Nodes\NodeCreationService::class)->handle([
         "name" => "Node-1", "description" => "Node test otomatis", "location_id" => $loc->id,
         "scheme" => "http", "fqdn" => $ip, "public" => true, "behind_proxy" => false,
-        "maintenance_mode" => false, "memory" => (int) getenv("XD_MEM"), "memory_overallocate" => 0,
-        "disk" => (int) getenv("XD_DISK"), "disk_overallocate" => 0, "upload_size" => 100,
+        "maintenance_mode" => false, "memory" => (int) getenv("XD_MEM"), "memory_overallocate" => -1,
+        "disk" => (int) getenv("XD_DISK"), "disk_overallocate" => -1, "upload_size" => 100,
         "daemonListen" => 8080, "daemonSFTP" => 2022, "daemonBase" => "/var/lib/pterodactyl/volumes",
-    ]);
-    app(\Pterodactyl\Services\Allocations\AssignmentService::class)->handle($node, [
-        "allocation_ip" => $lip, "allocation_alias" => $lip === $ip ? null : $ip,
-        "allocation_ports" => ["25565-25600", "30000-30050"],
     ]);
 }
 echo "XDNODE=" . $node->id . PHP_EOL;
@@ -168,6 +164,11 @@ XD_NODE_FQDN="" XD_DOMAINS=n XD_WINGS_CONFIGURE=0 XD_RESTART_WINGS=y XD_OPEN_ALL
     bash "$TMP/wings.sh"
 
 xd_wings_health_check "$NODE_ID" || exit 1
+
+if [ -f "$DIR/install/xd-node-sync.php" ]; then
+    c_info "Sinkron kapasitas node (unlimited + RAM dari Wings)"
+    runuser -u www-data -- php "$DIR/install/xd-node-sync.php" "--disk-mb=${DISK_MB:-}" 2>/dev/null || true
+fi
 
 # ---------------------------------------------------------------- HASIL
 echo

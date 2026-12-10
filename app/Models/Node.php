@@ -265,10 +265,23 @@ class Node extends Model implements Identifiable
      */
     public function isViable(int $memory, int $disk): bool
     {
-        $memoryLimit = $this->memory * (1 + ($this->memory_overallocate / 100));
-        $diskLimit = $this->disk * (1 + ($this->disk_overallocate / 100));
-
         // @phpstan-ignore-next-line property.notFound, property.notFound
-        return ($this->sum_memory + $memory) <= $memoryLimit && ($this->sum_disk + $disk) <= $diskLimit;
+        $sumMemory = (int) ($this->sum_memory ?? 0);
+        // @phpstan-ignore-next-line property.notFound, property.notFound
+        $sumDisk = (int) ($this->sum_disk ?? 0);
+
+        $memoryOk = (int) $this->memory_overallocate === -1;
+        if (!$memoryOk) {
+            $memoryLimit = $this->memory * (1 + ($this->memory_overallocate / 100));
+            $memoryOk = ($sumMemory + $memory) <= $memoryLimit;
+        }
+
+        $diskOk = (int) $this->disk_overallocate === -1;
+        if (!$diskOk) {
+            $diskLimit = $this->disk * (1 + ($this->disk_overallocate / 100));
+            $diskOk = ($sumDisk + $disk) <= $diskLimit;
+        }
+
+        return $memoryOk && $diskOk;
     }
 }

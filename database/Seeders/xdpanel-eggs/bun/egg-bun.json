@@ -7,13 +7,13 @@
     "exported_at": "2026-12-09T00:00:00+00:00",
     "name": "Bun",
     "author": "eggs@xdpanel.local",
-    "description": "Run JavaScript/TypeScript apps with the Bun runtime. Web apps listen on the server port (PORT is set for you).",
+    "description": "Universal Bun: skrip, bot, atau web. Atur Start Command atau Entry File. Aktifkan Web / Port Mode untuk HTTP di port server panel.",
     "features": null,
     "docker_images": {
         "Bun (latest)": "ghcr.io/parkervcp/yolks:bun_latest"
     },
     "file_denylist": [],
-    "startup": "export PORT={{SERVER_PORT}} HOST=0.0.0.0; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -f /home/container/package.json ]]; then bun install; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else bun run /home/container/{{MAIN_FILE}}; fi",
+    "startup": "if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f /home/container/package.json ]]; then bun install; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then bun run /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -22,30 +22,50 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nif [ ! -f \"${MAIN_FILE}\" ] && [ ! -f package.json ]; then\r\ncat > \"${MAIN_FILE}\" <<'EOF'\r\n// Sample web app created by XD Panel. Replace this file with your own code.\r\nconst port = Number(process.env.PORT || process.env.SERVER_PORT || 3000);\r\nBun.serve({ port, hostname: '0.0.0.0', fetch: () => new Response('Hello from XD Panel (Bun)\\n') });\r\nconsole.log(`Server listening on port ${port}`);\r\nEOF\r\nfi\r\necho \"Install complete\"",
+            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nENTRY=\"${MAIN_FILE:-index.ts}\"\r\nif [ ! -f \"${ENTRY}\" ] && [ ! -f package.json ]; then\r\ncat > \"${ENTRY}\" <<'EOF'\r\n// XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.\r\nconsole.log('Bun container ready. Upload project Anda atau ubah startup.');\r\nsetInterval(() => {}, 86400000);\r\nEOF\r\nfi\r\necho \"Install complete\"",
             "container": "ghcr.io/pterodactyl/installers:debian",
             "entrypoint": "bash"
         }
     },
     "variables": [
         {
-            "name": "Main File",
-            "description": "The file that starts your app (.ts or .js). Ignored when Start Command is set.",
-            "env_variable": "MAIN_FILE",
-            "default_value": "index.ts",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|string|max:64",
-            "field_type": "text"
-        },
-        {
             "name": "Start Command",
-            "description": "Optional. Custom start command, e.g. \"bun run start\". Your app should listen on $PORT.",
+            "description": "Perintah jalan penuh (prioritas tertinggi). Contoh: \"node main.js\", \"npm run bot\", \"npx ts-node src/index.ts\", \"python bot.py\". Kosongkan untuk menjalankan Entry File.",
             "env_variable": "START_COMMAND",
             "default_value": "",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "nullable|string|max:255",
+            "rules": "nullable|string|max:512",
+            "field_type": "text"
+        },
+        {
+            "name": "Entry File",
+            "description": "File skrip entry relatif ke folder server (mis. main.js, bot.js, src/app.py). Diabaikan jika Start Command diisi.",
+            "env_variable": "MAIN_FILE",
+            "default_value": "index.ts",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:128",
+            "field_type": "text"
+        },
+        {
+            "name": "Web / Port Mode",
+            "description": "Ekspor PORT & HOST untuk aplikasi HTTP (Express, FastAPI, ...). Matikan (0) untuk bot WA, worker, atau skrip tanpa listen di port server panel.",
+            "env_variable": "WEB_MODE",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Install Dependencies",
+            "description": "Pasang dependensi setiap start (package.json, requirements.txt, ...). Matikan (0) jika Anda kelola sendiri.",
+            "env_variable": "AUTO_DEPS",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
             "field_type": "text"
         },
         {

@@ -106,6 +106,18 @@
                             <input type="text" name="daemonBase" id="pDaemonBase" class="form-control" value="/var/lib/pterodactyl/volumes" />
                             <p class="text-muted small">Enter the directory where server files should be stored. <strong>If you use OVH you should check your partition scheme. You may need to use <code>/home/daemon-data</code> to have enough space.</strong></p>
                         </div>
+                        @if(config('xdpanel.nodes.unlimited_overallocate', true))
+                        <div class="col-md-12">
+                            <div class="alert alert-info">
+                                <strong>XD Panel:</strong> Kapasitas &amp; port tidak perlu diisi manual. Setelah node + Wings aktif, jalankan
+                                <code>php artisan xdpanel:node-sync --all</code>. Port server dibuat otomatis saat provisioning.
+                            </div>
+                            <input type="hidden" name="memory" value="{{ old('memory', 1) }}">
+                            <input type="hidden" name="disk" value="{{ old('disk', 1) }}">
+                            <input type="hidden" name="memory_overallocate" value="{{ old('memory_overallocate', -1) }}">
+                            <input type="hidden" name="disk_overallocate" value="{{ old('disk_overallocate', -1) }}">
+                        </div>
+                        @else
                         <div class="form-group col-md-6">
                             <label for="pMemory" class="form-label">Total Memory</label>
                             <div class="input-group">
@@ -123,7 +135,9 @@
                         <div class="col-md-12">
                             <p class="text-muted small">Enter the total amount of memory available for new servers. If you would like to allow overallocation of memory enter the percentage that you want to allow. To disable checking for overallocation enter <code>-1</code> into the field. Entering <code>0</code> will prevent creating new servers if it would put the node over the limit.</p>
                         </div>
+                        @endif
                     </div>
+                    @if(!config('xdpanel.nodes.unlimited_overallocate', true))
                     <div class="row">
                         <div class="form-group col-md-6">
                             <label for="pDisk" class="form-label">Total Disk Space</label>
@@ -143,6 +157,7 @@
                             <p class="text-muted small">Enter the total amount of disk space available for new servers. If you would like to allow overallocation of disk space enter the percentage that you want to allow. To disable checking for overallocation enter <code>-1</code> into the field. Entering <code>0</code> will prevent creating new servers if it would put the node over the limit.</p>
                         </div>
                     </div>
+                    @endif
                     <div class="row">
                         <div class="form-group col-md-6">
                             <label for="pDaemonListen" class="form-label">Daemon Port</label>

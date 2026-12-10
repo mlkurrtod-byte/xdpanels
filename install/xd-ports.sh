@@ -13,10 +13,8 @@ open_xd_firewall_ports() {
     )
     if [ "${XD_OPEN_ALLOC_PORTS:-0}" = "1" ]; then
         rules+=(
-            25565:25600/tcp
-            25565:25600/udp
-            30000:30050/tcp
-            30000:30050/udp
+            1025:65535/tcp
+            1025:65535/udp
         )
     fi
 
@@ -36,7 +34,7 @@ open_xd_firewall_ports() {
 warn_provider_firewall() {
     c_err "Buka juga port di firewall provider/cloud (security group): 80, 443, 8080, 2022"
     if [ "${XD_OPEN_ALLOC_PORTS:-0}" = "1" ]; then
-        c_err "  serta 25565-25600 dan 30000-30050 (tcp+udp) untuk server game/web."
+        c_err "  serta 1025-65535 (tcp+udp) untuk port server otomatis (XD Panel)."
     fi
     c_err "Admin → Nodes mem‑ping Wings dari browser Anda; tanpa 8080 dari internet hati tetap merah meski Wings jalan."
 }

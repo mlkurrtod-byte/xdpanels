@@ -28,6 +28,15 @@
         </div>
     </div>
 </div>
+@if(config('xdpanel.nodes.auto_allocate', true))
+<div class="row">
+    <div class="col-xs-12">
+        <div class="alert alert-info">
+            <strong>XD Panel:</strong> Port dialokasikan otomatis saat server dibuat (shop, admin, atau API). Daftar di bawah hanya untuk melihat/menghapus; tidak wajib menambah range port manual.
+        </div>
+    </div>
+</div>
+@endif
 <div class="row">
     <div class="col-sm-8">
         <div class="box box-primary">

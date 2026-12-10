@@ -6,7 +6,6 @@ use Carbon\CarbonImmutable;
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
-use Pterodactyl\Models\Allocation;
 use Pterodactyl\XDPanel\Models\Plan;
 use Pterodactyl\XDPanel\Models\Subscription;
 use Pterodactyl\XDPanel\Shop\Models\Order;
@@ -139,16 +138,7 @@ class Provisioner
         $deployment = null;
 
         if ($nodeId) {
-            $allocation = Allocation::query()
-                ->where('node_id', $nodeId)
-                ->whereNull('server_id')
-                ->orderBy('id')
-                ->first();
-            if (!$allocation) {
-                throw new DisplayException('Tidak ada port kosong di node yang dikonfigurasi.');
-            }
             $data['node_id'] = $nodeId;
-            $data['allocation_id'] = $allocation->id;
         } else {
             $locationId = $plan->resolveLocationId($settings);
             if (!$locationId) {

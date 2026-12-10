@@ -64,4 +64,21 @@ return [
         // Domain untuk email otomatis guest: username@{email_domain}
         'email_domain' => env('XD_SHOP_EMAIL_DOMAIN', 'gmail.com'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Nodes: kapasitas otomatis & port on-demand
+    |--------------------------------------------------------------------------
+    */
+    'nodes' => [
+        // Sinkronkan RAM/disk dari Wings saat node dibuat/diperbarui & lewat xdpanel:node-sync.
+        'auto_sync' => env('XD_NODES_AUTO_SYNC', true),
+        // Panel tidak menolak server baru karena total RAM/disk node (overallocate -1).
+        'unlimited_overallocate' => env('XD_NODES_UNLIMITED', true),
+        // Buat baris allocation + port acak bila pool kosong saat server dibuat.
+        'auto_allocate' => env('XD_NODES_AUTO_ALLOCATE', true),
+        'port_min' => (int) env('XD_NODES_PORT_MIN', 1025),
+        'port_max' => (int) env('XD_NODES_PORT_MAX', 65535),
+        'dynamic_port_attempts' => (int) env('XD_NODES_PORT_ATTEMPTS', 64),
+    ],
 ];

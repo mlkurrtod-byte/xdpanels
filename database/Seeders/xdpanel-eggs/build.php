@@ -113,8 +113,34 @@ $gitVars = [
 
 $gitPull = 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; ';
 
-// Web app: framework membaca PORT/HOST, jadi app langsung jalan di port server (seperti Heroku).
-$webEnv = 'export PORT={{SERVER_PORT}} HOST=0.0.0.0; ';
+// Universal runtime: bot/script vs HTTP — PORT/HOST hanya saat WEB_MODE=1.
+$webEnvCond = 'if [[ "{{WEB_MODE}}" == "1" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; ';
+
+/**
+ * Variabel startup bersama (Node/Bun/Python): Start Command > Entry File.
+ *
+ * @param  array<int, array>  $extra  variabel runtime (paket tambahan, requirements, ...)
+ * @return array<int, array>
+ */
+function universalAppVars(string $entryEnv, string $entryDefault, string $entryLabel, array $extra = []): array
+{
+    global $gitVars;
+
+    return array_merge([
+        var_('Start Command', 'Perintah jalan penuh (prioritas tertinggi). Contoh: "node main.js", "npm run bot", "npx ts-node src/index.ts", "python bot.py". Kosongkan untuk menjalankan Entry File.', 'START_COMMAND', '', 'nullable|string|max:512'),
+        var_($entryLabel, 'File skrip entry relatif ke folder server (mis. main.js, bot.js, src/app.py). Diabaikan jika Start Command diisi.', $entryEnv, $entryDefault, 'nullable|string|max:128'),
+        var_('Web / Port Mode', 'Ekspor PORT & HOST untuk aplikasi HTTP (Express, FastAPI, ...). Matikan (0) untuk bot WA, worker, atau skrip tanpa listen di port server panel.', 'WEB_MODE', '0', 'required|boolean'),
+        var_('Auto Install Dependencies', 'Pasang dependensi setiap start (package.json, requirements.txt, ...). Matikan (0) jika Anda kelola sendiri.', 'AUTO_DEPS', '1', 'required|boolean'),
+    ], $extra, $gitVars);
+}
+
+/** @return string bash: jalankan START_COMMAND atau interpreter + file */
+function universalRun(string $interpreter, string $entryEnv, string $entryPathPrefix = '/home/container/'): string
+{
+    $file = $entryPathPrefix . '{{' . $entryEnv . '}}';
+
+    return 'if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; elif [[ ! -z "{{' . $entryEnv . '}}" ]]; then ' . $interpreter . ' ' . $file . '; else echo "XD Panel: isi Start Command atau Entry File di halaman Startup"; exit 1; fi';
+}
 
 // =====================================================================
 // Node.js
@@ -126,7 +152,7 @@ $nests['nodejs'] = [
 ];
 $nests['nodejs']['eggs']['egg-nodejs.json'] = egg(
     'NodeJS',
-    'Run any Node.js application: bots, APIs and web apps. Web apps listen on the server port (PORT is set for you). Installs dependencies from package.json on start.',
+    'Universal Node.js: bot WA/Discord, API, worker, atau web. Atur Start Command atau Entry File di Startup. Aktifkan Web / Port Mode jika app harus listen di port server panel.',
     [
         // Urutan = pilihan default di atas.
         'Node.js 26 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_26',
@@ -137,26 +163,23 @@ $nests['nodejs']['eggs']['egg-nodejs.json'] = egg(
         'Node.js 20' => 'ghcr.io/parkervcp/yolks:nodejs_20',
         'Node.js 18' => 'ghcr.io/parkervcp/yolks:nodejs_18',
     ],
-    $webEnv . $gitPull . 'if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}}; fi; if [[ -f /home/container/package.json ]]; then npm install --omit=dev; fi; if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else node /home/container/{{MAIN_FILE}}; fi',
+    $webEnvCond . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}}; fi; if [[ -f /home/container/package.json ]]; then npm install --omit=dev; fi; fi; ' . universalRun('node', 'MAIN_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
-if [ ! -f "${MAIN_FILE}" ] && [ ! -f package.json ]; then
-cat > "${MAIN_FILE}" <<'EOF'
-// Sample web app created by XD Panel. Replace this file with your own code.
-const http = require('http');
-const port = process.env.PORT || process.env.SERVER_PORT || 3000;
-http.createServer((req, res) => res.end('Hello from XD Panel (Node.js)\n'))
-    .listen(port, '0.0.0.0', () => console.log(`Server listening on port ${port}`));
+ENTRY="${MAIN_FILE:-index.js}"
+if [ ! -f "${ENTRY}" ] && [ ! -f package.json ]; then
+cat > "${ENTRY}" <<'EOF'
+// XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.
+console.log('Node.js container ready. Upload project Anda atau ubah startup.');
+setInterval(() => {}, 86400000);
 EOF
 fi
 echo "Install complete"
 SH,
-    array_merge([
-        var_('Main File', 'The file that starts your app. Ignored when Start Command is set.', 'MAIN_FILE', 'index.js', 'required|string|max:64'),
-        var_('Start Command', 'Optional. Custom start command, e.g. "npm start" or "npm run start:prod". Your app should listen on $PORT.', 'START_COMMAND', '', 'nullable|string|max:255'),
-        var_('Additional Packages', 'Optional. Extra npm packages to install on start, separated by spaces.', 'NODE_PACKAGES', '', 'nullable|string|max:255'),
-    ], $gitVars)
+    universalAppVars('MAIN_FILE', 'index.js', 'Entry File', [
+        var_('Additional Packages', 'Optional. Paket npm extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.', 'NODE_PACKAGES', '', 'nullable|string|max:255'),
+    ])
 );
 
 // =====================================================================
@@ -169,26 +192,23 @@ $nests['bun'] = [
 ];
 $nests['bun']['eggs']['egg-bun.json'] = egg(
     'Bun',
-    'Run JavaScript/TypeScript apps with the Bun runtime. Web apps listen on the server port (PORT is set for you).',
+    'Universal Bun: skrip, bot, atau web. Atur Start Command atau Entry File. Aktifkan Web / Port Mode untuk HTTP di port server panel.',
     ['Bun (latest)' => 'ghcr.io/parkervcp/yolks:bun_latest'],
-    $webEnv . $gitPull . 'if [[ -f /home/container/package.json ]]; then bun install; fi; if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else bun run /home/container/{{MAIN_FILE}}; fi',
+    $webEnvCond . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f /home/container/package.json ]]; then bun install; fi; ' . universalRun('bun run', 'MAIN_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
-if [ ! -f "${MAIN_FILE}" ] && [ ! -f package.json ]; then
-cat > "${MAIN_FILE}" <<'EOF'
-// Sample web app created by XD Panel. Replace this file with your own code.
-const port = Number(process.env.PORT || process.env.SERVER_PORT || 3000);
-Bun.serve({ port, hostname: '0.0.0.0', fetch: () => new Response('Hello from XD Panel (Bun)\n') });
-console.log(`Server listening on port ${port}`);
+ENTRY="${MAIN_FILE:-index.ts}"
+if [ ! -f "${ENTRY}" ] && [ ! -f package.json ]; then
+cat > "${ENTRY}" <<'EOF'
+// XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.
+console.log('Bun container ready. Upload project Anda atau ubah startup.');
+setInterval(() => {}, 86400000);
 EOF
 fi
 echo "Install complete"
 SH,
-    array_merge([
-        var_('Main File', 'The file that starts your app (.ts or .js). Ignored when Start Command is set.', 'MAIN_FILE', 'index.ts', 'required|string|max:64'),
-        var_('Start Command', 'Optional. Custom start command, e.g. "bun run start". Your app should listen on $PORT.', 'START_COMMAND', '', 'nullable|string|max:255'),
-    ], $gitVars)
+    universalAppVars('MAIN_FILE', 'index.ts', 'Entry File')
 );
 
 // =====================================================================
@@ -201,42 +221,33 @@ $nests['python'] = [
 ];
 $nests['python']['eggs']['egg-python.json'] = egg(
     'Python',
-    'Run any Python application: bots, APIs and web apps. Web apps listen on the server port (PORT is set for you). Installs packages from requirements.txt on start.',
+    'Universal Python: bot, skrip, worker, atau web (Flask/FastAPI). Atur Start Command atau Entry File. Web / Port Mode untuk listen di port server panel.',
     [
         'Python 3.14' => 'ghcr.io/parkervcp/yolks:python_3.14',
         'Python 3.13' => 'ghcr.io/parkervcp/yolks:python_3.13',
         'Python 3.12' => 'ghcr.io/parkervcp/yolks:python_3.12',
         'Python 3.11' => 'ghcr.io/parkervcp/yolks:python_3.11',
     ],
-    $webEnv . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}}; fi; if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else python /home/container/{{PY_FILE}}; fi',
+    $webEnvCond . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}}; fi; fi; ' . universalRun('python', 'PY_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
-if [ ! -f "${PY_FILE}" ]; then
-cat > "${PY_FILE}" <<'EOF'
-# Sample web app created by XD Panel. Replace this file with your own code.
-import os
-from http.server import BaseHTTPRequestHandler, HTTPServer
-
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Hello from XD Panel (Python)\n")
-
-port = int(os.environ.get("PORT", os.environ.get("SERVER_PORT", 3000)))
-print(f"Server listening on port {port}", flush=True)
-HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+ENTRY="${PY_FILE:-main.py}"
+if [ ! -f "${ENTRY}" ]; then
+cat > "${ENTRY}" <<'EOF'
+# XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.
+import time
+print("Python container ready. Upload project Anda atau ubah startup.", flush=True)
+while True:
+    time.sleep(3600)
 EOF
 fi
 echo "Install complete"
 SH,
-    array_merge([
-        var_('App File', 'The Python file that starts your app. Ignored when Start Command is set.', 'PY_FILE', 'app.py', 'required|string|max:64'),
-        var_('Start Command', 'Optional. Custom start command, e.g. "gunicorn -b 0.0.0.0:$PORT app:app" or "uvicorn main:app --host 0.0.0.0 --port $PORT".', 'START_COMMAND', '', 'nullable|string|max:255'),
-        var_('Requirements File', 'Dependencies file installed on start.', 'REQUIREMENTS_FILE', 'requirements.txt', 'required|string|max:64'),
-        var_('Additional Packages', 'Optional. Extra pip packages to install on start, separated by spaces.', 'PY_PACKAGES', '', 'nullable|string|max:255'),
-    ], $gitVars)
+    universalAppVars('PY_FILE', 'main.py', 'Entry File', [
+        var_('Requirements File', 'File dependensi pip (mis. requirements.txt). Dipasang saat start jika Auto Install Dependencies aktif.', 'REQUIREMENTS_FILE', 'requirements.txt', 'required|string|max:64'),
+        var_('Additional Packages', 'Optional. Paket pip extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.', 'PY_PACKAGES', '', 'nullable|string|max:255'),
+    ])
 );
 
 // =====================================================================
@@ -249,7 +260,7 @@ $nests['golang'] = [
 ];
 $nests['golang']['eggs']['egg-golang.json'] = egg(
     'Golang',
-    'Build and run a Go application from source on every start. Web apps listen on the server port (PORT is set for you).',
+    'Universal Go: build dari source setiap start, atau Start Command kustom. Web / Port Mode untuk HTTP di port server panel.',
     [
         'Go 1.26' => 'ghcr.io/pterodactyl/yolks:go_1.26',
         'Go 1.25' => 'ghcr.io/pterodactyl/yolks:go_1.25',
@@ -257,7 +268,7 @@ $nests['golang']['eggs']['egg-golang.json'] = egg(
         'Go 1.23' => 'ghcr.io/parkervcp/yolks:go_1.23',
         'Go 1.22' => 'ghcr.io/parkervcp/yolks:go_1.22',
     ],
-    $webEnv . $gitPull . 'go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}',
+    $webEnvCond . $gitPull . 'if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi',
     ' ',
     $gitInstall . <<<'SH'
 
@@ -282,6 +293,9 @@ func main() {
 	if port == "" {
 		port = os.Getenv("SERVER_PORT")
 	}
+	if port == "" {
+		port = "8080"
+	}
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Hello from XD Panel (Go)")
 	})
@@ -295,8 +309,10 @@ fi
 echo "Install complete"
 SH,
     array_merge([
-        var_('Executable Name', 'Name of the compiled binary.', 'EXECUTABLE', 'app', 'required|alpha_dash|max:64'),
-        var_('Build Path', 'Package path passed to "go build" (e.g. . or ./cmd/server).', 'BUILD_PATH', '.', 'required|string|max:128'),
+        var_('Start Command', 'Perintah jalan penuh (prioritas). Kosongkan untuk build + jalankan binary di bawah.', 'START_COMMAND', '', 'nullable|string|max:512'),
+        var_('Executable Name', 'Nama binary hasil compile (jika tidak pakai Start Command).', 'EXECUTABLE', 'app', 'required|alpha_dash|max:64'),
+        var_('Build Path', 'Path ke "go build" (mis. . atau ./cmd/server).', 'BUILD_PATH', '.', 'required|string|max:128'),
+        var_('Web / Port Mode', 'Ekspor PORT & HOST untuk server HTTP. Matikan (0) untuk program tanpa listen di port panel.', 'WEB_MODE', '0', 'required|boolean'),
     ], $gitVars)
 );
 

@@ -123,9 +123,26 @@
         <div class="col-sm-6">
             <div class="box">
                 <div class="box-header with-border">
-                    <h3 class="box-title">Allocation Limits</h3>
+                    <h3 class="box-title">Kapasitas node</h3>
                 </div>
                 <div class="box-body row">
+                    @if(config('xdpanel.nodes.unlimited_overallocate', true))
+                        <div class="col-xs-12">
+                            <div class="alert alert-info" style="margin-bottom: 15px;">
+                                <strong>XD Panel — otomatis.</strong> RAM/disk disinkron dari Wings (spek VPS). Panel tidak membatasi total kapasitas node (unlimited).
+                                Perbarui angka: <code>php artisan xdpanel:node-sync --all</code>
+                            </div>
+                            <p class="text-muted small">
+                                Memory: <strong>{{ number_format($node->memory) }}</strong> MiB ·
+                                Disk: <strong>{{ number_format($node->disk) }}</strong> MiB ·
+                                Overallocate: <code>{{ $node->memory_overallocate }}</code> / <code>{{ $node->disk_overallocate }}</code>
+                            </p>
+                            <input type="hidden" name="memory" value="{{ old('memory', $node->memory) }}">
+                            <input type="hidden" name="disk" value="{{ old('disk', $node->disk) }}">
+                            <input type="hidden" name="memory_overallocate" value="{{ old('memory_overallocate', $node->memory_overallocate) }}">
+                            <input type="hidden" name="disk_overallocate" value="{{ old('disk_overallocate', $node->disk_overallocate) }}">
+                        </div>
+                    @else
                     <div class="col-xs-12">
                         <div class="row">
                             <div class="form-group col-xs-6">
@@ -164,6 +181,7 @@
                         </div>
                         <p class="text-muted small">Enter the total amount of disk space available on this node for server allocation. You may also provide a percentage that will determine the amount of disk space over the set limit to allow.</p>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

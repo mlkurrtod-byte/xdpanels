@@ -5,6 +5,7 @@ namespace Pterodactyl\Services\Servers;
 use Ramsey\Uuid\Uuid;
 use Illuminate\Support\Arr;
 use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Webmozart\Assert\Assert;
 use Pterodactyl\Models\Server;
@@ -18,6 +19,8 @@ use Pterodactyl\Services\Deployment\FindViableNodesService;
 use Pterodactyl\Repositories\Eloquent\ServerVariableRepository;
 use Pterodactyl\Services\Deployment\AllocationSelectionService;
 use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
+use Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException;
+use Pterodactyl\XDPanel\Services\Allocations\DynamicAllocationService;
 
 class ServerCreationService
 {
@@ -33,6 +36,7 @@ class ServerCreationService
         private ServerDeletionService $serverDeletionService,
         private ServerVariableRepository $serverVariableRepository,
         private VariableValidatorService $validatorService,
+        private DynamicAllocationService $dynamicAllocationService,
     ) {
     }
 
@@ -58,6 +62,8 @@ class ServerCreationService
             $data['allocation_id'] = $allocation->id;
             $data['node_id'] = $allocation->node_id;
         }
+
+        $data = $this->applyDynamicAllocations($data);
 
         // Auto-configure the node based on the selected allocation
         // if no node was defined.
@@ -121,10 +127,50 @@ class ServerCreationService
             ->setMemory(Arr::get($data, 'memory'))
             ->handle();
 
-        return $this->allocationSelectionService->setDedicated($deployment->isDedicated())
-            ->setNodes($nodes->pluck('id')->toArray())
-            ->setPorts($deployment->getPorts())
-            ->handle();
+        try {
+            return $this->allocationSelectionService->setDedicated($deployment->isDedicated())
+                ->setNodes($nodes->pluck('id')->toArray())
+                ->setPorts($deployment->getPorts())
+                ->handle();
+        } catch (NoViableAllocationException $exception) {
+            if (!$this->dynamicAllocationService->isEnabled()) {
+                throw $exception;
+            }
+
+            foreach ($nodes as $node) {
+                $allocation = $this->dynamicAllocationService->acquireForNode($node);
+                if ($allocation->server_id === null) {
+                    return $allocation;
+                }
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function applyDynamicAllocations(array $data): array
+    {
+        if (!$this->dynamicAllocationService->isEnabled()) {
+            return $data;
+        }
+
+        if (empty($data['allocation_id']) && !empty($data['node_id'])) {
+            $node = Node::query()->findOrFail($data['node_id']);
+            $allocation = $this->dynamicAllocationService->acquireForNode($node);
+            $data['allocation_id'] = $allocation->id;
+        }
+
+        $additionalNeeded = max(0, (int) Arr::get($data, 'allocation_limit', 0) - 1);
+        if ($additionalNeeded > 0 && empty($data['allocation_additional']) && !empty($data['allocation_id']) && !empty($data['node_id'])) {
+            $node = Node::query()->findOrFail($data['node_id']);
+            $data['allocation_additional'] = $this->dynamicAllocationService->acquireAdditional(
+                $node,
+                $additionalNeeded,
+                (int) $data['allocation_id'],
+            );
+        }
+
+        return $data;
     }
 
     /**

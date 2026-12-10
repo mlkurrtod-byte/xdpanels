@@ -25,6 +25,7 @@ use Pterodactyl\Services\Allocations\AllocationDeletionService;
 use Pterodactyl\Contracts\Repository\LocationRepositoryInterface;
 use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
 use Pterodactyl\Http\Requests\Admin\Node\AllocationAliasFormRequest;
+use Pterodactyl\XDPanel\Services\Nodes\NodeCapacitySyncService;
 
 class NodesController extends Controller
 {
@@ -45,6 +46,7 @@ class NodesController extends Controller
         protected NodeUpdateService $updateService,
         protected SoftwareVersionService $versionService,
         protected ViewFactory $view,
+        protected NodeCapacitySyncService $nodeCapacitySync,
     ) {
     }
 
@@ -71,6 +73,7 @@ class NodesController extends Controller
     public function store(NodeFormRequest $request): RedirectResponse
     {
         $node = $this->creationService->handle($request->normalize());
+        $this->maybeSyncNodeCapacity($node);
         $this->alert->info(trans('admin/node.notices.node_created'))->flash();
 
         return redirect()->route('admin.nodes.view.allocation', $node->id);
@@ -85,10 +88,23 @@ class NodesController extends Controller
      */
     public function updateSettings(NodeFormRequest $request, Node $node): RedirectResponse
     {
-        $this->updateService->handle($node, $request->normalize(), $request->input('reset_secret') === 'on');
+        $node = $this->updateService->handle($node, $request->normalize(), $request->input('reset_secret') === 'on');
+        $this->maybeSyncNodeCapacity($node);
         $this->alert->success(trans('admin/node.notices.node_updated'))->flash();
 
         return redirect()->route('admin.nodes.view.settings', $node->id)->withInput();
+    }
+
+    private function maybeSyncNodeCapacity(Node $node): void
+    {
+        if (!config('xdpanel.nodes.auto_sync', true)) {
+            return;
+        }
+        try {
+            $this->nodeCapacitySync->sync($node);
+        } catch (\Throwable) {
+            // Wings belum online — installer / xdpanel:node-sync dapat memperbaiki nanti.
+        }
     }
 
     /**
