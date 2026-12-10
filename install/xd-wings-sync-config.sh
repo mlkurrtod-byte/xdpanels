@@ -20,12 +20,14 @@ cfg="$(sed "s|^remote:.*|remote: '${REMOTE_PANEL}'|" <<<"$cfg")"
 
 APP_ORIGIN="$(grep -m1 '^APP_URL=' "$DIR/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")"
 APP_ORIGIN="${APP_ORIGIN%/}"
-if [ -n "$APP_ORIGIN" ] && ! grep -qF "$APP_ORIGIN" <<<"$cfg"; then
-    if grep -q '^allowed_origins:' <<<"$cfg"; then
-        cfg="$(sed "s|^allowed_origins:.*|allowed_origins:\n  - ${APP_ORIGIN}|" <<<"$cfg")"
-    else
-        cfg="${cfg}"$'\n'"allowed_origins:"$'\n'"  - ${APP_ORIGIN}"
-    fi
+if [ -n "$APP_ORIGIN" ]; then
+    cfg="$(awk -v origin="$APP_ORIGIN" '
+        /^allowed_origins:/ { skip=1; next }
+        skip && /^  - / { next }
+        skip && /^[^ ]/ { skip=0 }
+        !skip { print }
+    ' <<<"$cfg")"
+    cfg="${cfg}"$'\n'"allowed_origins:"$'\n'"  - ${APP_ORIGIN}"
 fi
 
 mkdir -p /etc/pterodactyl
