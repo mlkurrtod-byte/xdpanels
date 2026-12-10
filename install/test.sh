@@ -33,18 +33,13 @@ xd_node_daemon_token() {
 
 write_wings_config_from_panel() {
     local node_id="$1"
-    local cfg_raw cfg
-    cfg_raw="$(cd "$DIR" && runuser -u www-data -- php artisan p:node:configuration "$node_id" --format=yaml 2>/dev/null || true)"
-    cfg="$(awk 'f||/^debug:/{f=1; print}' <<<"$cfg_raw")"
-    if ! grep -q '^uuid:' <<<"$cfg" || ! grep -q '^remote:' <<<"$cfg"; then
-        c_err "Gagal membuat config Wings (p:node:configuration tidak valid)."; return 1
+    if [ -f "$DIR/install/xd-wings-sync-config.sh" ]; then
+        DIR="$DIR" NODE_ID="$node_id" XD_WINGS_PANEL_REMOTE="${XD_WINGS_PANEL_REMOTE:-http://127.0.0.1}" \
+            bash "$DIR/install/xd-wings-sync-config.sh"
+        return $?
     fi
-    cfg="$(sed "s|^remote:.*|remote: 'http://127.0.0.1'|" <<<"$cfg")"
-    mkdir -p /etc/pterodactyl
-    umask 077
-    printf '%s\n' "$cfg" >/etc/pterodactyl/config.yml
-    umask 022
-    chmod 600 /etc/pterodactyl/config.yml
+    c_err "install/xd-wings-sync-config.sh tidak ditemukan."
+    return 1
 }
 
 xd_wings_health_check() {

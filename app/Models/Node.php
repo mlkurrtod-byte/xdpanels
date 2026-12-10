@@ -137,6 +137,28 @@ class Node extends Model implements Identifiable
     }
 
     /**
+     * Origins permitted for Wings websocket (in addition to `remote`).
+     *
+     * @return list<string>
+     */
+    public function websocketAllowedOrigins(): array
+    {
+        $origins = [];
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if ($appUrl !== '') {
+            $origins[] = $appUrl;
+        }
+        foreach (explode(',', (string) env('APP_CORS_ALLOWED_ORIGINS', '')) as $extra) {
+            $extra = trim($extra);
+            if ($extra !== '') {
+                $origins[] = rtrim($extra, '/');
+            }
+        }
+
+        return array_values(array_unique($origins));
+    }
+
+    /**
      * Returns the configuration as an array.
      */
     public function getConfiguration(): array
@@ -164,6 +186,8 @@ class Node extends Model implements Identifiable
             ],
             'allowed_mounts' => $this->mounts->pluck('source')->toArray(),
             'remote' => route('index'),
+            // Browser console websocket Origin = APP_URL; remote may be 127.0.0.1 on single-VPS installs.
+            'allowed_origins' => $this->websocketAllowedOrigins(),
         ];
     }
 
