@@ -31,9 +31,24 @@ if ($npmVar) {
     }
 }
 
-$volume = '/var/lib/pterodactyl/volumes/' . $uuid;
-if (!is_dir($volume)) {
-    fwrite(STDERR, "Volume tidak ditemukan: {$volume}\n");
+$roots = array_filter([
+    config('pterodactyl.filesystems.disks.server.root') ?? null,
+    '/var/lib/pterodactyl/volumes',
+]);
+$volume = null;
+foreach ($roots as $root) {
+    $candidate = rtrim((string) $root, '/') . '/' . $uuid;
+    if (is_dir($candidate) || is_dir($candidate = rtrim((string) $root, '/') . '/' . $server->uuidShort)) {
+        $volume = $candidate;
+        break;
+    }
+}
+if ($volume === null) {
+    $glob = glob('/var/lib/pterodactyl/volumes/' . $server->uuidShort . '*');
+    $volume = $glob[0] ?? null;
+}
+if ($volume === null || !is_dir($volume)) {
+    fwrite(STDERR, "Volume tidak ditemukan untuk server {$server->uuidShort}. Cek path di node daemonBase.\n");
     exit(1);
 }
 
@@ -55,11 +70,16 @@ if ($container !== '') {
         $flags
     );
 } else {
+    $uid = trim((string) shell_exec('id -u pterodactyl 2>/dev/null') ?: '1000');
+    $gid = trim((string) shell_exec('id -g pterodactyl 2>/dev/null') ?: '1000');
+    $user = escapeshellarg($uid . ':' . $gid);
     $cmd = sprintf(
-        'docker run --rm -v %s:/home/container -w /home/container %s npm install --omit=dev %s --no-audit --no-fund 2>&1 || docker run --rm -v %s:/home/container -w /home/container %s npm install --omit=dev %s --force --no-audit --no-fund 2>&1',
+        'docker run --rm -u %s -v %s:/home/container -w /home/container %s npm install --omit=dev %s --no-audit --no-fund 2>&1 || docker run --rm -u %s -v %s:/home/container -w /home/container %s npm install --omit=dev %s --force --no-audit --no-fund 2>&1',
+        $user,
         escapeshellarg($volume),
         escapeshellarg($image),
         $flags,
+        $user,
         escapeshellarg($volume),
         escapeshellarg($image),
         $flags
