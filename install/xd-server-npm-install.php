@@ -45,17 +45,25 @@ foreach (preg_split('/\R/', trim((string) shell_exec('docker ps --format "{{.Nam
         break;
     }
 }
-if ($container === '') {
-    fwrite(STDERR, "Container tidak running. Start server dulu atau install manual lewat Console panel.\n");
-    exit(1);
+$image = $server->image ?: 'ghcr.io/parkervcp/yolks:nodejs_24';
+if ($container !== '') {
+    $cmd = sprintf(
+        'docker exec -w /home/container %s npm install --omit=dev %s --no-audit --no-fund 2>&1 || docker exec -w /home/container %s npm install --omit=dev %s --force --no-audit --no-fund 2>&1',
+        escapeshellarg($container),
+        $flags,
+        escapeshellarg($container),
+        $flags
+    );
+} else {
+    $cmd = sprintf(
+        'docker run --rm -v %s:/home/container -w /home/container %s npm install --omit=dev %s --no-audit --no-fund 2>&1 || docker run --rm -v %s:/home/container -w /home/container %s npm install --omit=dev %s --force --no-audit --no-fund 2>&1',
+        escapeshellarg($volume),
+        escapeshellarg($image),
+        $flags,
+        escapeshellarg($volume),
+        escapeshellarg($image),
+        $flags
+    );
 }
-
-$cmd = sprintf(
-    'docker exec -w /home/container %s npm install --omit=dev %s --no-audit --no-fund 2>&1 || docker exec -w /home/container %s npm install --omit=dev %s --force --no-audit --no-fund 2>&1',
-    escapeshellarg($container),
-    $flags,
-    escapeshellarg($container),
-    $flags
-);
 echo shell_exec($cmd);
 echo "Selesai npm install untuk server #{$serverId} ({$container}).\n";
