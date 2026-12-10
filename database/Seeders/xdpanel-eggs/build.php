@@ -119,8 +119,12 @@ $containerCd = 'cd /home/container || exit 1; ';
 // Universal runtime: bot/script vs HTTP — PORT/HOST hanya saat WEB_MODE=1.
 $webEnvCond = 'if [[ "{{WEB_MODE}}" == "1" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; ';
 
-/** npm install toleran peer-deps (Baileys, Jimp, dll.) — gagal tidak mematikan start. */
-$nodeNpmDeps = 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then NPMF="{{NPM_FLAGS}}"; if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}} $NPMF || npm install {{NODE_PACKAGES}} $NPMF --force || true; fi; if [[ -f package.json ]]; then npm install --omit=dev $NPMF || npm install --omit=dev $NPMF --force || echo "[XD Panel] npm install gagal — lanjut run; perbaiki deps di console atau set Start Command: npm install --legacy-peer-deps && node main.js"; fi; fi; ';
+/**
+ * Tanpa AUTO_DEPS: wajib install manual di Console sekali (pesan jelas, tidak error modul acak).
+ * Dengan AUTO_DEPS=1: install hanya jika belum ada node_modules + npm toleran peer-deps.
+ */
+$nodeDepsGuard = 'if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ "{{AUTO_DEPS}}" != "1" ]]; then echo "[XD Panel] Install dulu di tab Console: npm install --legacy-peer-deps lalu Start lagi. (Opsional: nyalakan Auto Install Dependencies di Startup)"; exit 1; fi; fi; ';
+$nodeNpmDeps = 'if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then NPMF="{{NPM_FLAGS}}"; if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}} $NPMF --no-audit --no-fund 2>&1 || npm install {{NODE_PACKAGES}} $NPMF --force --no-audit --no-fund 2>&1 || true; fi; if [[ -f package-lock.json ]]; then npm ci --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo "[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps"; exit 1; }; else npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo "[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps"; exit 1; }; fi; fi; ';
 
 /**
  * Variabel startup bersama (Node/Bun/Python): Start Command > Entry File.
@@ -136,7 +140,7 @@ function universalAppVars(string $entryEnv, string $entryDefault, string $entryL
         var_('Start Command', 'Perintah jalan penuh (prioritas tertinggi). Contoh: "node main.js", "npm run bot", "npx ts-node src/index.ts", "python bot.py". Kosongkan untuk menjalankan Entry File.', 'START_COMMAND', '', 'nullable|string|max:512'),
         var_($entryLabel, 'File skrip entry relatif ke folder server (mis. main.js, bot.js, src/app.py). Diabaikan jika Start Command diisi.', $entryEnv, $entryDefault, 'nullable|string|max:128'),
         var_('Web / Port Mode', 'Ekspor PORT & HOST untuk aplikasi HTTP (Express, FastAPI, ...). Matikan (0) untuk bot WA, worker, atau skrip tanpa listen di port server panel.', 'WEB_MODE', '0', 'required|boolean'),
-        var_('Auto Install Dependencies', 'Pasang dependensi setiap start (package.json, requirements.txt, ...). Matikan (0) jika Anda kelola sendiri.', 'AUTO_DEPS', '1', 'required|boolean'),
+        var_('Auto Install Dependencies', '0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.', 'AUTO_DEPS', '0', 'required|boolean'),
     ], $extra, $gitVars);
 }
 
@@ -169,7 +173,7 @@ $nests['nodejs']['eggs']['egg-nodejs.json'] = egg(
         'Node.js 20' => 'ghcr.io/parkervcp/yolks:nodejs_20',
         'Node.js 18' => 'ghcr.io/parkervcp/yolks:nodejs_18',
     ],
-    $containerCd . $webEnvCond . $gitPull . $nodeNpmDeps . universalRun('node', 'MAIN_FILE'),
+    $containerCd . $webEnvCond . $gitPull . $nodeDepsGuard . $nodeNpmDeps . universalRun('node', 'MAIN_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
@@ -201,7 +205,7 @@ $nests['bun']['eggs']['egg-bun.json'] = egg(
     'Bun',
     'Universal Bun: skrip, bot, atau web. Atur Start Command atau Entry File. Aktifkan Web / Port Mode untuk HTTP di port server panel.',
     ['Bun (latest)' => 'ghcr.io/parkervcp/yolks:bun_latest'],
-    $containerCd . $webEnvCond . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f package.json ]]; then bun install || bun install --force || true; fi; ' . universalRun('bun run', 'MAIN_FILE'),
+    $containerCd . $webEnvCond . $gitPull . 'if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ "{{AUTO_DEPS}}" != "1" ]]; then echo "[XD Panel] Install dulu di Console: bun install lalu Start lagi."; exit 1; fi; fi; if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then bun install || bun install --force || { echo "[XD Panel] bun install gagal"; exit 1; }; fi; ' . universalRun('bun run', 'MAIN_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
@@ -235,7 +239,7 @@ $nests['python']['eggs']['egg-python.json'] = egg(
         'Python 3.12' => 'ghcr.io/parkervcp/yolks:python_3.12',
         'Python 3.11' => 'ghcr.io/parkervcp/yolks:python_3.11',
     ],
-    $containerCd . $webEnvCond . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} || true; fi; fi; ' . universalRun('python', 'PY_FILE'),
+    $containerCd . $webEnvCond . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then if [[ "{{AUTO_DEPS}}" != "1" ]]; then echo "[XD Panel] Install dulu di Console: pip install -r {{REQUIREMENTS_FILE}} --prefix .local lalu Start lagi."; exit 1; fi; fi; if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} --no-warn-script-location 2>&1 || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} --no-warn-script-location 2>&1 || { echo "[XD Panel] pip install gagal"; exit 1; }; fi; fi; ' . universalRun('python', 'PY_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 

@@ -16,7 +16,7 @@
         "Python 3.11": "ghcr.io/parkervcp/yolks:python_3.11"
     },
     "file_denylist": [],
-    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; export PATH=\"/home/container/.local/bin:$PATH\"; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]]; then if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} || true; fi; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{PY_FILE}}\" ]]; then python /home/container/{{PY_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
+    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; export PATH=\"/home/container/.local/bin:$PATH\"; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then if [[ \"{{AUTO_DEPS}}\" != \"1\" ]]; then echo \"[XD Panel] Install dulu di Console: pip install -r {{REQUIREMENTS_FILE}} --prefix .local lalu Start lagi.\"; exit 1; fi; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]]; then if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} --no-warn-script-location 2>&1 || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} --no-warn-script-location 2>&1 || { echo \"[XD Panel] pip install gagal\"; exit 1; }; fi; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{PY_FILE}}\" ]]; then python /home/container/{{PY_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -63,9 +63,9 @@
         },
         {
             "name": "Auto Install Dependencies",
-            "description": "Pasang dependensi setiap start (package.json, requirements.txt, ...). Matikan (0) jika Anda kelola sendiri.",
+            "description": "0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.",
             "env_variable": "AUTO_DEPS",
-            "default_value": "1",
+            "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|boolean",

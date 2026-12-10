@@ -13,7 +13,7 @@
         "Bun (latest)": "ghcr.io/parkervcp/yolks:bun_latest"
     },
     "file_denylist": [],
-    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f package.json ]]; then bun install || bun install --force || true; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then bun run /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
+    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ \"{{AUTO_DEPS}}\" != \"1\" ]]; then echo \"[XD Panel] Install dulu di Console: bun install lalu Start lagi.\"; exit 1; fi; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then bun install || bun install --force || { echo \"[XD Panel] bun install gagal\"; exit 1; }; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then bun run /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -60,9 +60,9 @@
         },
         {
             "name": "Auto Install Dependencies",
-            "description": "Pasang dependensi setiap start (package.json, requirements.txt, ...). Matikan (0) jika Anda kelola sendiri.",
+            "description": "0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.",
             "env_variable": "AUTO_DEPS",
-            "default_value": "1",
+            "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|boolean",

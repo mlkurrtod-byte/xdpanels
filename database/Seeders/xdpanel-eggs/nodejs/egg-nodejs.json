@@ -19,7 +19,7 @@
         "Node.js 18": "ghcr.io/parkervcp/yolks:nodejs_18"
     },
     "file_denylist": [],
-    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]]; then NPMF=\"{{NPM_FLAGS}}\"; if [[ ! -z \"{{NODE_PACKAGES}}\" ]]; then npm install {{NODE_PACKAGES}} $NPMF || npm install {{NODE_PACKAGES}} $NPMF --force || true; fi; if [[ -f package.json ]]; then npm install --omit=dev $NPMF || npm install --omit=dev $NPMF --force || echo \"[XD Panel] npm install gagal — lanjut run; perbaiki deps di console atau set Start Command: npm install --legacy-peer-deps && node main.js\"; fi; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then node /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
+    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ \"{{AUTO_DEPS}}\" != \"1\" ]]; then echo \"[XD Panel] Install dulu di tab Console: npm install --legacy-peer-deps lalu Start lagi. (Opsional: nyalakan Auto Install Dependencies di Startup)\"; exit 1; fi; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then NPMF=\"{{NPM_FLAGS}}\"; if [[ ! -z \"{{NODE_PACKAGES}}\" ]]; then npm install {{NODE_PACKAGES}} $NPMF --no-audit --no-fund 2>&1 || npm install {{NODE_PACKAGES}} $NPMF --force --no-audit --no-fund 2>&1 || true; fi; if [[ -f package-lock.json ]]; then npm ci --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo \"[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps\"; exit 1; }; else npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo \"[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps\"; exit 1; }; fi; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then node /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -66,9 +66,9 @@
         },
         {
             "name": "Auto Install Dependencies",
-            "description": "Pasang dependensi setiap start (package.json, requirements.txt, ...). Matikan (0) jika Anda kelola sendiri.",
+            "description": "0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.",
             "env_variable": "AUTO_DEPS",
-            "default_value": "1",
+            "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|boolean",

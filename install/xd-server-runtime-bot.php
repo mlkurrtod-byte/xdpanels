@@ -19,7 +19,12 @@ if ($serverId < 1) {
 }
 
 $server = Server::query()->findOrFail($serverId);
-$set = ['WEB_MODE' => '0', 'NPM_FLAGS' => '--legacy-peer-deps', 'MAIN_FILE' => $mainFile];
+$set = [
+    'WEB_MODE' => '0',
+    'AUTO_DEPS' => '0',
+    'NPM_FLAGS' => '--legacy-peer-deps',
+    'MAIN_FILE' => $mainFile,
+];
 
 foreach ($set as $env => $val) {
     $ev = EggVariable::query()->where('egg_id', $server->egg_id)->where('env_variable', $env)->first();
