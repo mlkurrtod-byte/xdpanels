@@ -113,8 +113,14 @@ $gitVars = [
 
 $gitPull = 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; ';
 
+// Selalu jalankan dari folder server (bot WA / repo upload).
+$containerCd = 'cd /home/container || exit 1; ';
+
 // Universal runtime: bot/script vs HTTP — PORT/HOST hanya saat WEB_MODE=1.
 $webEnvCond = 'if [[ "{{WEB_MODE}}" == "1" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; ';
+
+/** npm install toleran peer-deps (Baileys, Jimp, dll.) — gagal tidak mematikan start. */
+$nodeNpmDeps = 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then NPMF="{{NPM_FLAGS}}"; if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}} $NPMF || npm install {{NODE_PACKAGES}} $NPMF --force || true; fi; if [[ -f package.json ]]; then npm install --omit=dev $NPMF || npm install --omit=dev $NPMF --force || echo "[XD Panel] npm install gagal — lanjut run; perbaiki deps di console atau set Start Command: npm install --legacy-peer-deps && node main.js"; fi; fi; ';
 
 /**
  * Variabel startup bersama (Node/Bun/Python): Start Command > Entry File.
@@ -163,7 +169,7 @@ $nests['nodejs']['eggs']['egg-nodejs.json'] = egg(
         'Node.js 20' => 'ghcr.io/parkervcp/yolks:nodejs_20',
         'Node.js 18' => 'ghcr.io/parkervcp/yolks:nodejs_18',
     ],
-    $webEnvCond . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}}; fi; if [[ -f /home/container/package.json ]]; then npm install --omit=dev; fi; fi; ' . universalRun('node', 'MAIN_FILE'),
+    $containerCd . $webEnvCond . $gitPull . $nodeNpmDeps . universalRun('node', 'MAIN_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
@@ -179,6 +185,7 @@ echo "Install complete"
 SH,
     universalAppVars('MAIN_FILE', 'index.js', 'Entry File', [
         var_('Additional Packages', 'Optional. Paket npm extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.', 'NODE_PACKAGES', '', 'nullable|string|max:255'),
+        var_('NPM Flags', 'Opsi npm install (bot/package peer conflict). Default --legacy-peer-deps. Kosongkan atau --force jika perlu.', 'NPM_FLAGS', '--legacy-peer-deps', 'nullable|string|max:128'),
     ])
 );
 
@@ -194,7 +201,7 @@ $nests['bun']['eggs']['egg-bun.json'] = egg(
     'Bun',
     'Universal Bun: skrip, bot, atau web. Atur Start Command atau Entry File. Aktifkan Web / Port Mode untuk HTTP di port server panel.',
     ['Bun (latest)' => 'ghcr.io/parkervcp/yolks:bun_latest'],
-    $webEnvCond . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f /home/container/package.json ]]; then bun install; fi; ' . universalRun('bun run', 'MAIN_FILE'),
+    $containerCd . $webEnvCond . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f package.json ]]; then bun install || bun install --force || true; fi; ' . universalRun('bun run', 'MAIN_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
@@ -228,7 +235,7 @@ $nests['python']['eggs']['egg-python.json'] = egg(
         'Python 3.12' => 'ghcr.io/parkervcp/yolks:python_3.12',
         'Python 3.11' => 'ghcr.io/parkervcp/yolks:python_3.11',
     ],
-    $webEnvCond . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}}; fi; fi; ' . universalRun('python', 'PY_FILE'),
+    $containerCd . $webEnvCond . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} || true; fi; fi; ' . universalRun('python', 'PY_FILE'),
     ' ',
     $gitInstall . <<<'SH'
 
@@ -268,7 +275,7 @@ $nests['golang']['eggs']['egg-golang.json'] = egg(
         'Go 1.23' => 'ghcr.io/parkervcp/yolks:go_1.23',
         'Go 1.22' => 'ghcr.io/parkervcp/yolks:go_1.22',
     ],
-    $webEnvCond . $gitPull . 'if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi',
+    $containerCd . $webEnvCond . $gitPull . 'if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi',
     ' ',
     $gitInstall . <<<'SH'
 

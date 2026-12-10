@@ -13,7 +13,7 @@
         "Bun (latest)": "ghcr.io/parkervcp/yolks:bun_latest"
     },
     "file_denylist": [],
-    "startup": "if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f /home/container/package.json ]]; then bun install; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then bun run /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
+    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f package.json ]]; then bun install || bun install --force || true; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then bun run /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",

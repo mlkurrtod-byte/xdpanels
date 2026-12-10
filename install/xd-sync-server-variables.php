@@ -38,6 +38,9 @@ foreach ($servers as $server) {
             ->exists();
 
         $value = $ev->default_value;
+        if ($egg && $egg->name === 'NodeJS' && $ev->env_variable === 'NPM_FLAGS' && !$exists) {
+            $value = '--legacy-peer-deps';
+        }
         if ($webModeNodejs && $ev->env_variable === 'WEB_MODE' && $egg && $egg->name === 'NodeJS') {
             if ($startCmd === null || $startCmd === '') {
                 $value = '1';
