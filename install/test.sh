@@ -131,12 +131,28 @@ if (!$node) {
     ]);
 }
 echo "XDNODE=" . $node->id . PHP_EOL;
+if (class_exists(\Pterodactyl\XDPanel\Shop\Models\ShopSettings::class)) {
+    $egg = \Pterodactyl\Models\Egg::query()->where("name", "NodeJS")->orderBy("id")->first();
+    if ($egg) {
+        $s = \Pterodactyl\XDPanel\Shop\Models\ShopSettings::instance();
+        $s->shop_enabled = true;
+        $s->default_egg_id = $egg->id;
+        $s->default_location_id = $loc->id;
+        $s->default_node_id = $node->id;
+        $s->save();
+        \Pterodactyl\XDPanel\Shop\Models\ShopSettings::flushCache();
+        echo "XDSHOP=1" . PHP_EOL;
+    }
+}
 '
     SETUP_PHP="$(mktemp /tmp/xd-setup-XXXXXX.php)"
     printf '%s' "$PHP_CODE" >"$SETUP_PHP"
     chmod 644 "$SETUP_PHP"
     OUT="$(cd "$DIR" && XD_DIR="$DIR" runuser -u www-data -- php "$SETUP_PHP" 2>&1)" || true
     rm -f "$SETUP_PHP"
+    if [ -f "$DIR/install/xd-shop-defaults.php" ]; then
+        runuser -u www-data -- php "$DIR/install/xd-shop-defaults.php" 2>/dev/null || true
+    fi
     NODE_ID="$(grep -o 'XDNODE=[0-9]*' <<<"$OUT" | cut -d= -f2 || true)"
     if [ -z "$NODE_ID" ]; then
         c_err "Gagal membuat node. Output:"; echo "$OUT" | grep -v "$XD_ADMIN_PASS" >&2; exit 1

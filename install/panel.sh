@@ -169,12 +169,19 @@ set_env SESSION_DRIVER redis
 set_env QUEUE_CONNECTION redis
 set_env HASHIDS_SALT "$(openssl rand -hex 10)"
 set_env MAIL_FROM_NAME '"XD Panel"'
+# Tanpa SMTP beneran, notifikasi email gagal dan queue penuh — log cukup untuk install/VPS test.
+set_env MAIL_MAILER log
+set_env MAIL_HOST 127.0.0.1
+set_env MAIL_FROM_ADDRESS "noreply@${XD_FQDN}"
 set_env SESSION_SECURE_COOKIE "$([ "$SCHEME" = https ] && echo true || echo false)"
 unset DB_PASS
 
 c_info "Migrasi database + egg + paket awal"
 php artisan migrate --seed --force
 php artisan db:seed --class="Database\\Seeders\\XDPanelPlanSeeder" --force
+if [ -f install/xd-shop-defaults.php ]; then
+    php install/xd-shop-defaults.php || true
+fi
 
 build_frontend
 chown -R www-data:www-data "$DIR"
