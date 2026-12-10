@@ -9,25 +9,15 @@ REMOTE_PANEL="${XD_WINGS_PANEL_REMOTE:-http://127.0.0.1}"
 
 [ -d "$DIR" ] || { echo "Panel dir not found: $DIR"; exit 1; }
 
-cfg_raw="$(cd "$DIR" && runuser -u www-data -- php artisan p:node:configuration "$NODE_ID" --format=yaml 2>/dev/null || true)"
-cfg="$(awk 'f||/^debug:/{f=1; print}' <<<"$cfg_raw")"
-if ! grep -q '^uuid:' <<<"$cfg"; then
-    echo "Invalid node configuration for id $NODE_ID"
+if [ ! -f "$DIR/install/xd-wings-write-config.php" ]; then
+    echo "Missing install/xd-wings-write-config.php"
     exit 1
 fi
 
-cfg="$(sed "s|^remote:.*|remote: '${REMOTE_PANEL}'|" <<<"$cfg")"
-
-APP_ORIGIN="$(grep -m1 '^APP_URL=' "$DIR/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")"
-APP_ORIGIN="${APP_ORIGIN%/}"
-if [ -n "$APP_ORIGIN" ]; then
-    cfg="$(awk -v origin="$APP_ORIGIN" '
-        /^allowed_origins:/ { skip=1; next }
-        skip && /^  - / { next }
-        skip && /^[^ ]/ { skip=0 }
-        !skip { print }
-    ' <<<"$cfg")"
-    cfg="${cfg}"$'\n'"allowed_origins:"$'\n'"  - ${APP_ORIGIN}"
+cfg="$(cd "$DIR" && XD_WINGS_PANEL_REMOTE="$REMOTE_PANEL" NODE_ID="$NODE_ID" runuser -u www-data -- php install/xd-wings-write-config.php "$NODE_ID" 2>/dev/null || true)"
+if ! grep -q '^uuid:' <<<"$cfg"; then
+    echo "Invalid node configuration for id $NODE_ID"
+    exit 1
 fi
 
 mkdir -p /etc/pterodactyl
