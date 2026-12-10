@@ -17,6 +17,17 @@ if ! grep -q '^uuid:' <<<"$cfg"; then
 fi
 
 cfg="$(sed "s|^remote:.*|remote: '${REMOTE_PANEL}'|" <<<"$cfg")"
+
+APP_ORIGIN="$(grep -m1 '^APP_URL=' "$DIR/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")"
+APP_ORIGIN="${APP_ORIGIN%/}"
+if [ -n "$APP_ORIGIN" ] && ! grep -qF "$APP_ORIGIN" <<<"$cfg"; then
+    if grep -q '^allowed_origins:' <<<"$cfg"; then
+        cfg="$(sed "s|^allowed_origins:.*|allowed_origins:\n  - ${APP_ORIGIN}|" <<<"$cfg")"
+    else
+        cfg="${cfg}"$'\n'"allowed_origins:"$'\n'"  - ${APP_ORIGIN}"
+    fi
+fi
+
 mkdir -p /etc/pterodactyl
 umask 077
 printf '%s\n' "$cfg" >/etc/pterodactyl/config.yml
