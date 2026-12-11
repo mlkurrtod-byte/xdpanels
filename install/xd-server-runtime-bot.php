@@ -1,6 +1,6 @@
 <?php
 
-/** Set server ke mode bot NodeJS: WEB_MODE=0, NPM_FLAGS legacy-peer-deps, optional MAIN_FILE. */
+/** Set server bot NodeJS: kosongkan Start Command, set MAIN_FILE (parkervcp-style, PORT tetap ada tapi bot abaikan). */
 chdir(__DIR__ . '/..');
 require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
@@ -20,10 +20,8 @@ if ($serverId < 1) {
 
 $server = Server::query()->findOrFail($serverId);
 $set = [
-    'WEB_MODE' => '0',
-    'AUTO_DEPS' => '0',
-    'NPM_FLAGS' => '--legacy-peer-deps',
     'MAIN_FILE' => $mainFile,
+    'START_COMMAND' => '',
 ];
 
 foreach ($set as $env => $val) {
@@ -48,4 +46,4 @@ try {
     echo 'Wings sync warning: ' . $e->getMessage() . PHP_EOL;
 }
 
-echo "Server #{$serverId}: bot mode (WEB_MODE=0, MAIN_FILE={$mainFile}, npm legacy-peer-deps)." . PHP_EOL;
+echo "Server #{$serverId}: bot mode MAIN_FILE={$mainFile}, START_COMMAND cleared." . PHP_EOL;

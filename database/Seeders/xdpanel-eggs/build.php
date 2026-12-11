@@ -81,76 +81,135 @@ function egg(
 $nests = [];
 
 // =====================================================================
-// Bagian bersama untuk aplikasi (Node.js, Bun, Python, Go)
+// Runtime app (Node / Python / Bun / Go) — dasar parkervcp generic + PORT Heroku
 // =====================================================================
-$gitInstall = <<<'SH'
+$containerCd = 'cd /home/container || exit 1; ';
+/** PORT & HOST selalu di-set (web app Heroku-style). Bot/worker boleh mengabaikan. */
+$herokuEnv = $containerCd . 'export PORT={{SERVER_PORT}} HOST=0.0.0.0; ';
+
+$gitPull = 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; ';
+
+$gitVarsParkervcp = [
+    var_('Git Repo Address', 'Repo to clone on install (https://github.com/user/repo).', 'GIT_ADDRESS', '', 'nullable|string|max:255'),
+    var_('Install Branch', 'Branch to install. Empty = default branch.', 'BRANCH', '', 'nullable|string|max:64'),
+    var_('User Uploaded Files', 'Skip install script when you upload files yourself (1 = yes, 0 = no).', 'USER_UPLOAD', '0', 'required|boolean'),
+    var_('Auto Update', 'git pull on every start when this server is a git checkout (1 = on).', 'AUTO_UPDATE', '0', 'required|boolean'),
+    var_('Git Username', 'Username for private git (optional).', 'USERNAME', '', 'nullable|string|max:64'),
+    var_('Git Access Token', 'Token/password for git (PAT recommended).', 'ACCESS_TOKEN', '', 'nullable|string|max:255'),
+];
+
+/**
+ * @param  array<int, array>  $extra
+ * @return array<int, array>
+ */
+function appVarsWithGit(array $extra = []): array
+{
+    global $gitVarsParkervcp;
+
+    return array_merge([
+        var_('Start Command', 'Full startup command (optional). Overrides main entry file. Web apps: npm start, node server.js, gunicorn app:app -b 0.0.0.0:$PORT', 'START_COMMAND', '', 'nullable|string|max:512'),
+    ], $extra, $gitVarsParkervcp);
+}
+
+/** parkervcp node.js generic install (container must include npm — use nodejs yolk). */
+$nodeInstallScript = <<<'SH'
 #!/bin/bash
-# XD Panel installer: optional git clone + sample app
-apt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null
+# Node.js install — based on parkervcp/pelican-eggs generic/nodejs
+apt-get update -qq && apt-get install -y -qq git curl jq file unzip make gcc g++ python3 python3-dev python3-pip libtool ca-certificates
+npm install npm@latest --location=global
 mkdir -p /mnt/server
 cd /mnt/server || exit 1
 
-if [ -n "${GIT_ADDRESS}" ]; then
-    [[ "${GIT_ADDRESS}" != *.git ]] && GIT_ADDRESS="${GIT_ADDRESS}.git"
-    if [ -d .git ]; then
-        echo "Existing repository found, pulling latest changes"
-        git pull
-    elif [ -n "$(ls -A /mnt/server 2>/dev/null)" ]; then
-        echo "Server directory is not empty, skipping git clone"
-    elif [ -z "${BRANCH}" ]; then
+if [[ "${USER_UPLOAD}" == "true" || "${USER_UPLOAD}" == "1" ]]; then
+    echo "USER_UPLOAD set — skipping install."
+    exit 0
+fi
+
+if [[ -n "${GIT_ADDRESS}" && "${GIT_ADDRESS}" != *.git ]]; then
+    GIT_ADDRESS="${GIT_ADDRESS}.git"
+fi
+
+if [[ -z "${USERNAME}" && -z "${ACCESS_TOKEN}" ]]; then
+    echo "Using anonymous git clone"
+else
+    GIT_ADDRESS="https://${USERNAME}:${ACCESS_TOKEN}@$(echo -e "${GIT_ADDRESS}" | cut -d/ -f3-)"
+fi
+
+if [[ -n "$(ls -A /mnt/server 2>/dev/null)" ]]; then
+    if [[ -d .git && -f .git/config ]]; then
+        ORIGIN="$(git config --get remote.origin.url)"
+        if [[ "${ORIGIN}" == "${GIT_ADDRESS}" ]]; then
+            git pull
+        fi
+    fi
+elif [[ -n "${GIT_ADDRESS}" ]]; then
+    if [[ -z "${BRANCH}" ]]; then
         git clone "${GIT_ADDRESS}" .
     else
         git clone --single-branch --branch "${BRANCH}" "${GIT_ADDRESS}" .
     fi
 fi
+
+if [[ -n "${NODE_PACKAGES}" ]]; then
+    npm install ${NODE_PACKAGES}
+fi
+if [[ -f package.json ]]; then
+    npm install --omit=dev
+fi
+echo "Install complete"
+exit 0
 SH;
 
-$gitVars = [
-    var_('Git Repository', 'Optional. A public git repository to clone on install (https://...).', 'GIT_ADDRESS', '', 'nullable|string|max:255'),
-    var_('Git Branch', 'Optional. Branch to clone. Leave empty for the default branch.', 'BRANCH', '', 'nullable|string|max:64'),
-    var_('Auto Update', 'Run "git pull" on every start when the server is a git repository (1 = on, 0 = off).', 'AUTO_UPDATE', '0', 'required|boolean'),
-];
+$pythonInstallScript = <<<'SH'
+#!/bin/bash
+# Python install — based on parkervcp/pelican-eggs generic/python
+apt-get update -qq && apt-get install -y -qq git curl jq file unzip make gcc g++ libtool ca-certificates
+mkdir -p /mnt/server
+cd /mnt/server || exit 1
 
-$gitPull = 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; ';
+if [[ "${USER_UPLOAD}" == "true" || "${USER_UPLOAD}" == "1" ]]; then
+    echo "USER_UPLOAD set — skipping install."
+    exit 0
+fi
 
-// Selalu jalankan dari folder server (bot WA / repo upload).
-$containerCd = 'cd /home/container || exit 1; ';
+if [[ -n "${GIT_ADDRESS}" && "${GIT_ADDRESS}" != *.git ]]; then
+    GIT_ADDRESS="${GIT_ADDRESS}.git"
+fi
 
-// Universal runtime: bot/script vs HTTP — PORT/HOST hanya saat WEB_MODE=1.
-$webEnvCond = 'if [[ "{{WEB_MODE}}" == "1" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; ';
+if [[ -z "${USERNAME}" && -z "${ACCESS_TOKEN}" ]]; then
+    echo "Using anonymous git clone"
+else
+    GIT_ADDRESS="https://${USERNAME}:${ACCESS_TOKEN}@$(echo -e "${GIT_ADDRESS}" | cut -d/ -f3-)"
+fi
 
-/**
- * Tanpa AUTO_DEPS: wajib install manual di Console sekali (pesan jelas, tidak error modul acak).
- * Dengan AUTO_DEPS=1: install hanya jika belum ada node_modules + npm toleran peer-deps.
- */
-$nodeDepsGuard = 'if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ "{{AUTO_DEPS}}" != "1" ]]; then echo "[XD Panel] Install dulu di tab Console: npm install --legacy-peer-deps lalu Start lagi. (Opsional: nyalakan Auto Install Dependencies di Startup)"; exit 1; fi; fi; ';
-$nodeNpmDeps = 'if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then NPMF="{{NPM_FLAGS}}"; if [[ ! -z "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}} $NPMF --no-audit --no-fund 2>&1 || npm install {{NODE_PACKAGES}} $NPMF --force --no-audit --no-fund 2>&1 || true; fi; if [[ -f package-lock.json ]]; then npm ci --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo "[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps"; exit 1; }; else npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo "[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps"; exit 1; }; fi; fi; ';
+if [[ -n "$(ls -A /mnt/server 2>/dev/null)" ]]; then
+    if [[ -d .git && -f .git/config ]]; then
+        ORIGIN="$(git config --get remote.origin.url)"
+        if [[ "${ORIGIN}" == "${GIT_ADDRESS}" ]]; then
+            git pull
+        fi
+    fi
+elif [[ -n "${GIT_ADDRESS}" ]]; then
+    if [[ -z "${BRANCH}" ]]; then
+        git clone "${GIT_ADDRESS}" .
+    else
+        git clone --single-branch --branch "${BRANCH}" "${GIT_ADDRESS}" .
+    fi
+fi
 
-/**
- * Variabel startup bersama (Node/Bun/Python): Start Command > Entry File.
- *
- * @param  array<int, array>  $extra  variabel runtime (paket tambahan, requirements, ...)
- * @return array<int, array>
- */
-function universalAppVars(string $entryEnv, string $entryDefault, string $entryLabel, array $extra = []): array
-{
-    global $gitVars;
+export HOME=/mnt/server
+if [[ -n "${PY_PACKAGES}" ]]; then
+    pip install -U --prefix .local ${PY_PACKAGES}
+fi
+if [[ -f "${REQUIREMENTS_FILE}" ]]; then
+    pip install -U --prefix .local -r "${REQUIREMENTS_FILE}"
+fi
+echo "Install complete"
+exit 0
+SH;
 
-    return array_merge([
-        var_('Start Command', 'Perintah jalan penuh (prioritas tertinggi). Contoh: "node main.js", "npm run bot", "npx ts-node src/index.ts", "python bot.py". Kosongkan untuk menjalankan Entry File.', 'START_COMMAND', '', 'nullable|string|max:512'),
-        var_($entryLabel, 'File skrip entry relatif ke folder server (mis. main.js, bot.js, src/app.py). Diabaikan jika Start Command diisi.', $entryEnv, $entryDefault, 'nullable|string|max:128'),
-        var_('Web / Port Mode', 'Ekspor PORT & HOST untuk aplikasi HTTP (Express, FastAPI, ...). Matikan (0) untuk bot WA, worker, atau skrip tanpa listen di port server panel.', 'WEB_MODE', '0', 'required|boolean'),
-        var_('Auto Install Dependencies', '0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.', 'AUTO_DEPS', '0', 'required|boolean'),
-    ], $extra, $gitVars);
-}
-
-/** @return string bash: jalankan START_COMMAND atau interpreter + file */
-function universalRun(string $interpreter, string $entryEnv, string $entryPathPrefix = '/home/container/'): string
-{
-    $file = $entryPathPrefix . '{{' . $entryEnv . '}}';
-
-    return 'if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; elif [[ ! -z "{{' . $entryEnv . '}}" ]]; then ' . $interpreter . ' ' . $file . '; else echo "XD Panel: isi Start Command atau Entry File di halaman Startup"; exit 1; fi';
-}
+const INSTALLER_NODE = 'ghcr.io/parkervcp/yolks:nodejs_22';
+const INSTALLER_PYTHON = 'ghcr.io/parkervcp/yolks:python_3.12';
 
 // =====================================================================
 // Node.js
@@ -160,37 +219,36 @@ $nests['nodejs'] = [
     'description' => 'Node.js apps: Discord/WhatsApp bots, APIs and web apps (Express, Next.js, Nest, ...).',
     'eggs' => [],
 ];
+$nodeStartup = $herokuEnv . $gitPull
+    . 'if [[ -n "{{NODE_PACKAGES}}" ]]; then npm install {{NODE_PACKAGES}}; fi; '
+    . 'if [[ -n "{{UNNODE_PACKAGES}}" ]]; then npm uninstall {{UNNODE_PACKAGES}}; fi; '
+    . 'if [[ -f package.json ]]; then npm install; fi; '
+    . 'if [[ -n "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else '
+    . 'case "{{MAIN_FILE}}" in *.js|*.mjs|*.cjs) node /home/container/{{MAIN_FILE}} {{NODE_ARGS}} ;; '
+    . '*) npx --yes tsx /home/container/{{MAIN_FILE}} {{NODE_ARGS}} ;; esac; fi';
+
 $nests['nodejs']['eggs']['egg-nodejs.json'] = egg(
     'NodeJS',
-    'Universal Node.js: bot WA/Discord, API, worker, atau web. Atur Start Command atau Entry File di Startup. Aktifkan Web / Port Mode jika app harus listen di port server panel.',
+    'Generic Node.js (parkervcp-style): git clone on install, npm install on start, .js via node, .ts via tsx. PORT and HOST are always set for Heroku-style web apps.',
     [
-        // Urutan = pilihan default di atas.
-        'Node.js 26 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_26',
-        'Node.js 25' => 'ghcr.io/parkervcp/yolks:nodejs_25',
         'Node.js 24 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_24',
-        'Node.js 23' => 'ghcr.io/parkervcp/yolks:nodejs_23',
         'Node.js 22 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_22',
-        'Node.js 20' => 'ghcr.io/parkervcp/yolks:nodejs_20',
-        'Node.js 18' => 'ghcr.io/parkervcp/yolks:nodejs_18',
+        'Node.js 20 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_20',
+        'Node.js 18 (LTS)' => 'ghcr.io/parkervcp/yolks:nodejs_18',
     ],
-    $containerCd . $webEnvCond . $gitPull . $nodeDepsGuard . $nodeNpmDeps . universalRun('node', 'MAIN_FILE'),
+    $nodeStartup,
     ' ',
-    $gitInstall . <<<'SH'
-
-ENTRY="${MAIN_FILE:-index.js}"
-if [ ! -f "${ENTRY}" ] && [ ! -f package.json ]; then
-cat > "${ENTRY}" <<'EOF'
-// XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.
-console.log('Node.js container ready. Upload project Anda atau ubah startup.');
-setInterval(() => {}, 86400000);
-EOF
-fi
-echo "Install complete"
-SH,
-    universalAppVars('MAIN_FILE', 'index.js', 'Entry File', [
-        var_('Additional Packages', 'Optional. Paket npm extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.', 'NODE_PACKAGES', '', 'nullable|string|max:255'),
-        var_('NPM Flags', 'Opsi npm install (bot/package peer conflict). Default --legacy-peer-deps. Kosongkan atau --force jika perlu.', 'NPM_FLAGS', '--legacy-peer-deps', 'nullable|string|max:128'),
-    ])
+    $nodeInstallScript,
+    appVarsWithGit([
+        var_('Main File', 'Entry file (relative). .js runs with node; .ts/.tsx runs with npx tsx.', 'MAIN_FILE', 'index.js', 'required|string|max:128'),
+        var_('Additional Node Packages', 'Extra npm packages to install on start (space-separated).', 'NODE_PACKAGES', '', 'nullable|string|max:255'),
+        var_('Uninstall Node Packages', 'npm packages to remove on start (space-separated).', 'UNNODE_PACKAGES', '', 'nullable|string|max:255'),
+        var_('Node Arguments', 'Extra args passed to node/tsx.', 'NODE_ARGS', '', 'nullable|string|max:128'),
+    ]),
+    '{}',
+    '^C',
+    null,
+    INSTALLER_NODE
 );
 
 // =====================================================================
@@ -201,25 +259,31 @@ $nests['bun'] = [
     'description' => 'JavaScript & TypeScript apps on the Bun runtime.',
     'eggs' => [],
 ];
+$bunInstallScript = str_replace(
+    ['npm install npm@latest --location=global', 'npm install ${NODE_PACKAGES}', 'npm install --omit=dev'],
+    ['', 'bun add ${NODE_PACKAGES}', 'bun install --production'],
+    $nodeInstallScript
+);
+
+$bunStartup = $herokuEnv . $gitPull
+    . 'if [[ -f package.json ]]; then bun install; fi; '
+    . 'if [[ -n "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; elif [[ -n "{{MAIN_FILE}}" ]]; then bun run /home/container/{{MAIN_FILE}}; else echo "Set Start Command or Main File"; exit 1; fi';
+
 $nests['bun']['eggs']['egg-bun.json'] = egg(
     'Bun',
-    'Universal Bun: skrip, bot, atau web. Atur Start Command atau Entry File. Aktifkan Web / Port Mode untuk HTTP di port server panel.',
+    'Generic Bun runtime. PORT/HOST set for web apps. bun install runs on start when package.json exists.',
     ['Bun (latest)' => 'ghcr.io/parkervcp/yolks:bun_latest'],
-    $containerCd . $webEnvCond . $gitPull . 'if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ "{{AUTO_DEPS}}" != "1" ]]; then echo "[XD Panel] Install dulu di Console: bun install lalu Start lagi."; exit 1; fi; fi; if [[ "{{AUTO_DEPS}}" == "1" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then bun install || bun install --force || { echo "[XD Panel] bun install gagal"; exit 1; }; fi; ' . universalRun('bun run', 'MAIN_FILE'),
+    $bunStartup,
     ' ',
-    $gitInstall . <<<'SH'
-
-ENTRY="${MAIN_FILE:-index.ts}"
-if [ ! -f "${ENTRY}" ] && [ ! -f package.json ]; then
-cat > "${ENTRY}" <<'EOF'
-// XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.
-console.log('Bun container ready. Upload project Anda atau ubah startup.');
-setInterval(() => {}, 86400000);
-EOF
-fi
-echo "Install complete"
-SH,
-    universalAppVars('MAIN_FILE', 'index.ts', 'Entry File')
+    $bunInstallScript,
+    appVarsWithGit([
+        var_('Main File', 'Script to run with bun (relative path).', 'MAIN_FILE', 'index.ts', 'required|string|max:128'),
+        var_('Additional Node Packages', 'Extra packages on install (same as NODE_PACKAGES in installer env).', 'NODE_PACKAGES', '', 'nullable|string|max:255'),
+    ]),
+    '{}',
+    '^C',
+    null,
+    'ghcr.io/parkervcp/yolks:bun_latest'
 );
 
 // =====================================================================
@@ -230,35 +294,32 @@ $nests['python'] = [
     'description' => 'Python apps: bots, scripts and web apps (Flask, FastAPI, Django, ...).',
     'eggs' => [],
 ];
+$pythonStartup = $herokuEnv . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull
+    . 'if [[ -n "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} --no-warn-script-location; fi; '
+    . 'if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r /home/container/{{REQUIREMENTS_FILE}} --no-warn-script-location; fi; '
+    . 'if [[ -n "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else python /home/container/{{PY_FILE}}; fi';
+
 $nests['python']['eggs']['egg-python.json'] = egg(
     'Python',
-    'Universal Python: bot, skrip, worker, atau web (Flask/FastAPI). Atur Start Command atau Entry File. Web / Port Mode untuk listen di port server panel.',
+    'Generic Python (parkervcp-style). pip install on start from requirements.txt. PORT/HOST set for Flask/FastAPI/Django (use Start Command if needed).',
     [
         'Python 3.14' => 'ghcr.io/parkervcp/yolks:python_3.14',
         'Python 3.13' => 'ghcr.io/parkervcp/yolks:python_3.13',
         'Python 3.12' => 'ghcr.io/parkervcp/yolks:python_3.12',
         'Python 3.11' => 'ghcr.io/parkervcp/yolks:python_3.11',
     ],
-    $containerCd . $webEnvCond . 'export PATH="/home/container/.local/bin:$PATH"; ' . $gitPull . 'if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then if [[ "{{AUTO_DEPS}}" != "1" ]]; then echo "[XD Panel] Install dulu di Console: pip install -r {{REQUIREMENTS_FILE}} --prefix .local lalu Start lagi."; exit 1; fi; fi; if [[ "{{AUTO_DEPS}}" == "1" ]]; then if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} --no-warn-script-location 2>&1 || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} --no-warn-script-location 2>&1 || { echo "[XD Panel] pip install gagal"; exit 1; }; fi; fi; ' . universalRun('python', 'PY_FILE'),
+    $pythonStartup,
     ' ',
-    $gitInstall . <<<'SH'
-
-ENTRY="${PY_FILE:-main.py}"
-if [ ! -f "${ENTRY}" ]; then
-cat > "${ENTRY}" <<'EOF'
-# XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.
-import time
-print("Python container ready. Upload project Anda atau ubah startup.", flush=True)
-while True:
-    time.sleep(3600)
-EOF
-fi
-echo "Install complete"
-SH,
-    universalAppVars('PY_FILE', 'main.py', 'Entry File', [
-        var_('Requirements File', 'File dependensi pip (mis. requirements.txt). Dipasang saat start jika Auto Install Dependencies aktif.', 'REQUIREMENTS_FILE', 'requirements.txt', 'required|string|max:64'),
-        var_('Additional Packages', 'Optional. Paket pip extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.', 'PY_PACKAGES', '', 'nullable|string|max:255'),
-    ])
+    $pythonInstallScript,
+    appVarsWithGit([
+        var_('App py File', 'Python file to run when Start Command is empty.', 'PY_FILE', 'main.py', 'required|string|max:128'),
+        var_('Requirements File', 'pip requirements path (installed on start).', 'REQUIREMENTS_FILE', 'requirements.txt', 'required|string|max:64'),
+        var_('Additional Python Packages', 'Extra pip packages on start (space-separated).', 'PY_PACKAGES', '', 'nullable|string|max:255'),
+    ]),
+    '{}',
+    '^C',
+    null,
+    INSTALLER_PYTHON
 );
 
 // =====================================================================
@@ -269,28 +330,27 @@ $nests['golang'] = [
     'description' => 'Go applications built from source.',
     'eggs' => [],
 ];
-$nests['golang']['eggs']['egg-golang.json'] = egg(
-    'Golang',
-    'Universal Go: build dari source setiap start, atau Start Command kustom. Web / Port Mode untuk HTTP di port server panel.',
-    [
-        'Go 1.26' => 'ghcr.io/pterodactyl/yolks:go_1.26',
-        'Go 1.25' => 'ghcr.io/pterodactyl/yolks:go_1.25',
-        'Go 1.24' => 'ghcr.io/pterodactyl/yolks:go_1.24',
-        'Go 1.23' => 'ghcr.io/parkervcp/yolks:go_1.23',
-        'Go 1.22' => 'ghcr.io/parkervcp/yolks:go_1.22',
-    ],
-    $containerCd . $webEnvCond . $gitPull . 'if [[ ! -z "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi',
-    ' ',
-    $gitInstall . <<<'SH'
-
-if [ ! -f go.mod ] && [ ! -f main.go ]; then
+$goInstallScript = <<<'SH'
+#!/bin/bash
+apt-get update -qq && apt-get install -y -qq git curl ca-certificates
+mkdir -p /mnt/server
+cd /mnt/server || exit 1
+if [[ "${USER_UPLOAD}" == "true" || "${USER_UPLOAD}" == "1" ]]; then
+    exit 0
+fi
+if [[ -n "${GIT_ADDRESS}" && "${GIT_ADDRESS}" != *.git ]]; then
+    GIT_ADDRESS="${GIT_ADDRESS}.git"
+fi
+if [[ -n "${GIT_ADDRESS}" && -z "$(ls -A /mnt/server 2>/dev/null)" ]]; then
+    if [[ -z "${BRANCH}" ]]; then git clone "${GIT_ADDRESS}" .; else git clone --single-branch --branch "${BRANCH}" "${GIT_ADDRESS}" .; fi
+fi
+if [[ ! -f go.mod && ! -f main.go ]]; then
 cat > go.mod <<'EOF'
 module xdpanel/app
 
 go 1.22
 EOF
 cat > main.go <<'EOF'
-// Sample web app created by XD Panel. Replace this file with your own code.
 package main
 
 import (
@@ -302,29 +362,35 @@ import (
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = os.Getenv("SERVER_PORT")
-	}
-	if port == "" {
 		port = "8080"
 	}
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Hello from XD Panel (Go)")
 	})
-	fmt.Println("Server listening on port " + port)
-	if err := http.ListenAndServe("0.0.0.0:"+port, nil); err != nil {
-		fmt.Println(err)
-	}
+	http.ListenAndServe("0.0.0.0:"+port, nil)
 }
 EOF
 fi
 echo "Install complete"
-SH,
-    array_merge([
-        var_('Start Command', 'Perintah jalan penuh (prioritas). Kosongkan untuk build + jalankan binary di bawah.', 'START_COMMAND', '', 'nullable|string|max:512'),
-        var_('Executable Name', 'Nama binary hasil compile (jika tidak pakai Start Command).', 'EXECUTABLE', 'app', 'required|alpha_dash|max:64'),
-        var_('Build Path', 'Path ke "go build" (mis. . atau ./cmd/server).', 'BUILD_PATH', '.', 'required|string|max:128'),
-        var_('Web / Port Mode', 'Ekspor PORT & HOST untuk server HTTP. Matikan (0) untuk program tanpa listen di port panel.', 'WEB_MODE', '0', 'required|boolean'),
-    ], $gitVars)
+SH;
+
+$nests['golang']['eggs']['egg-golang.json'] = egg(
+    'Golang',
+    'Go: build on start or use Start Command. PORT and HOST always set for HTTP servers.',
+    [
+        'Go 1.26' => 'ghcr.io/pterodactyl/yolks:go_1.26',
+        'Go 1.25' => 'ghcr.io/pterodactyl/yolks:go_1.25',
+        'Go 1.24' => 'ghcr.io/pterodactyl/yolks:go_1.24',
+        'Go 1.23' => 'ghcr.io/parkervcp/yolks:go_1.23',
+        'Go 1.22' => 'ghcr.io/parkervcp/yolks:go_1.22',
+    ],
+    $herokuEnv . $gitPull . 'if [[ -n "{{START_COMMAND}}" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi',
+    ' ',
+    $goInstallScript,
+    appVarsWithGit([
+        var_('Executable Name', 'Output binary name when not using Start Command.', 'EXECUTABLE', 'app', 'required|alpha_dash|max:64'),
+        var_('Build Path', 'Package path for go build (e.g. . or ./cmd/server).', 'BUILD_PATH', '.', 'required|string|max:128'),
+    ])
 );
 
 // =====================================================================

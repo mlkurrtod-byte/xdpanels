@@ -7,7 +7,7 @@
     "exported_at": "2026-12-09T00:00:00+00:00",
     "name": "Golang",
     "author": "eggs@xdpanel.local",
-    "description": "Universal Go: build dari source setiap start, atau Start Command kustom. Web / Port Mode untuk HTTP di port server panel.",
+    "description": "Go: build on start or use Start Command. PORT and HOST always set for HTTP servers.",
     "features": null,
     "docker_images": {
         "Go 1.26": "ghcr.io/pterodactyl/yolks:go_1.26",
@@ -17,7 +17,7 @@
         "Go 1.22": "ghcr.io/parkervcp/yolks:go_1.22"
     },
     "file_denylist": [],
-    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi",
+    "startup": "cd /home/container || exit 1; export PORT={{SERVER_PORT}} HOST=0.0.0.0; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -n \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else go build -o /home/container/{{EXECUTABLE}} {{BUILD_PATH}} && /home/container/{{EXECUTABLE}}; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -26,7 +26,7 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nif [ ! -f go.mod ] && [ ! -f main.go ]; then\r\ncat > go.mod <<'EOF'\r\nmodule xdpanel/app\r\n\r\ngo 1.22\r\nEOF\r\ncat > main.go <<'EOF'\r\n// Sample web app created by XD Panel. Replace this file with your own code.\r\npackage main\r\n\r\nimport (\r\n\t\"fmt\"\r\n\t\"net/http\"\r\n\t\"os\"\r\n)\r\n\r\nfunc main() {\r\n\tport := os.Getenv(\"PORT\")\r\n\tif port == \"\" {\r\n\t\tport = os.Getenv(\"SERVER_PORT\")\r\n\t}\r\n\tif port == \"\" {\r\n\t\tport = \"8080\"\r\n\t}\r\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\r\n\t\tfmt.Fprintln(w, \"Hello from XD Panel (Go)\")\r\n\t})\r\n\tfmt.Println(\"Server listening on port \" + port)\r\n\tif err := http.ListenAndServe(\"0.0.0.0:\"+port, nil); err != nil {\r\n\t\tfmt.Println(err)\r\n\t}\r\n}\r\nEOF\r\nfi\r\necho \"Install complete\"",
+            "script": "#!/bin/bash\r\napt-get update -qq && apt-get install -y -qq git curl ca-certificates\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\nif [[ \"${USER_UPLOAD}\" == \"true\" || \"${USER_UPLOAD}\" == \"1\" ]]; then\r\n    exit 0\r\nfi\r\nif [[ -n \"${GIT_ADDRESS}\" && \"${GIT_ADDRESS}\" != *.git ]]; then\r\n    GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\nfi\r\nif [[ -n \"${GIT_ADDRESS}\" && -z \"$(ls -A /mnt/server 2>/dev/null)\" ]]; then\r\n    if [[ -z \"${BRANCH}\" ]]; then git clone \"${GIT_ADDRESS}\" .; else git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .; fi\r\nfi\r\nif [[ ! -f go.mod && ! -f main.go ]]; then\r\ncat > go.mod <<'EOF'\r\nmodule xdpanel/app\r\n\r\ngo 1.22\r\nEOF\r\ncat > main.go <<'EOF'\r\npackage main\r\n\r\nimport (\r\n\t\"fmt\"\r\n\t\"net/http\"\r\n\t\"os\"\r\n)\r\n\r\nfunc main() {\r\n\tport := os.Getenv(\"PORT\")\r\n\tif port == \"\" {\r\n\t\tport = \"8080\"\r\n\t}\r\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\r\n\t\tfmt.Fprintln(w, \"Hello from XD Panel (Go)\")\r\n\t})\r\n\thttp.ListenAndServe(\"0.0.0.0:\"+port, nil)\r\n}\r\nEOF\r\nfi\r\necho \"Install complete\"",
             "container": "ghcr.io/pterodactyl/installers:debian",
             "entrypoint": "bash"
         }
@@ -34,7 +34,7 @@
     "variables": [
         {
             "name": "Start Command",
-            "description": "Perintah jalan penuh (prioritas). Kosongkan untuk build + jalankan binary di bawah.",
+            "description": "Full startup command (optional). Overrides main entry file. Web apps: npm start, node server.js, gunicorn app:app -b 0.0.0.0:$PORT",
             "env_variable": "START_COMMAND",
             "default_value": "",
             "user_viewable": true,
@@ -44,7 +44,7 @@
         },
         {
             "name": "Executable Name",
-            "description": "Nama binary hasil compile (jika tidak pakai Start Command).",
+            "description": "Output binary name when not using Start Command.",
             "env_variable": "EXECUTABLE",
             "default_value": "app",
             "user_viewable": true,
@@ -54,7 +54,7 @@
         },
         {
             "name": "Build Path",
-            "description": "Path ke \"go build\" (mis. . atau ./cmd/server).",
+            "description": "Package path for go build (e.g. . or ./cmd/server).",
             "env_variable": "BUILD_PATH",
             "default_value": ".",
             "user_viewable": true,
@@ -63,18 +63,8 @@
             "field_type": "text"
         },
         {
-            "name": "Web / Port Mode",
-            "description": "Ekspor PORT & HOST untuk server HTTP. Matikan (0) untuk program tanpa listen di port panel.",
-            "env_variable": "WEB_MODE",
-            "default_value": "0",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|boolean",
-            "field_type": "text"
-        },
-        {
-            "name": "Git Repository",
-            "description": "Optional. A public git repository to clone on install (https://...).",
+            "name": "Git Repo Address",
+            "description": "Repo to clone on install (https://github.com/user/repo).",
             "env_variable": "GIT_ADDRESS",
             "default_value": "",
             "user_viewable": true,
@@ -83,8 +73,8 @@
             "field_type": "text"
         },
         {
-            "name": "Git Branch",
-            "description": "Optional. Branch to clone. Leave empty for the default branch.",
+            "name": "Install Branch",
+            "description": "Branch to install. Empty = default branch.",
             "env_variable": "BRANCH",
             "default_value": "",
             "user_viewable": true,
@@ -93,13 +83,43 @@
             "field_type": "text"
         },
         {
+            "name": "User Uploaded Files",
+            "description": "Skip install script when you upload files yourself (1 = yes, 0 = no).",
+            "env_variable": "USER_UPLOAD",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
             "name": "Auto Update",
-            "description": "Run \"git pull\" on every start when the server is a git repository (1 = on, 0 = off).",
+            "description": "git pull on every start when this server is a git checkout (1 = on).",
             "env_variable": "AUTO_UPDATE",
             "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Username",
+            "description": "Username for private git (optional).",
+            "env_variable": "USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Access Token",
+            "description": "Token/password for git (PAT recommended).",
+            "env_variable": "ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
             "field_type": "text"
         }
     ]

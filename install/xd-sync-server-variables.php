@@ -1,10 +1,9 @@
 <?php
 
 /**
- * Tambahkan variabel egg baru ke server yang sudah ada; opsional set WEB_MODE=1 untuk sample web.
+ * Tambahkan variabel egg baru ke server yang sudah ada (setelah rebuild egg).
  *
  *   php install/xd-sync-server-variables.php
- *   php install/xd-sync-server-variables.php --web-mode-nodejs
  */
 chdir(__DIR__ . '/..');
 require 'vendor/autoload.php';
@@ -16,20 +15,12 @@ use Pterodactyl\Models\Server;
 use Pterodactyl\Models\EggVariable;
 use Pterodactyl\Models\ServerVariable;
 
-$forceWebSample = in_array('--force-web-sample', $argv ?? [], true);
-
 $servers = Server::query()->with('variables')->get();
 $added = 0;
-$webSet = 0;
 
 foreach ($servers as $server) {
     $egg = Egg::query()->find($server->egg_id);
     $eggVars = EggVariable::query()->where('egg_id', $server->egg_id)->get();
-
-    $startVar = $eggVars->firstWhere('env_variable', 'START_COMMAND');
-    $startCmd = $startVar
-        ? ServerVariable::query()->where('server_id', $server->id)->where('variable_id', $startVar->id)->value('variable_value')
-        : null;
 
     foreach ($eggVars as $ev) {
         $exists = ServerVariable::query()
@@ -38,15 +29,6 @@ foreach ($servers as $server) {
             ->exists();
 
         $value = $ev->default_value;
-        if ($egg && $egg->name === 'NodeJS' && $ev->env_variable === 'NPM_FLAGS' && !$exists) {
-            $value = '--legacy-peer-deps';
-        }
-        if ($forceWebSample && $ev->env_variable === 'WEB_MODE' && $egg && $egg->name === 'NodeJS') {
-            if ($startCmd === null || $startCmd === '') {
-                $value = '1';
-                ++$webSet;
-            }
-        }
 
         if (!$exists) {
             ServerVariable::query()->create([
@@ -59,8 +41,4 @@ foreach ($servers as $server) {
     }
 }
 
-echo "Added {$added} server variable row(s).";
-if ($forceWebSample) {
-    echo " WEB_MODE=1 for {$webSet} NodeJS sample web server(s).";
-}
-echo PHP_EOL;
+echo "Added {$added} server variable row(s)." . PHP_EOL;

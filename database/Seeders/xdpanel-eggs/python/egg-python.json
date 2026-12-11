@@ -7,7 +7,7 @@
     "exported_at": "2026-12-09T00:00:00+00:00",
     "name": "Python",
     "author": "eggs@xdpanel.local",
-    "description": "Universal Python: bot, skrip, worker, atau web (Flask/FastAPI). Atur Start Command atau Entry File. Web / Port Mode untuk listen di port server panel.",
+    "description": "Generic Python (parkervcp-style). pip install on start from requirements.txt. PORT/HOST set for Flask/FastAPI/Django (use Start Command if needed).",
     "features": null,
     "docker_images": {
         "Python 3.14": "ghcr.io/parkervcp/yolks:python_3.14",
@@ -16,7 +16,7 @@
         "Python 3.11": "ghcr.io/parkervcp/yolks:python_3.11"
     },
     "file_denylist": [],
-    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; export PATH=\"/home/container/.local/bin:$PATH\"; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then if [[ \"{{AUTO_DEPS}}\" != \"1\" ]]; then echo \"[XD Panel] Install dulu di Console: pip install -r {{REQUIREMENTS_FILE}} --prefix .local lalu Start lagi.\"; exit 1; fi; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]]; then if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} --no-warn-script-location 2>&1 || true; fi; if [[ -f {{REQUIREMENTS_FILE}} ]] && [[ ! -d .local/lib ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}} --no-warn-script-location 2>&1 || { echo \"[XD Panel] pip install gagal\"; exit 1; }; fi; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{PY_FILE}}\" ]]; then python /home/container/{{PY_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
+    "startup": "cd /home/container || exit 1; export PORT={{SERVER_PORT}} HOST=0.0.0.0; export PATH=\"/home/container/.local/bin:$PATH\"; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -n \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}} --no-warn-script-location; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r /home/container/{{REQUIREMENTS_FILE}} --no-warn-script-location; fi; if [[ -n \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else python /home/container/{{PY_FILE}}; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -25,15 +25,15 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nENTRY=\"${PY_FILE:-main.py}\"\r\nif [ ! -f \"${ENTRY}\" ]; then\r\ncat > \"${ENTRY}\" <<'EOF'\r\n# XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.\r\nimport time\r\nprint(\"Python container ready. Upload project Anda atau ubah startup.\", flush=True)\r\nwhile True:\r\n    time.sleep(3600)\r\nEOF\r\nfi\r\necho \"Install complete\"",
-            "container": "ghcr.io/pterodactyl/installers:debian",
+            "script": "#!/bin/bash\r\n# Python install — based on parkervcp/pelican-eggs generic/python\r\napt-get update -qq && apt-get install -y -qq git curl jq file unzip make gcc g++ libtool ca-certificates\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [[ \"${USER_UPLOAD}\" == \"true\" || \"${USER_UPLOAD}\" == \"1\" ]]; then\r\n    echo \"USER_UPLOAD set — skipping install.\"\r\n    exit 0\r\nfi\r\n\r\nif [[ -n \"${GIT_ADDRESS}\" && \"${GIT_ADDRESS}\" != *.git ]]; then\r\n    GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\nfi\r\n\r\nif [[ -z \"${USERNAME}\" && -z \"${ACCESS_TOKEN}\" ]]; then\r\n    echo \"Using anonymous git clone\"\r\nelse\r\n    GIT_ADDRESS=\"https://${USERNAME}:${ACCESS_TOKEN}@$(echo -e \"${GIT_ADDRESS}\" | cut -d/ -f3-)\"\r\nfi\r\n\r\nif [[ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]]; then\r\n    if [[ -d .git && -f .git/config ]]; then\r\n        ORIGIN=\"$(git config --get remote.origin.url)\"\r\n        if [[ \"${ORIGIN}\" == \"${GIT_ADDRESS}\" ]]; then\r\n            git pull\r\n        fi\r\n    fi\r\nelif [[ -n \"${GIT_ADDRESS}\" ]]; then\r\n    if [[ -z \"${BRANCH}\" ]]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\n\r\nexport HOME=/mnt/server\r\nif [[ -n \"${PY_PACKAGES}\" ]]; then\r\n    pip install -U --prefix .local ${PY_PACKAGES}\r\nfi\r\nif [[ -f \"${REQUIREMENTS_FILE}\" ]]; then\r\n    pip install -U --prefix .local -r \"${REQUIREMENTS_FILE}\"\r\nfi\r\necho \"Install complete\"\r\nexit 0",
+            "container": "ghcr.io/parkervcp/yolks:python_3.12",
             "entrypoint": "bash"
         }
     },
     "variables": [
         {
             "name": "Start Command",
-            "description": "Perintah jalan penuh (prioritas tertinggi). Contoh: \"node main.js\", \"npm run bot\", \"npx ts-node src/index.ts\", \"python bot.py\". Kosongkan untuk menjalankan Entry File.",
+            "description": "Full startup command (optional). Overrides main entry file. Web apps: npm start, node server.js, gunicorn app:app -b 0.0.0.0:$PORT",
             "env_variable": "START_COMMAND",
             "default_value": "",
             "user_viewable": true,
@@ -42,38 +42,18 @@
             "field_type": "text"
         },
         {
-            "name": "Entry File",
-            "description": "File skrip entry relatif ke folder server (mis. main.js, bot.js, src/app.py). Diabaikan jika Start Command diisi.",
+            "name": "App py File",
+            "description": "Python file to run when Start Command is empty.",
             "env_variable": "PY_FILE",
             "default_value": "main.py",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "nullable|string|max:128",
-            "field_type": "text"
-        },
-        {
-            "name": "Web / Port Mode",
-            "description": "Ekspor PORT & HOST untuk aplikasi HTTP (Express, FastAPI, ...). Matikan (0) untuk bot WA, worker, atau skrip tanpa listen di port server panel.",
-            "env_variable": "WEB_MODE",
-            "default_value": "0",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|boolean",
-            "field_type": "text"
-        },
-        {
-            "name": "Auto Install Dependencies",
-            "description": "0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.",
-            "env_variable": "AUTO_DEPS",
-            "default_value": "0",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|boolean",
+            "rules": "required|string|max:128",
             "field_type": "text"
         },
         {
             "name": "Requirements File",
-            "description": "File dependensi pip (mis. requirements.txt). Dipasang saat start jika Auto Install Dependencies aktif.",
+            "description": "pip requirements path (installed on start).",
             "env_variable": "REQUIREMENTS_FILE",
             "default_value": "requirements.txt",
             "user_viewable": true,
@@ -82,8 +62,8 @@
             "field_type": "text"
         },
         {
-            "name": "Additional Packages",
-            "description": "Optional. Paket pip extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.",
+            "name": "Additional Python Packages",
+            "description": "Extra pip packages on start (space-separated).",
             "env_variable": "PY_PACKAGES",
             "default_value": "",
             "user_viewable": true,
@@ -92,8 +72,8 @@
             "field_type": "text"
         },
         {
-            "name": "Git Repository",
-            "description": "Optional. A public git repository to clone on install (https://...).",
+            "name": "Git Repo Address",
+            "description": "Repo to clone on install (https://github.com/user/repo).",
             "env_variable": "GIT_ADDRESS",
             "default_value": "",
             "user_viewable": true,
@@ -102,8 +82,8 @@
             "field_type": "text"
         },
         {
-            "name": "Git Branch",
-            "description": "Optional. Branch to clone. Leave empty for the default branch.",
+            "name": "Install Branch",
+            "description": "Branch to install. Empty = default branch.",
             "env_variable": "BRANCH",
             "default_value": "",
             "user_viewable": true,
@@ -112,13 +92,43 @@
             "field_type": "text"
         },
         {
+            "name": "User Uploaded Files",
+            "description": "Skip install script when you upload files yourself (1 = yes, 0 = no).",
+            "env_variable": "USER_UPLOAD",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
             "name": "Auto Update",
-            "description": "Run \"git pull\" on every start when the server is a git repository (1 = on, 0 = off).",
+            "description": "git pull on every start when this server is a git checkout (1 = on).",
             "env_variable": "AUTO_UPDATE",
             "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Username",
+            "description": "Username for private git (optional).",
+            "env_variable": "USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Access Token",
+            "description": "Token/password for git (PAT recommended).",
+            "env_variable": "ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
             "field_type": "text"
         }
     ]

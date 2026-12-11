@@ -29,7 +29,7 @@ Penjelasan tiap perintah ada di bawah.
 
   | Nest | Egg |
   |---|---|
-  | NodeJS, Python, Bun, Golang | App/bot dengan `START_COMMAND` bebas, otomatis dapat `PORT` & `HOST=0.0.0.0` |
+  | NodeJS, Python, Bun, Golang | Generic (parkervcp-style): git clone, deps on start, `PORT` + `HOST=0.0.0.0` selalu di-set |
   | Lavalink | Lavalink (Java 21) |
   | Minecraft | Paper, Purpur, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Velocity, BungeeCord, Bedrock (resmi), PocketMine-MP, PowerNukkitX |
   | Web Hosting | Static Website (Caddy), PHP Website (FrankenPHP) - cukup upload file ke `public_html` |

@@ -7,19 +7,16 @@
     "exported_at": "2026-12-09T00:00:00+00:00",
     "name": "NodeJS",
     "author": "eggs@xdpanel.local",
-    "description": "Universal Node.js: bot WA/Discord, API, worker, atau web. Atur Start Command atau Entry File di Startup. Aktifkan Web / Port Mode jika app harus listen di port server panel.",
+    "description": "Generic Node.js (parkervcp-style): git clone on install, npm install on start, .js via node, .ts via tsx. PORT and HOST are always set for Heroku-style web apps.",
     "features": null,
     "docker_images": {
-        "Node.js 26 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_26",
-        "Node.js 25": "ghcr.io/parkervcp/yolks:nodejs_25",
         "Node.js 24 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_24",
-        "Node.js 23": "ghcr.io/parkervcp/yolks:nodejs_23",
         "Node.js 22 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_22",
-        "Node.js 20": "ghcr.io/parkervcp/yolks:nodejs_20",
-        "Node.js 18": "ghcr.io/parkervcp/yolks:nodejs_18"
+        "Node.js 20 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_20",
+        "Node.js 18 (LTS)": "ghcr.io/parkervcp/yolks:nodejs_18"
     },
     "file_denylist": [],
-    "startup": "cd /home/container || exit 1; if [[ \"{{WEB_MODE}}\" == \"1\" ]]; then export PORT={{SERVER_PORT}} HOST=0.0.0.0; fi; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -f package.json ]] && [[ ! -d node_modules ]]; then if [[ \"{{AUTO_DEPS}}\" != \"1\" ]]; then echo \"[XD Panel] Install dulu di tab Console: npm install --legacy-peer-deps lalu Start lagi. (Opsional: nyalakan Auto Install Dependencies di Startup)\"; exit 1; fi; fi; if [[ \"{{AUTO_DEPS}}\" == \"1\" ]] && [[ -f package.json ]] && [[ ! -d node_modules ]]; then NPMF=\"{{NPM_FLAGS}}\"; if [[ ! -z \"{{NODE_PACKAGES}}\" ]]; then npm install {{NODE_PACKAGES}} $NPMF --no-audit --no-fund 2>&1 || npm install {{NODE_PACKAGES}} $NPMF --force --no-audit --no-fund 2>&1 || true; fi; if [[ -f package-lock.json ]]; then npm ci --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo \"[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps\"; exit 1; }; else npm install --omit=dev $NPMF --no-audit --no-fund 2>&1 || npm install --omit=dev $NPMF --force --no-audit --no-fund 2>&1 || { echo \"[XD Panel] npm install gagal — jalankan manual: npm install --legacy-peer-deps\"; exit 1; }; fi; fi; if [[ ! -z \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; elif [[ ! -z \"{{MAIN_FILE}}\" ]]; then node /home/container/{{MAIN_FILE}}; else echo \"XD Panel: isi Start Command atau Entry File di halaman Startup\"; exit 1; fi",
+    "startup": "cd /home/container || exit 1; export PORT={{SERVER_PORT}} HOST=0.0.0.0; if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ -n \"{{NODE_PACKAGES}}\" ]]; then npm install {{NODE_PACKAGES}}; fi; if [[ -n \"{{UNNODE_PACKAGES}}\" ]]; then npm uninstall {{UNNODE_PACKAGES}}; fi; if [[ -f package.json ]]; then npm install; fi; if [[ -n \"{{START_COMMAND}}\" ]]; then {{START_COMMAND}}; else case \"{{MAIN_FILE}}\" in *.js|*.mjs|*.cjs) node /home/container/{{MAIN_FILE}} {{NODE_ARGS}} ;; *) npx --yes tsx /home/container/{{MAIN_FILE}} {{NODE_ARGS}} ;; esac; fi",
     "config": {
         "files": "{}",
         "startup": "{\"done\":\" \"}",
@@ -28,15 +25,15 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n# XD Panel installer: optional git clone + sample app\r\napt-get update -qq > /dev/null && apt-get install -y -qq git curl ca-certificates > /dev/null\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [ -n \"${GIT_ADDRESS}\" ]; then\r\n    [[ \"${GIT_ADDRESS}\" != *.git ]] && GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\n    if [ -d .git ]; then\r\n        echo \"Existing repository found, pulling latest changes\"\r\n        git pull\r\n    elif [ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]; then\r\n        echo \"Server directory is not empty, skipping git clone\"\r\n    elif [ -z \"${BRANCH}\" ]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\nENTRY=\"${MAIN_FILE:-index.js}\"\r\nif [ ! -f \"${ENTRY}\" ] && [ ! -f package.json ]; then\r\ncat > \"${ENTRY}\" <<'EOF'\r\n// XD Panel — ganti file ini atau atur Start Command / Entry File di halaman Startup.\r\nconsole.log('Node.js container ready. Upload project Anda atau ubah startup.');\r\nsetInterval(() => {}, 86400000);\r\nEOF\r\nfi\r\necho \"Install complete\"",
-            "container": "ghcr.io/pterodactyl/installers:debian",
+            "script": "#!/bin/bash\r\n# Node.js install — based on parkervcp/pelican-eggs generic/nodejs\r\napt-get update -qq && apt-get install -y -qq git curl jq file unzip make gcc g++ python3 python3-dev python3-pip libtool ca-certificates\r\nnpm install npm@latest --location=global\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nif [[ \"${USER_UPLOAD}\" == \"true\" || \"${USER_UPLOAD}\" == \"1\" ]]; then\r\n    echo \"USER_UPLOAD set — skipping install.\"\r\n    exit 0\r\nfi\r\n\r\nif [[ -n \"${GIT_ADDRESS}\" && \"${GIT_ADDRESS}\" != *.git ]]; then\r\n    GIT_ADDRESS=\"${GIT_ADDRESS}.git\"\r\nfi\r\n\r\nif [[ -z \"${USERNAME}\" && -z \"${ACCESS_TOKEN}\" ]]; then\r\n    echo \"Using anonymous git clone\"\r\nelse\r\n    GIT_ADDRESS=\"https://${USERNAME}:${ACCESS_TOKEN}@$(echo -e \"${GIT_ADDRESS}\" | cut -d/ -f3-)\"\r\nfi\r\n\r\nif [[ -n \"$(ls -A /mnt/server 2>/dev/null)\" ]]; then\r\n    if [[ -d .git && -f .git/config ]]; then\r\n        ORIGIN=\"$(git config --get remote.origin.url)\"\r\n        if [[ \"${ORIGIN}\" == \"${GIT_ADDRESS}\" ]]; then\r\n            git pull\r\n        fi\r\n    fi\r\nelif [[ -n \"${GIT_ADDRESS}\" ]]; then\r\n    if [[ -z \"${BRANCH}\" ]]; then\r\n        git clone \"${GIT_ADDRESS}\" .\r\n    else\r\n        git clone --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\r\n    fi\r\nfi\r\n\r\nif [[ -n \"${NODE_PACKAGES}\" ]]; then\r\n    npm install ${NODE_PACKAGES}\r\nfi\r\nif [[ -f package.json ]]; then\r\n    npm install --omit=dev\r\nfi\r\necho \"Install complete\"\r\nexit 0",
+            "container": "ghcr.io/parkervcp/yolks:nodejs_22",
             "entrypoint": "bash"
         }
     },
     "variables": [
         {
             "name": "Start Command",
-            "description": "Perintah jalan penuh (prioritas tertinggi). Contoh: \"node main.js\", \"npm run bot\", \"npx ts-node src/index.ts\", \"python bot.py\". Kosongkan untuk menjalankan Entry File.",
+            "description": "Full startup command (optional). Overrides main entry file. Web apps: npm start, node server.js, gunicorn app:app -b 0.0.0.0:$PORT",
             "env_variable": "START_COMMAND",
             "default_value": "",
             "user_viewable": true,
@@ -45,38 +42,18 @@
             "field_type": "text"
         },
         {
-            "name": "Entry File",
-            "description": "File skrip entry relatif ke folder server (mis. main.js, bot.js, src/app.py). Diabaikan jika Start Command diisi.",
+            "name": "Main File",
+            "description": "Entry file (relative). .js runs with node; .ts/.tsx runs with npx tsx.",
             "env_variable": "MAIN_FILE",
             "default_value": "index.js",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "nullable|string|max:128",
+            "rules": "required|string|max:128",
             "field_type": "text"
         },
         {
-            "name": "Web / Port Mode",
-            "description": "Ekspor PORT & HOST untuk aplikasi HTTP (Express, FastAPI, ...). Matikan (0) untuk bot WA, worker, atau skrip tanpa listen di port server panel.",
-            "env_variable": "WEB_MODE",
-            "default_value": "0",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|boolean",
-            "field_type": "text"
-        },
-        {
-            "name": "Auto Install Dependencies",
-            "description": "0 = install manual di Console (disarankan bot/package.json). 1 = pasang otomatis hanya saat node_modules belum ada.",
-            "env_variable": "AUTO_DEPS",
-            "default_value": "0",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|boolean",
-            "field_type": "text"
-        },
-        {
-            "name": "Additional Packages",
-            "description": "Optional. Paket npm extra saat start (spasi). Hanya jika Auto Install Dependencies aktif.",
+            "name": "Additional Node Packages",
+            "description": "Extra npm packages to install on start (space-separated).",
             "env_variable": "NODE_PACKAGES",
             "default_value": "",
             "user_viewable": true,
@@ -85,18 +62,28 @@
             "field_type": "text"
         },
         {
-            "name": "NPM Flags",
-            "description": "Opsi npm install (bot/package peer conflict). Default --legacy-peer-deps. Kosongkan atau --force jika perlu.",
-            "env_variable": "NPM_FLAGS",
-            "default_value": "--legacy-peer-deps",
+            "name": "Uninstall Node Packages",
+            "description": "npm packages to remove on start (space-separated).",
+            "env_variable": "UNNODE_PACKAGES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Node Arguments",
+            "description": "Extra args passed to node/tsx.",
+            "env_variable": "NODE_ARGS",
+            "default_value": "",
             "user_viewable": true,
             "user_editable": true,
             "rules": "nullable|string|max:128",
             "field_type": "text"
         },
         {
-            "name": "Git Repository",
-            "description": "Optional. A public git repository to clone on install (https://...).",
+            "name": "Git Repo Address",
+            "description": "Repo to clone on install (https://github.com/user/repo).",
             "env_variable": "GIT_ADDRESS",
             "default_value": "",
             "user_viewable": true,
@@ -105,8 +92,8 @@
             "field_type": "text"
         },
         {
-            "name": "Git Branch",
-            "description": "Optional. Branch to clone. Leave empty for the default branch.",
+            "name": "Install Branch",
+            "description": "Branch to install. Empty = default branch.",
             "env_variable": "BRANCH",
             "default_value": "",
             "user_viewable": true,
@@ -115,13 +102,43 @@
             "field_type": "text"
         },
         {
+            "name": "User Uploaded Files",
+            "description": "Skip install script when you upload files yourself (1 = yes, 0 = no).",
+            "env_variable": "USER_UPLOAD",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
             "name": "Auto Update",
-            "description": "Run \"git pull\" on every start when the server is a git repository (1 = on, 0 = off).",
+            "description": "git pull on every start when this server is a git checkout (1 = on).",
             "env_variable": "AUTO_UPDATE",
             "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Username",
+            "description": "Username for private git (optional).",
+            "env_variable": "USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Access Token",
+            "description": "Token/password for git (PAT recommended).",
+            "env_variable": "ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
             "field_type": "text"
         }
     ]

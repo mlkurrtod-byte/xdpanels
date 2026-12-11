@@ -1,6 +1,6 @@
 <?php
 
-/** Matikan AUTO_DEPS untuk semua server runtime XD (install manual di Console). */
+/** Legacy: hapus baris server variable untuk env egg lama (AUTO_DEPS, WEB_MODE, NPM_FLAGS). Jalankan sekali setelah upgrade egg. */
 chdir(__DIR__ . '/..');
 require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
@@ -15,14 +15,17 @@ $n = 0;
 foreach (
     Server::query()->whereHas('egg', fn ($q) => $q->where('author', XDPanelEggSeeder::NEST_AUTHOR))->get() as $server
 ) {
-    $ev = EggVariable::query()->where('egg_id', $server->egg_id)->where('env_variable', 'AUTO_DEPS')->first();
-    if (!$ev) {
-        continue;
+    foreach (['AUTO_DEPS', 'WEB_MODE', 'NPM_FLAGS'] as $env) {
+        $ev = EggVariable::query()->where('egg_id', $server->egg_id)->where('env_variable', $env)->first();
+        if (!$ev) {
+            continue;
+        }
+        $deleted = ServerVariable::query()
+            ->where('server_id', $server->id)
+            ->where('variable_id', $ev->id)
+            ->delete();
+        $n += $deleted;
     }
-    ServerVariable::query()->updateOrCreate(
-        ['server_id' => $server->id, 'variable_id' => $ev->id],
-        ['variable_value' => '0']
-    );
-    ++$n;
 }
-echo "AUTO_DEPS=0 untuk {$n} server.\n";
+
+echo "Removed {$n} legacy server variable row(s).\n";

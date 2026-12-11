@@ -152,10 +152,12 @@ php artisan db:seed --class="Database\Seeders\XDPanelEggSeeder" --force
 - Paper/Folia/Velocity memakai API **fill.papermc.io v3** (API v2 sudah mati/410).
 - Nukkit klasik **tidak** disediakan karena CI-nya down (502); pakai PowerNukkitX.
 
-**Bot & web app (gaya Heroku).** Semua egg aplikasi menjalankan
-`export PORT={{SERVER_PORT}} HOST=0.0.0.0; <START_COMMAND>`. Jadi app web cukup `listen(process.env.PORT)`
-(atau `os.environ["PORT"]` di Python) dan langsung bisa dibuka di `http://IP-node:port`. Variabel `START_COMMAND` bisa
-diubah user di tab Startup (mis. `npm start`, `gunicorn app:app -b 0.0.0.0:$PORT`). Bisa juga dipasang domain sendiri (5a).
+**Bot & web app (gaya Heroku + parkervcp).** Egg Node/Python/Bun/Go mengikuti generic parkervcp (git clone, `npm install` /
+`pip install` di start), plus **selalu** `export PORT={{SERVER_PORT}} HOST=0.0.0.0` sebelum app jalan. Web app cukup
+`listen(process.env.PORT)`. Node: `.js` → `node`, `.ts` → `npx tsx` (Node 18–24). Override penuh lewat `START_COMMAND`
+(mis. `npm start`, `gunicorn app:app -b 0.0.0.0:$PORT`). Tidak ada `WEB_MODE` / `AUTO_DEPS` — tidak ada exit palsu saat
+start. Setelah ubah `build.php`: `php database/Seeders/xdpanel-eggs/build.php`, seed egg, lalu
+`php install/xd-refresh-server-startup.php` di panel produksi.
 
 **Web Hosting.** Yolks tidak punya image nginx/php, jadi egg memakai binary resmi di image `parkervcp/yolks:debian`:
 - Static Website: Caddy `file-server` dari `WEB_ROOT` (default `public_html`), opsi `SPA_MODE` & `DIR_LISTING`.
